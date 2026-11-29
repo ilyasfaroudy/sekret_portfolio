@@ -359,291 +359,140 @@
     map.forEach((_, watch) => io.observe(watch));
   }
 
-  /* ---------- Hero: intro indices + scroll exit ---------- */
-  const FLAT_MQ = matchMedia('(max-width: 760px), (max-width: 1100px) and (orientation: portrait)');
+  /* ---------- Hero: editorial cover, one selected project ---------- */
   function initHero() {
     const hero = $('.hero');
     if (!hero) return;
-    const stage = $('#heroStage');
-    const veil = $('.hero-veil', hero);
-    const title = $('#heroTitle');
-    const wheel = $('#wheel');
-    $$('.hero-cols i', hero).forEach((el, i) => el.style.setProperty('--i', i));
-    $$('.hero-top > *', hero).forEach((el, i) => el.style.setProperty('--n', i));
-    const caseEl = $('.hero-case', hero);
-    if (caseEl) caseEl.style.setProperty('--n', 3);
-    $$('.hero-foot > *', hero).forEach((el, i) => el.style.setProperty('--n', i + 4));
-
-    let covered = false;
-    const reset = () => { [stage, title, wheel].forEach(el => el && (el.style.transform = '')); if (veil) veil.style.opacity = '0'; };
-    resizeSubs.add(() => { if (FLAT_MQ.matches) reset(); });
-
-    ticks.add((t, scrolled) => {
-      if (!scrolled) return;
-      if (FLAT_MQ.matches) { hero.classList.remove('is-covered'); return; }
-      const p = clamp(view.y / view.h, 0, 1);
-      if ((p >= 1) !== covered) { covered = p >= 1; hero.classList.toggle('is-covered', covered); }
-      if (RM || STATIC) return;
-      stage.style.transform = `translate3d(0, ${(-p * 7).toFixed(3)}vh, 0) scale(${(1 - p * 0.06).toFixed(4)})`;
-      veil.style.opacity = (p * 0.8).toFixed(3);
-      if (title) title.style.transform = `translate3d(0, ${(-p * 14).toFixed(3)}vh, 0)`;
-      if (wheel) wheel.style.transform = `translate3d(${(p * 7).toFixed(3)}vw, 0, 0) scale(${(1 - p * 0.14).toFixed(4)})`;
+    const motion = matchMedia('(min-width: 1001px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const layers = [[$('.htl--1', hero), 3, 0], [$('.htl--2', hero), 5, 0], [$('.hero-three', hero), 4, 0], [$('.hero-systems', hero), 7, 0], [$('.hero-screen-wrap', hero), -8, 0], [$('.hero-secondary--far', hero), 4, -5], [$('.hero-secondary--near', hero), -14, 8]];
+    let hover = 0, hoverTarget = 0;
+    const main = $('.hero-screen-wrap', hero);
+    main.addEventListener('pointerenter', e => { if(e.pointerType === 'mouse') hoverTarget=1; });
+    main.addEventListener('pointerleave', () => { hoverTarget=0; });
+    let x = 0, y = 0, tx = 0, ty = 0, visible = true;
+    const reset = () => { tx = ty = x = y = hover = hoverTarget = 0; layers.forEach(([el]) => { if (el) el.style.transform = ''; }); };
+    hero.addEventListener('pointermove', e => {
+      if (!motion.matches || STATIC || e.pointerType !== 'mouse') return;
+      tx = clamp(e.clientX / innerWidth * 2 - 1, -1, 1);
+      ty = clamp(e.clientY / innerHeight * 2 - 1, -1, 1);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => { tx = ty = 0; });
+    motion.addEventListener('change', reset);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (!visible) reset(); }).observe(hero);
+    // Reuse the site's single requestAnimationFrame ticker. No layout reads here.
+    ticks.add(() => {
+      if (!visible || !motion.matches || STATIC || document.hidden || hero.classList.contains('is-opening')) return;
+      if (Math.abs(tx-x) + Math.abs(ty-y) + Math.abs(hoverTarget-hover) < .001) return;
+      hover = lerp(hover,hoverTarget,.08);
+      x = lerp(x, tx, .075); y = lerp(y, ty, .075);
+      layers.forEach(([el, strength, spread]) => {
+        const gain = 1 + hover * .12;
+        if (el) el.style.transform = `translate3d(${(x*strength*gain+hover*spread).toFixed(2)}px,${(y*strength*.65-hover*spread*.5).toFixed(2)}px,0)`;
+      });
     });
   }
 
-  /* ---------- Rotary Case Index: CSS 3D барабан ---------- */
   function initWheel() {
-    const wheel = $('#wheel');
-    const drum = $('#wheelDrum');
-    const stageEl = $('#wheelStage');
-    if (!wheel || !drum || !PROJECTS.length) return;
-    const N = PROJECTS.length;
-    const STEP = 24;                     // градусов между карточками
-    const RAD = STEP * Math.PI / 180;
-
-    drum.innerHTML = PROJECTS.map((p, i) => `
-      <a class="wc${p.wheel ? '' : ' wc--nda'}" href="${p.file}" data-i="${i}" tabindex="-1" aria-label="${p.no} — ${p.title}">
-        ${p.wheel
-          ? `<span class="wc-media fit">${cropHTML(p.wheel, '', true)}</span>`
-          : `<span class="wc-nda"><small>${p.tag}</small><strong>NDA</strong><small>Визуалы — по запросу</small></span>`}
-        <span class="wc-no">${p.no}</span><span class="wc-shade"></span>
-      </a>`).join('');
-    const cards = $$('.wc', drum);
-    drum.addEventListener('dragstart', e => e.preventDefault());
-    const shades = cards.map(c => $('.wc-shade', c));
-    const btns = $$('.wu-btn', wheel);
-    const total = $('#hcTotal');
-    if (total) total.textContent = pad(N);
-
-    const swaps = {};
-    $$('.hc-swap', $('#heroCase') || D).forEach(el => { swaps[el.dataset.swap] = el; });
-    const link = $('#hcLink');
-    const prog = $('#hcProgress');
-    const prefetched = new Set();
-
-    const isFlat = () => FLAT_MQ.matches || RM;
-    let flat = isFlat();
-    let pos = 0, target = 0;            // intro: барабан докатывается до первого кейса (см. старт)
-    let active = -1, R = 0, dirty = true, lastT = 0, textTimer = 0;
-    let px = 0, py = 0;
-
-    const measure = () => {
-      const h = cards[0].offsetWidth / 1.5;
-      R = (h + 18) / (2 * Math.sin(RAD / 2));
-      dirty = true;
-    };
-
-    function swapText(el, text) {
-      if (!el) return;
-      const old = $('.sw:not(.is-out)', el);
-      if (old && old.textContent === text) return;
-      const next = D.createElement('span');
-      next.className = 'sw is-enter';
-      next.textContent = text;
-      el.appendChild(next);
-      $$('.sw.is-out', el).forEach(x => x.remove());
-      if (old) {
-        old.classList.add('is-out');
-        setTimeout(() => old.remove(), 750);
-      }
-      void next.offsetWidth;
-      next.classList.remove('is-enter');
-    }
-
-    function setActive(i, instant) {
-      if (i === active) return;
-      active = i;
-      const p = PROJECTS[i];
-      const meta = `${p.tag}${p.year && p.year !== '—' ? ' — ' + p.year : ''}`;
-      if (instant) {
-        [['no', p.no], ['title', p.title], ['cat', meta], ['text', p.statement]].forEach(([k, v]) => {
-          if (swaps[k]) swaps[k].innerHTML = `<span class="sw">${v}</span>`;
-        });
-      } else {
-        // текст меняется, когда барабан почти остановился на кейсе — без каши при быстром вращении
-        clearTimeout(textTimer);
-        textTimer = setTimeout(() => {
-          const q = PROJECTS[active];
-          const m = `${q.tag}${q.year && q.year !== '—' ? ' — ' + q.year : ''}`;
-          swapText(swaps.no, q.no);
-          swapText(swaps.title, q.title);
-          swapText(swaps.cat, m);
-          swapText(swaps.text, q.statement);
-        }, 160);
-      }
-      if (link) link.href = p.file;
-      if (prog) prog.parentElement.style.setProperty('--p', ((i + 1) / N).toFixed(3));
-      cards.forEach((c, k) => {
-        const on = k === i;
-        c.classList.toggle('is-active', on);
-        if (on) { c.setAttribute('aria-current', 'true'); c.dataset.cursor = 'open'; }
-        else { c.removeAttribute('aria-current'); delete c.dataset.cursor; }
+    const showcase = $('#heroShowcase');
+    const screen = $('#heroScreen');
+    if (!showcase || !screen || !PROJECTS.length) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const count = $('#heroNumber'), title = $('#heroProjectTitle'), category = $('#heroCategory');
+    const announcement = $('#heroAnnouncement');
+    let current = 0, serial = 0;
+    const slides = PROJECTS.map((p, i) => {
+      const slide = D.createElement('a');
+      slide.className = 'hero-slide'; slide.href = p.file;
+      slide.setAttribute('aria-label', `Открыть кейс: ${p.title}`);
+      const crop = i === 0 ? 'lyfe' : (p.preview || p.cover || p.wheel);
+      slide.innerHTML = crop && CROPS[crop]
+        ? `<span class="hero-art">${cropHTML(crop, '', i === 0)}</span><span class="hero-view">View case <b aria-hidden="true">↗</b></span>`
+        : `<span class="hero-nda"><span>${p.tag}</span><strong>NDA</strong><span>Визуалы — по запросу</span></span><span class="hero-view">View case <b aria-hidden="true">↗</b></span>`;
+      slide.inert = i !== 0;
+      slide.setAttribute('aria-hidden', String(i !== 0));
+      slide.classList.toggle('is-active', i === 0);
+      return slide;
+    });
+    screen.replaceChildren(...slides);
+    const secondaryHosts = [$('#heroFar'), $('#heroNear')];
+    const visualProjects = PROJECTS.filter(p => CROPS[p.preview || p.cover || p.wheel]);
+    const secondary = secondaryHosts.map((host, layer) => {
+      const frames = PROJECTS.map((p, i) => {
+        // Neighbouring projects provide context, never additional CTAs.
+        const q = visualProjects[(i + layer + 1) % visualProjects.length];
+        const key = q.preview || q.cover || q.wheel;
+        const frame = D.createElement('span');
+        frame.className = 'hero-layer-frame';
+        frame.innerHTML = cropHTML(key, '', i === 0);
+        host.appendChild(frame);
+        return frame;
       });
-      // аккуратный prefetch страницы активного кейса
-      const saveData = navigator.connection && navigator.connection.saveData;
-      if (!prefetched.has(p.file) && !saveData) {
-        prefetched.add(p.file);
-        const l = D.createElement('link');
-        l.rel = 'prefetch'; l.href = p.file;
-        D.head.appendChild(l);
-      }
-    }
-
-    const wrap = i => ((i % N) + N) % N;
-    const go = i => {
-      if (flat) {
-        i = clamp(i, 0, N - 1);
-        const c = cards[i];
-        drum.scrollTo({ left: c.offsetLeft - (drum.clientWidth - c.offsetWidth) / 2, behavior: RM ? 'auto' : 'smooth' });
-      } else {
-        // кратчайший путь по кругу
-        let d = wrap(i) - wrap(Math.round(target));
-        if (d > N / 2) d -= N;
-        if (d < -N / 2) d += N;
-        target = Math.round(target) + d;
-      }
-    };
-
-    function applyMode() {
-      flat = isFlat();
-      wheel.classList.toggle('wheel--flat', flat);
-      if (flat) {
-        cards.forEach((c, k) => { c.style.transform = ''; c.style.opacity = ''; c.style.zIndex = ''; c.style.visibility = ''; shades[k].style.opacity = ''; });
-        drum.style.transform = '';
-        pos = target = Math.max(0, active);
-      } else {
-        measure();
-        pos = target = Math.max(0, active);
-      }
-      dirty = true;
-    }
-
-    // --- рендер 3D ---
-    ticks.add(t => {
-      if (flat) return;
-      const dt = lastT ? Math.min(64, t - lastT) : 16.7;
-      lastT = t;
-      // damping: тяжёлое, без рывков
-      const k = 1 - Math.pow(1 - 0.085, dt / 16.7);
-      const moving = Math.abs(target - pos) > 0.0005;
-      if (moving) pos += (target - pos) * k;
-      else if (pos !== target) pos = target;
-
-      // очень слабый параллакс за курсором (±4px / ±3px)
-      if (FINE && !RM && pointer.active) {
-        const nx = lerp(px, pointer.nx * 4, 0.06), ny = lerp(py, pointer.ny * 3, 0.06);
-        if (Math.abs(nx - px) > 0.01 || Math.abs(ny - py) > 0.01) {
-          px = nx; py = ny;
-          drum.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
-        }
-      }
-      if (!moving && !dirty) return;
-      dirty = false;
-
-      for (let i = 0; i < N; i++) {
-        let d = wrap(i - pos);
-        if (d > N / 2) d -= N;
-        const ad = Math.abs(d);
-        const c = cards[i];
-        if (ad > 3.4) { if (c.style.visibility !== 'hidden') c.style.visibility = 'hidden'; continue; }
-        c.style.visibility = '';
-        c.style.transform = `translateZ(${(-R).toFixed(1)}px) rotateX(${(-d * STEP).toFixed(3)}deg) translateZ(${R.toFixed(1)}px)`;
-        c.style.opacity = clamp(1.25 - ad * 0.42, 0, 1).toFixed(3);
-        c.style.zIndex = String(100 - Math.round(ad * 10));
-        shades[i].style.opacity = Math.min(0.62, ad * 0.3).toFixed(3);
-      }
-      const near = wrap(Math.round(pos));
-      setActive(near, false);
+      return frames;
     });
-
-    // --- flat: активный кейс по положению скролла ленты ---
-    let flatRaf = 0;
-    drum.addEventListener('scroll', () => {
-      if (!flat) return;
-      cancelAnimationFrame(flatRaf);
-      flatRaf = requestAnimationFrame(() => {
-        const mid = drum.scrollLeft + drum.clientWidth / 2;
-        let best = 0, bd = Infinity;
-        cards.forEach((c, k) => { const dd = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (dd < bd) { bd = dd; best = k; } });
-        setActive(best, false);
-      });
-    }, { passive: true });
-
-    // --- drag (вертикальный) ---
-    let dragging = false, sy = 0, sPos = 0, lastY = 0, lastTT = 0, vel = 0, moved = 0, suppressClick = false;
-    wheel.addEventListener('pointerdown', e => {
-      if (flat || e.button !== 0 || e.target.closest('.wu-btn')) return;
-      dragging = true; moved = 0; vel = 0; suppressClick = false;
-      sy = lastY = e.clientY; sPos = pos; lastTT = performance.now();
-    });
-    addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const dy = e.clientY - sy;
-      moved = Math.max(moved, Math.abs(dy));
-      if (moved > 5 && !wheel.hasPointerCapture(e.pointerId)) { try { wheel.setPointerCapture(e.pointerId); } catch (_) {} wheel.classList.add('is-dragging'); }
-      const h = cards[0].offsetWidth / 1.5;
-      target = sPos - dy / (h * 1.05);
-      const now = performance.now();
-      vel = lerp(vel, (e.clientY - lastY) / Math.max(1, now - lastTT), 0.4);
-      lastY = e.clientY; lastTT = now;
-    }, { passive: true });
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      wheel.classList.remove('is-dragging');
-      if (moved > 5) {
-        suppressClick = true;
-        const h = cards[0].offsetWidth / 1.5;
-        target = Math.round(target - vel * 160 / h);
-      }
-    };
-    addEventListener('pointerup', endDrag);
-    addEventListener('pointercancel', endDrag);
-
-    // --- клики: соседняя карточка — повернуть, активная — открыть кейс ---
-    drum.addEventListener('click', e => {
-      const c = e.target.closest('.wc');
-      if (!c) return;
-      if (suppressClick) { e.preventDefault(); suppressClick = false; return; }
-      const i = Number(c.dataset.i);
-      if (i !== active) { e.preventDefault(); go(i); }
-    });
-    const cur = () => flat ? active : Math.round(target);
-    btns.forEach(b => b.addEventListener('click', () => go(cur() + Number(b.dataset.step))));
-
-    // --- колесо: вращает барабан, на первом/последнем кейсе отпускает страницу ---
-    let acc = 0, lastStep = 0;
-    wheel.addEventListener('wheel', e => {
-      if (flat) return;
-      const dyw = e.deltaY * (e.deltaMode === 1 ? 32 : 1);
-      if (Math.abs(dyw) < Math.abs(e.deltaX)) return;
-      const dir = Math.sign(dyw);
-      const cur = wrap(Math.round(target));
-      if (!dir || (dir < 0 && cur === 0) || (dir > 0 && cur === N - 1) || view.y > view.h * 0.25) { acc = 0; return; }
+    const caption = $('.hero-caption', showcase);
+    const hero = showcase.closest('.hero');
+    let opening = false, exitTimer = 0;
+    screen.addEventListener('click', e => {
+      const link = e.target.closest('a.hero-slide');
+      if (!link || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (reduced.matches || STATIC) return;
       e.preventDefault();
-      acc += dyw;
-      const now = performance.now();
-      if (Math.abs(acc) >= 80 && now - lastStep > 260) {
-        target = Math.round(target) + dir;
-        acc = 0; lastStep = now;
-      }
-    }, { passive: false });
-
-    // --- клавиатура ---
-    wheel.addEventListener('keydown', e => {
-      if (['ArrowDown', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(cur() + 1); }
-      else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); go(cur() - 1); }
-      else if (e.key === 'Enter' && e.target === wheel) { cards[active].click(); }
+      if (opening) return;
+      opening = true;
+      hero.classList.add('is-opening');
+      exitTimer = setTimeout(() => location.assign(link.href), 420);
     });
-
-    // старт
-    setActive(0, true);
-    applyMode();
-    if (!flat && !STATIC) { pos = target = -1.6; dirty = true; }
-    const roll = () => { if (!flat) target = 0; };
-    if (html.classList.contains('is-ready')) roll();
-    else addEventListener('sekret:ready', roll, { once: true });
-    resizeSubs.add(() => { if (isFlat() !== flat) applyMode(); else if (!flat) measure(); });
+    addEventListener('pageshow', () => {
+      clearTimeout(exitTimer); opening = false; hero.classList.remove('is-opening');
+    });
+    function select(index, announce = true) {
+      current = (index + slides.length) % slides.length;
+      const p = PROJECTS[current];
+      if (opening) return;
+      secondary.forEach(frames => frames.forEach((frame,i) => {
+        frame.classList.toggle('is-active', i === current);
+        if (i === current) { const image = $('img', frame); if (image) image.loading = 'eager'; }
+      }));
+      caption.classList.remove('is-changing');
+      // Move keyboard focus only if its outgoing slide would become inert.
+      const focusOnSlide = slides.some(slide => slide.contains(D.activeElement));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === current);
+        slide.inert = i !== current;
+        slide.setAttribute('aria-hidden', String(i !== current));
+      });
+      const img = $('img', slides[current]);
+      if (img) img.loading = 'eager';
+      count.textContent = `${p.no} / ${pad(PROJECTS.length)}`;
+      title.textContent = p.short || p.title;
+      category.textContent = `${p.tag}${p.year && p.year !== '—' ? ' / ' + p.year : ''}`;
+      if (announce) announcement.textContent = `Проект ${current+1} из ${slides.length}: ${p.title}`;
+      if (focusOnSlide) slides[current].focus({preventScroll:true});
+      const version = ++serial;
+      count.classList.remove('is-switching');
+      if (!reduced.matches && !STATIC && announce) requestAnimationFrame(() => {
+        if (version === serial) { count.classList.add('is-switching'); caption.classList.add('is-changing'); }
+      });
+    }
+    $$('.hero-switch', showcase).forEach(button => { button.hidden = false; button.addEventListener('click', () => select(current + Number(button.dataset.step))); });
+    showcase.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault(); select(current + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    // Touch swipes supplement, rather than replace, the visible buttons.
+    let start = null, swiped = false;
+    screen.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { start = {x:e.clientX,y:e.clientY,id:e.pointerId}; swiped = false; } });
+    screen.addEventListener('pointerup', e => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX-start.x, dy = e.clientY-start.y;
+      start = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)*1.5) { swiped = true; select(current + (dx < 0 ? 1 : -1)); }
+    });
+    screen.addEventListener('pointercancel', () => { start = null; swiped = false; });
+    screen.addEventListener('click', e => { if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; } }, true);
+    select(0, false);
   }
 
   /* ---------- Contact: Times-слово слегка реагирует на близость курсора ---------- */
