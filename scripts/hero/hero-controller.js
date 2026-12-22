@@ -2,7 +2,7 @@ import * as T from '../vendor/three.module.js';
 import { projects, layout } from './projects.js';
 import { createMonitor, peripherals } from './monitors.js';
 import { beginFlight, updateFlight } from './transitions.js';
-const en = document.documentElement.lang === 'en';
+
 export async function startHero(host) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -24,30 +24,10 @@ export async function startHero(host) {
   scene.add(desk);
   host.append(renderer.domElement);
   document.body.classList.add('scene-ready');
-  const media = matchMedia('(prefers-reduced-motion: reduce)'),
-    toggle = document.getElementById('motion-toggle');
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = media.matches;
-  toggle.hidden = false;
-  function toggleUI() {
-    toggle.setAttribute('aria-pressed', String(paused));
-    toggle.textContent = paused
-      ? en
-        ? 'Enable motion'
-        : 'Включить движение'
-      : en
-        ? 'Pause motion'
-        : 'Остановить движение';
-  }
-  toggleUI();
-  toggle.onclick = () => {
-    paused = !paused;
-    until = performance.now() + 1200;
-    toggleUI();
-    wake();
-  };
   media.addEventListener('change', () => {
     paused = media.matches;
-    toggleUI();
     wake();
   });
   let until = 0,
@@ -59,9 +39,8 @@ export async function startHero(host) {
     last = 0,
     finished = false;
   const pointer = new T.Vector2(0, 0),
-    ray = new T.Raycaster(),
-    label = document.getElementById('scene-label');
-  const started = performance.now();
+    ray = new T.Raycaster();
+
   function resize() {
     const r = host.getBoundingClientRect();
     mobile = r.width / r.height < 1.17;
@@ -73,7 +52,7 @@ export async function startHero(host) {
     home.set(
       0,
       mobile ? 0.4 : 0.9,
-      mobile ? Math.max(10.7, 6.95 / camera.aspect) : Math.max(14.2, 22.7 / camera.aspect),
+      mobile ? Math.max(10.7, 6.95 / camera.aspect) : Math.max(13.5, 22.7 / camera.aspect),
     );
     if (!flight) {
       camera.position.copy(home);
@@ -95,11 +74,7 @@ export async function startHero(host) {
   function setHover(next) {
     if (hover === next) return;
     hover = next;
-    label.textContent = hover
-      ? hover.userData.title + ' ↗'
-      : en
-        ? 'Select a screen'
-        : 'Выберите экран — откройте проект';
+    host.classList.toggle('aim', Boolean(hover));
     renderer.domElement.style.cursor = hover ? 'pointer' : 'default';
   }
   host.addEventListener(
@@ -133,7 +108,7 @@ export async function startHero(host) {
       return;
     }
     flight = beginFlight(camera, target);
-    label.textContent = (en ? 'Opening ' : 'Открываем ') + target.userData.title;
+
     wake();
   });
   addEventListener('keydown', (e) => {
@@ -176,28 +151,18 @@ export async function startHero(host) {
       camera.position.lerp(new T.Vector3(home.x + x, home.y + y, home.z), k);
       camera.lookAt(x * 1.14, (mobile ? 0.4 : 0.65) + y * 1.14, 0);
     }
-    const illumination = paused ? 1 : T.MathUtils.clamp((now - started - 350) / 1200, 0, 1);
-    light.intensity = illumination * 0.7;
-    fill.intensity = illumination * 0.5;
     monitors.forEach((m, i) => {
-      const elapsed = (now - started - (i === 0 ? 0 : 180 + i * 85)) / 650;
-      const intro = paused ? 1 : T.MathUtils.clamp(elapsed, 0, 1);
-      const selected = !hover || hover === m.userData.screen;
-      const base = [1, 0.96, 0.96, 0.85, 0.85, 0.85, 0.85, 0.85][i];
-      const target = intro * (selected ? base : base * 0.68);
-      const current = m.userData.material.color.r;
-      m.userData.material.color.setScalar(
-        paused ? target : T.MathUtils.lerp(current, target, 1 - Math.exp(-dt * 7)),
+      const active = hover === m.userData.screen;
+      const target = hover && !active ? 0.71 : 1;
+      const material = m.userData.material;
+      material.color.setScalar(
+        paused ? target : T.MathUtils.lerp(material.color.r, target, 1 - Math.exp(-dt * 9)),
       );
-      m.userData.focusMaterial.opacity = T.MathUtils.lerp(
-        m.userData.focusMaterial.opacity,
-        hover === m.userData.screen ? 0.65 : 0,
-        1 - Math.exp(-dt * 8),
-      );
-      m.userData.spill.intensity = intro * (i === 0 ? 9 : 3);
+
+      m.userData.spill.intensity = (active ? 1.35 : 1) * (i === 0 ? 9 : 3);
     });
     renderer.render(scene, camera);
-    if (flight || (!paused && (now - started < 2600 || now < until))) wake();
+    if (flight || (!paused && now < until)) wake();
   }
   function wake() {
     if (!raf && visible && !document.hidden && !finished) raf = requestAnimationFrame(frame);
@@ -220,7 +185,6 @@ export async function startHero(host) {
     finished = true;
     document.body.classList.remove('scene-ready');
     document.body.classList.add('scene-failed');
-    toggle.hidden = true;
   });
   resize();
   wake();

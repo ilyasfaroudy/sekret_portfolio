@@ -1,151 +1,149 @@
 <!doctype html>
+
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
     <title>DeLorean — SEKRET</title>
-    <link rel="icon" href="assets/sekret_main_logo_half.svg" />
-    <link rel="stylesheet" href="styles/site.css" />
-    <script defer src="scripts/site.js"></script>
+    <link href="assets/sekret_main_logo_half.svg" rel="icon" />
+    <link href="styles/site.css" rel="stylesheet" />
+    <script defer="" src="scripts/site.js"></script>
   </head>
   <body class="case" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
-      <a href="index.html#top"><img src="assets/sekret_main_logo.svg" alt="SEKRET" /></a
-      ><button id="menu" aria-controls="links" aria-expanded="false">Меню</button>
+      <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
+      ><button aria-controls="links" aria-expanded="false" id="menu">Меню</button>
       <nav id="links">
         <a href="index.html#work">Работы</a><a href="index.html#archive">Архив</a
         ><a href="index.html#about">Обо мне</a><a href="index.html#contact">Контакты</a>
       </nav>
-      <a id="locale" hreflang="en" href="en-project-delorean.html">EN</a>
-      <a class="cta" href="index.html#contact">Заполнить бриф ↗</a>
+      <a href="en-project-delorean.html" hreflang="en" id="locale">EN</a>
+      <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
       <section class="lead">
         <div>
-          <a href="index.html#work">← Все работы</a>
+          <a href="index.html#work">← Вернуться</a>
           <h1>DeLorean</h1>
           <p>
-            Авторская 3D-модель машины времени. Я собрал кузов, двери и оборудование, подготовил
-            UV-развёртки, материалы и свет.
+            Я смоделировал кузов, двери и оборудование машины времени. Подготовил UV-развёртки, настроил
+            материалы и свет для студийных и уличных ракурсов.
           </p>
         </div>
         <div class="model">
           <div id="stage">
-            <img src="assets/work/car10.webp" alt="DeLorean" /><canvas
-              tabindex="0"
+            <img alt="DeLorean" src="assets/work/car10.webp" /><canvas
               aria-label="Вращение стрелками, масштаб плюс и минус"
+              tabindex="0"
             ></canvas
-            ><button id="load">Смотреть в 3D · 60,5 МБ</button>
+            ><button hidden="" id="load">Загрузить 3D</button>
           </div>
           <div class="tools">
-            <button data-door data-close="Закрыть левую дверь" data-open="Открыть левую дверь">
+            <button data-close="Закрыть левую дверь" data-door="" data-open="Открыть левую дверь">
               Закрыть левую дверь</button
-            ><button data-door data-close="Закрыть правую дверь" data-open="Открыть правую дверь">
+            ><button data-close="Закрыть правую дверь" data-door="" data-open="Открыть правую дверь">
               Закрыть правую дверь</button
-            ><button data-reset>Сбросить</button>
+            ><button data-reset="">Сбросить</button>
           </div>
-          <p role="status" id="hint"></p>
+          <p id="hint" role="status"></p>
         </div>
       </section>
-      <h2>Линия кузова</h2>
+      <h2>Геометрия кузова</h2>
       <p>
-        При таком количестве трубок и кабелей легко потерять клиновидный силуэт. На модели без текстур я
-        смотрю на стыки панелей, а на задней части проверяю, как один ряд деталей перекрывает другой.
+        Трубки и кабели проходят вдоль кузова. Чтобы сохранить клиновидный силуэт, я сначала проверил
+        стыки панелей на модели без текстур, затем выстроил оборудование слоями вокруг задней части.
       </p>
       <div class="images">
         <a class="zoom" href="assets/work/cardelorean3.webp"
           ><img
+            alt="Геометрия и текстуры 1"
+            height="1259"
             loading="lazy"
             src="assets/work/cardelorean3.webp"
-            alt="DeLorean — Кузов без текстур"
-            width="1259"
-            height="1259" /></a
+            width="1259" /></a
         ><a class="zoom" href="assets/work/cardelorean5.webp"
           ><img
+            alt="Геометрия и текстуры 2"
+            height="1259"
             loading="lazy"
             src="assets/work/cardelorean5.webp"
-            alt="DeLorean — Материалы кузова"
             width="1224"
-            height="1259"
         /></a>
       </div>
       <div class="images">
         <a class="zoom" href="assets/work/car9.webp"
           ><img
+            alt="Крыша и задняя панель 1"
+            height="1080"
             loading="lazy"
             src="assets/work/car9.webp"
-            alt="DeLorean — Крыша и проводка"
-            width="1920"
-            height="1080" /></a
+            width="1920" /></a
         ><a class="zoom" href="assets/work/car11.webp"
           ><img
+            alt="Крыша и задняя панель 2"
+            height="1080"
             loading="lazy"
             src="assets/work/car11.webp"
-            alt="DeLorean — Задняя панель"
             width="1920"
-            height="1080"
         /></a>
       </div>
       <h2>Сталь и резина</h2>
       <p>
-        На боковине шины надписи идут по окружности. Здесь сразу виден залом UV. На стали проверка
-        другая — длинный блик должен пройти от крыла к двери и прерваться на шве.
+        Надписи на шине идут по окружности и сразу выдают растяжение текстуры. Для стальных панелей
+        ориентиром служит длинный блик, который прерывается на стыке крыла и двери.
       </p>
-      <div class="images">
+      <div class="images wheel">
         <a class="zoom" href="assets/work/cardelorean6.webp"
           ><img
+            alt="Колесо в двух режимах визуализации 1"
+            height="1259"
             loading="lazy"
             src="assets/work/cardelorean6.webp"
-            alt="DeLorean — Боковина шины"
-            width="1259"
-            height="1259" /></a
+            width="1259" /></a
         ><a class="zoom" href="assets/work/cardelorean7.webp"
           ><img
+            alt="Колесо в двух режимах визуализации 2"
+            height="1259"
             loading="lazy"
             src="assets/work/cardelorean7.webp"
-            alt="DeLorean — Рисунок колеса"
             width="1259"
-            height="1259"
         /></a>
       </div>
       <div class="images">
         <a class="zoom" href="assets/work/carHOR3.webp"
           ><img
+            alt="Задние фонари"
+            height="630"
             loading="lazy"
             src="assets/work/carHOR3.webp"
-            alt="DeLorean — Задние фонари"
             width="1843"
-            height="630"
         /></a>
       </div>
-      <h2>Один кузов в двух световых схемах</h2>
+      <h2>Свет и отражения</h2>
       <p>
-        В студии читается граница панелей. В уличном кадре вдоль стали тянутся огни и отражения витрин.
-        Ракурсы можно сравнить с моделью выше. В ней 177 мешей с UV и 15 встроенных изображений. Если
-        смотреть только рендеры, браузер не скачивает 60,5 МБ модели.
+        Студийный свет подчёркивает границы панелей. На улице отражения витрин вытягиваются вдоль стали.
+        В интерактивной версии можно сравнить обе стороны машины и отдельно открыть каждую дверь.
       </p>
       <div class="images">
         <a class="zoom" href="assets/work/car5.webp"
           ><img
+            alt="Студийный и уличный ракурсы 1"
+            height="1080"
             loading="lazy"
             src="assets/work/car5.webp"
-            alt="DeLorean — Студийный свет"
-            width="1920"
-            height="1080" /></a
+            width="1920" /></a
         ><a class="zoom" href="assets/work/carcompose10.webp"
           ><img
+            alt="Студийный и уличный ракурсы 2"
+            height="1080"
             loading="lazy"
             src="assets/work/carcompose10.webp"
-            alt="DeLorean — Улица ночью"
             width="1920"
-            height="1080"
         /></a>
       </div>
-      <a class="next" href="project-noda.html">Далее · NODA →</a>
+      <a class="next" href="project-noda.html"><span>Следующий проект</span> NODA</a>
     </main>
-    <footer>
-      <a href="https://t.me/sekretikDesign">Канал в Telegram ↗</a><a href="#top">Наверх ↑</a>
-    </footer>
+    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
   </body>
 </html>

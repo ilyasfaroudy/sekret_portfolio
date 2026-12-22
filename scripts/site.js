@@ -23,25 +23,31 @@ if (scene) {
   );
 }
 const load = document.querySelector('#load');
-if (load)
-  load.onclick = async () => {
-    const hint = document.querySelector('#hint');
-    load.disabled = true;
-    load.textContent = en ? 'Loading…' : 'Загрузка…';
-    try {
-      await (await import('./viewer.js')).show(document.querySelector('#stage'));
-      hint.textContent = en
-        ? 'Drag or use arrow keys to rotate. Select a door to move it.'
-        : 'Вращайте мышью, касанием или стрелками. Нажмите на дверь, чтобы сдвинуть её.';
-    } catch (err) {
-      hint.textContent = en
-        ? '3D unavailable. Check WebGL or your connection.'
-        : '3D недоступно. Проверьте WebGL и соединение.';
-      load.textContent = en ? 'Try again' : 'Повторить';
-      load.disabled = false;
-    }
+if (load) {
+  const host = document.querySelector('#stage'),
+    hint = document.querySelector('#hint');
+  const fallback = () => {
+    host.classList.add('still');
+    hint.textContent = en ? 'Still view' : 'Статичный вид';
+    load.hidden = false;
+    load.disabled = false;
   };
-
+  async function start() {
+    load.hidden = true;
+    load.disabled = true;
+    hint.textContent = en ? 'Loading 3D model…' : 'Загрузка модели…';
+    try {
+      await (await import('./viewer.js')).show(host);
+      hint.textContent = '';
+    } catch {
+      fallback();
+    }
+  }
+  load.onclick = start;
+  if (navigator.connection?.saveData || navigator.deviceMemory <= 2 || !window.WebGL2RenderingContext)
+    fallback();
+  else start();
+}
 const menu = document.querySelector('#menu');
 function closeMenu() {
   menu.setAttribute('aria-expanded', 'false');
@@ -60,3 +66,37 @@ document.addEventListener('click', (e) => {
 document.addEventListener('focusin', (e) => {
   if (!e.target.closest('header')) closeMenu();
 });
+const fine = matchMedia('(hover:hover) and (pointer:fine)');
+if (fine.matches) {
+  const eye = document.createElement('div');
+  eye.id = 'eye';
+  eye.hidden = true;
+  eye.setAttribute('aria-hidden', 'true');
+  eye.innerHTML = '<img alt="" src="assets/sekret_main_logo_half.svg">';
+  document.body.append(eye);
+  function hideEye() {
+    eye.hidden = true;
+    document.documentElement.classList.remove('eye');
+  }
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (
+        !fine.matches ||
+        event.pointerType !== 'mouse' ||
+        event.target.closest('input,textarea,select,option,video,#stage canvas')
+      ) {
+        hideEye();
+        return;
+      }
+      eye.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
+      eye.classList.toggle('hot', !!event.target.closest('a,button,.aim'));
+      eye.hidden = false;
+      document.documentElement.classList.add('eye');
+    },
+    { passive: true },
+  );
+  document.documentElement.addEventListener('pointerleave', hideEye);
+  window.addEventListener('blur', hideEye);
+  fine.addEventListener('change', hideEye);
+}

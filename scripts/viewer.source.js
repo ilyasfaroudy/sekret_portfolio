@@ -36,26 +36,7 @@ export async function show(host) {
   const light = new T.DirectionalLight(0xffffff, 1.5);
   light.position.set(-4, 7, 3);
   scene.add(light);
-  const surface = document.createElement('canvas');
-  surface.width = surface.height = 256;
-  const ctx = surface.getContext('2d'),
-    g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, '#0009');
-  g.addColorStop(0.63, '#0005');
-  g.addColorStop(1, '#0000');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 256);
-  const shadow = new T.Mesh(
-    new T.PlaneGeometry(3.6, 6.6),
-    new T.MeshBasicMaterial({
-      map: new T.CanvasTexture(surface),
-      transparent: true,
-      depthWrite: false,
-    }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -0.86;
-  scene.add(shadow);
+
   const camera = new T.OrthographicCamera(-3, 3, 2, -2, 0.1, 40);
   camera.position.set(6, 3.8, 8);
   const controls = new OrbitControls(camera, canvas),
@@ -164,13 +145,13 @@ export async function show(host) {
     wake();
   }).observe(host);
   canvas.addEventListener('webglcontextlost', () => {
-    host.classList.remove('ready');
+    host.classList.remove('ready');host.classList.add('still');
     const button = host.querySelector('button');
-    button.disabled = false;
+    button.hidden=false;button.disabled = false;
     button.textContent = document.documentElement.lang === 'en' ? 'Reload 3D' : 'Перезагрузить 3D';
     button.onclick = () => location.reload();
   });
   host.classList.add('ready');
-  canvas.focus({ preventScroll: true });
+  host.querySelector('button').hidden=true;
   wake();
 }

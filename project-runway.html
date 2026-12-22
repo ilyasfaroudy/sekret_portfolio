@@ -1,0 +1,103 @@
+<!doctype html>
+
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Показ мод — SEKRET</title>
+    <link href="assets/sekret_main_logo_half.svg" rel="icon" />
+    <link href="styles/site.css" rel="stylesheet" />
+    <script defer="" src="scripts/site.js"></script>
+  </head>
+  <body class="case" id="top">
+    <a class="skip" href="#main">К содержанию</a>
+    <header>
+      <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
+      ><button aria-controls="links" aria-expanded="false" id="menu">Меню</button>
+      <nav id="links">
+        <a href="index.html#work">Работы</a><a href="index.html#archive">Архив</a
+        ><a href="index.html#about">Обо мне</a><a href="index.html#contact">Контакты</a>
+      </nav>
+      <a href="en-project-runway.html" hreflang="en" id="locale">EN</a>
+      <a class="cta" href="index.html#contact">Заполнить бриф</a>
+    </header>
+    <main id="main">
+      <section class="lead">
+        <div>
+          <a href="index.html#work">← Вернуться</a>
+          <h1>Показ мод</h1>
+          <p>
+            Для показа мод я создал анимированный фон. На широком экране изображение должно было
+            сохранять глубину, пока внимание зрителя оставалось на силуэтах моделей.
+          </p>
+        </div>
+      </section>
+      <video
+        aria-label="Фон для показа"
+        controls=""
+        playsinline=""
+        poster="assets/work/run0.webp"
+        preload="metadata"
+        src="assets/work/runway.mp4"
+      ></video>
+      <h2>Как менялась глубина</h2>
+      <p>
+        В TouchDesigner я использовал карту глубины, чтобы разделить планы городской панорамы. В одном
+        варианте сохранил резкие контуры зданий, в другом смягчил переходы между светом и тенью.
+      </p>
+      <div class="images">
+        <a class="zoom" href="assets/work/run5.webp"
+          ><img
+            alt="Город и тест контраста 1"
+            height="1080"
+            loading="lazy"
+            src="assets/work/run5.webp"
+            width="1920" /></a
+        ><a class="zoom" href="assets/work/run3.webp"
+          ><img
+            alt="Город и тест контраста 2"
+            height="1080"
+            loading="lazy"
+            src="assets/work/run3.webp"
+            width="1920"
+        /></a>
+      </div>
+      <div class="images">
+        <a class="zoom" href="assets/work/run4.webp"
+          ><img
+            alt="Промежуточный вариант фона"
+            height="1080"
+            loading="lazy"
+            src="assets/work/run4.webp"
+            width="1920"
+        /></a>
+      </div>
+      <h2>Экран сцены</h2>
+      <p>
+        Для экрана с пропорцией 13 к 5 я перенёс движение к краям кадра. Тёмные участки сменяются
+        светлыми, а в середине остаётся пространство для прохода. Финальная анимация длится 37,4
+        секунды.
+      </p>
+      <div class="images frames">
+        <a class="zoom" href="assets/work/run1.webp"
+          ><img
+            alt="Кадры финальной анимации 1"
+            height="640"
+            loading="lazy"
+            src="assets/work/run1.webp"
+            width="1664" /></a
+        ><a class="zoom" href="assets/work/run2.webp"
+          ><img
+            alt="Кадры финальной анимации 2"
+            height="640"
+            loading="lazy"
+            src="assets/work/run2.webp"
+            width="1664"
+        /></a>
+      </div>
+      <p><a class="source" href="https://t.me/sekretikDesign/2367">Запись показа в Telegram</a></p>
+      <a class="next" href="project-safety.html"><span>Следующий проект</span> Женская безопасность</a>
+    </main>
+    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+  </body>
+</html>

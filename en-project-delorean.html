@@ -1,152 +1,151 @@
 <!doctype html>
+
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
     <title>DeLorean — SEKRET</title>
-    <link rel="icon" href="assets/sekret_main_logo_half.svg" />
-    <link rel="stylesheet" href="styles/site.css" />
-    <script defer src="scripts/site.js"></script>
+    <link href="assets/sekret_main_logo_half.svg" rel="icon" />
+    <link href="styles/site.css" rel="stylesheet" />
+    <script defer="" src="scripts/site.js"></script>
   </head>
   <body class="case" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
-      <a href="en-index.html#top"><img src="assets/sekret_main_logo.svg" alt="SEKRET" /></a
-      ><button id="menu" aria-controls="links" aria-expanded="false">Menu</button>
+      <a href="en-index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
+      ><button aria-controls="links" aria-expanded="false" id="menu">Menu</button>
       <nav id="links">
         <a href="en-index.html#work">Work</a><a href="en-index.html#archive">Archive</a
         ><a href="en-index.html#about">About</a><a href="en-index.html#contact">Contact</a>
       </nav>
-      <a id="locale" hreflang="ru" href="project-delorean.html">RU</a>
-      <a class="cta" href="en-index.html#contact">Start a brief ↗</a>
+      <a href="project-delorean.html" hreflang="ru" id="locale">RU</a>
+      <a class="cta" href="en-index.html#contact">Start a brief</a>
     </header>
     <main id="main">
       <section class="lead">
         <div>
-          <a href="en-index.html#work">← All work</a>
+          <a href="en-index.html#work">← Back</a>
           <h1>DeLorean</h1>
           <p>
-            My 3D study of the time machine. I modelled the body, doors and equipment, then worked on
-            UVs, materials and lighting.
+            I modelled the body, gull-wing doors and equipment, then unwrapped the UVs and built the
+            materials and lighting for studio and street views.
           </p>
         </div>
         <div class="model">
           <div id="stage">
-            <img src="assets/work/car10.webp" alt="DeLorean" /><canvas
-              tabindex="0"
+            <img alt="DeLorean" src="assets/work/car10.webp" /><canvas
               aria-label="Arrow keys to rotate, plus and minus to zoom"
+              tabindex="0"
             ></canvas
-            ><button id="load">View in 3D · 60.5 MB</button>
+            ><button hidden="" id="load">Load 3D</button>
           </div>
           <div class="tools">
-            <button data-door data-close="Close left door" data-open="Open left door">
+            <button data-close="Close left door" data-door="" data-open="Open left door">
               Close left door</button
-            ><button data-door data-close="Close right door" data-open="Open right door">
+            ><button data-close="Close right door" data-door="" data-open="Open right door">
               Close right door</button
-            ><button data-reset>Reset</button>
+            ><button data-reset="">Reset</button>
           </div>
-          <p role="status" id="hint"></p>
+          <p id="hint" role="status"></p>
         </div>
       </section>
-      <h2>Body lines</h2>
+      <h2>Body geometry</h2>
       <p>
-        With so many cables and pipes the wedge can disappear. In the untextured view I look at the
-        panel seams. At the rear I check how the layers of equipment overlap.
+        The cables follow the wedge-shaped body. I checked the panel seams on the untextured model
+        before layering the equipment around the rear.
       </p>
       <div class="images">
         <a class="zoom" href="assets/work/cardelorean3.webp"
           ><img
+            alt="Geometry and textures 1"
+            height="1259"
             loading="lazy"
             src="assets/work/cardelorean3.webp"
-            alt="DeLorean — Untextured body"
-            width="1259"
-            height="1259" /></a
+            width="1259" /></a
         ><a class="zoom" href="assets/work/cardelorean5.webp"
           ><img
+            alt="Geometry and textures 2"
+            height="1259"
             loading="lazy"
             src="assets/work/cardelorean5.webp"
-            alt="DeLorean — Body materials"
             width="1224"
-            height="1259"
         /></a>
       </div>
       <div class="images">
         <a class="zoom" href="assets/work/car9.webp"
           ><img
+            alt="Roof and rear assembly 1"
+            height="1080"
             loading="lazy"
             src="assets/work/car9.webp"
-            alt="DeLorean — Roof and wiring"
-            width="1920"
-            height="1080" /></a
+            width="1920" /></a
         ><a class="zoom" href="assets/work/car11.webp"
           ><img
+            alt="Roof and rear assembly 2"
+            height="1080"
             loading="lazy"
             src="assets/work/car11.webp"
-            alt="DeLorean — Rear panel"
             width="1920"
-            height="1080"
         /></a>
       </div>
       <h2>Steel and rubber</h2>
       <p>
-        The lettering follows the curve of the tyre, making UV distortion easy to spot. On the steel
-        body I look for a long reflection that travels from the fender to the door and breaks at the
-        seam.
+        Circular lettering makes a stretched tyre texture easy to spot. On the steel panels I followed
+        the long highlight to the seam between the fender and the door.
       </p>
-      <div class="images">
+      <div class="images wheel">
         <a class="zoom" href="assets/work/cardelorean6.webp"
           ><img
+            alt="Two views of the wheel 1"
+            height="1259"
             loading="lazy"
             src="assets/work/cardelorean6.webp"
-            alt="DeLorean — Tyre sidewall"
-            width="1259"
-            height="1259" /></a
+            width="1259" /></a
         ><a class="zoom" href="assets/work/cardelorean7.webp"
           ><img
+            alt="Two views of the wheel 2"
+            height="1259"
             loading="lazy"
             src="assets/work/cardelorean7.webp"
-            alt="DeLorean — Wheel drawing"
             width="1259"
-            height="1259"
         /></a>
       </div>
       <div class="images">
         <a class="zoom" href="assets/work/carHOR3.webp"
           ><img
+            alt="Tail lights"
+            height="630"
             loading="lazy"
             src="assets/work/carHOR3.webp"
-            alt="DeLorean — Tail lights"
             width="1843"
-            height="630"
         /></a>
       </div>
-      <h2>One body under two lights</h2>
+      <h2>Lighting and reflections</h2>
       <p>
-        The studio view shows how the panels meet. In the street view, shop lights run along the steel.
-        Compare both with the interactive model above, which contains 177 meshes with UVs and 15
-        embedded images. Browsing just the renders saves a 60.5 MB model download.
+        Studio lighting picks out the panel edges. On the street, reflections from shop windows stretch
+        along the steel. In the interactive view, rotate the car and open each door independently.
       </p>
       <div class="images">
         <a class="zoom" href="assets/work/car5.webp"
           ><img
+            alt="Studio and street views 1"
+            height="1080"
             loading="lazy"
             src="assets/work/car5.webp"
-            alt="DeLorean — Studio lighting"
-            width="1920"
-            height="1080" /></a
+            width="1920" /></a
         ><a class="zoom" href="assets/work/carcompose10.webp"
           ><img
+            alt="Studio and street views 2"
+            height="1080"
             loading="lazy"
             src="assets/work/carcompose10.webp"
-            alt="DeLorean — Street at night"
             width="1920"
-            height="1080"
         /></a>
       </div>
-      <a class="next" href="en-project-noda.html">Next · NODA →</a>
+      <a class="next" href="en-project-noda.html"><span>Next project</span> NODA</a>
     </main>
     <footer>
-      <a href="https://t.me/sekretikDesign">Telegram channel ↗</a><a href="#top">Back to top ↑</a>
+      <a href="https://t.me/sekretikDesign">Telegram channel</a><a href="#top">Back to top</a>
     </footer>
   </body>
 </html>

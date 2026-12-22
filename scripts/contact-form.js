@@ -52,7 +52,7 @@
       updateCount();
       if (!sending) {
         status.textContent = '';
-        button.textContent = english ? 'SEND BRIEF ↗' : 'ОТПРАВИТЬ ЗАЯВКУ ↗';
+        button.textContent = english ? 'SEND BRIEF' : 'ОТПРАВИТЬ ЗАЯВКУ';
       }
     };
     control.addEventListener('input', update);
@@ -100,12 +100,12 @@
       touched.clear();
       controls.forEach((control) => showError(control, ''));
       updateCount();
-      button.textContent = english ? 'BRIEF SENT ↗' : 'ЗАЯВКА ОТПРАВЛЕНА ↗';
+      button.textContent = english ? 'BRIEF SENT' : 'ЗАЯВКА ОТПРАВЛЕНА';
       status.textContent = english
         ? 'Thank you! Your brief has been received.'
         : 'Спасибо! Заявка получена.';
     } catch (_) {
-      button.textContent = english ? 'SEND BRIEF ↗' : 'ОТПРАВИТЬ ЗАЯВКУ ↗';
+      button.textContent = english ? 'SEND BRIEF' : 'ОТПРАВИТЬ ЗАЯВКУ';
       status.textContent = english
         ? 'Could not send. Please try again.'
         : 'НЕ УДАЛОСЬ ОТПРАВИТЬ. ПОПРОБУЙТЕ ЕЩЁ РАЗ.';

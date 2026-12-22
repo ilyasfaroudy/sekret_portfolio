@@ -50,22 +50,7 @@ export async function createMonitor(data, i) {
   const spill = new T.PointLight(0xffffff, i === 0 ? 9 : 3, 6, 2);
   spill.position.set(0, -h * 0.2, 0.6);
   group.add(spill);
-  const focusMaterial = new T.MeshBasicMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  const focus = new T.Group();
-  for (const x of [-1, 1])
-    for (const y of [-1, 1]) {
-      focus.add(
-        box(0.2, 0.012, 0.008, focusMaterial, x * (w / 2 - 0.13), y * (h / 2 - 0.06), 0.17),
-        box(0.012, 0.2, 0.008, focusMaterial, x * (w / 2 - 0.06), y * (h / 2 - 0.13), 0.17),
-      );
-    }
-  group.add(focus);
-  group.userData.focusMaterial = focusMaterial;
+
   group.userData.spill = spill;
   return group;
 }
