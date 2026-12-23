@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="noda" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <a href="en-index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,18 +22,19 @@
       <a class="cta" href="en-index.html#contact">Start a brief</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/n1.webp); --title: 17vw">
         <div>
           <a href="en-index.html#work">← Back</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>NODA</h1>
           <p>
-            A desktop scanner concept for sketches and surface textures. I designed the housing,
-            animated the mechanism and developed a poster and mobile interface.
+            A desktop scanner concept for sketches and surface textures. The project includes the
+            housing design, an animation of the mechanism, a poster and a mobile interface.
           </p>
         </div>
       </section>
-      <div class="images">
-        <a class="zoom" href="assets/work/n1.webp"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/n1.webp" style="--ratio: 1.77778"
           ><img
             alt="Scanner with camera extended"
             height="1080"
@@ -42,21 +43,24 @@
             width="1920"
         /></a>
       </div>
-      <h2>From object to file</h2>
-      <p>
-        In the proposed workflow, the scanner approaches an object and sends the image to a project. If
-        transfer and import are automatic, three manual steps become one. The user starts a scan. This
-        estimate assumes a connected workspace.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/n12.webp"
+      <div class="caption">
+        <h2>From object to file</h2>
+        <p>
+          In the proposed workflow, the scanner approaches an object and sends the image to a
+          project. If transfer and import are automatic, three manual steps become one. The user
+          starts a scan. This estimate assumes a connected workspace.
+        </p>
+      </div>
+
+      <div class="images row1">
+        <a class="zoom" href="assets/work/n12.webp" style="--ratio: 1.77778"
           ><img
             alt="Wheel assembly and lighting 1"
             height="1080"
             loading="lazy"
             src="assets/work/n12.webp"
             width="1920" /></a
-        ><a class="zoom" href="assets/work/n11.webp"
+        ><a class="zoom" href="assets/work/n11.webp" style="--ratio: 1.77778"
           ><img
             alt="Wheel assembly and lighting 2"
             height="1080"
@@ -65,11 +69,14 @@
             width="1920"
         /></a>
       </div>
-      <h2>Camera mechanism</h2>
-      <p>
-        Across 293 frames the housing turns and the camera rises. A low angle keeps the wheels and the
-        telescoping column in the same shot.
-      </p>
+      <div class="caption">
+        <h2>Camera mechanism</h2>
+        <p>
+          Across 293 frames the housing turns and the camera rises. A low angle keeps the wheels and
+          the telescoping column in the same shot.
+        </p>
+      </div>
+
       <video
         aria-label="NODA mechanism animation"
         controls=""
@@ -78,27 +85,30 @@
         preload="metadata"
         src="assets/work/noda.mp4"
       ></video>
-      <h2>Poster and interface</h2>
-      <p>
-        The poster shows the device from below. On the 390-pixel mobile layout, each mode has its own
-        view of the scanner so the options are distinct before the labels are read.
-      </p>
-      <div class="images mobileweb">
-        <a class="zoom" href="assets/work/poster3.webp"
+      <div class="caption">
+        <h2>Poster and interface</h2>
+        <p>
+          The poster shows the device from below. In the 390-pixel mobile layout, each mode has a
+          distinct view of the scanner.
+        </p>
+      </div>
+
+      <div class="images mobileweb row2">
+        <a class="zoom" href="assets/work/poster3.webp" style="--ratio: 0.705"
           ><img
             alt="Poster, mode selection and landing page 1"
             height="2000"
             loading="lazy"
             src="assets/work/poster3.webp"
             width="1410" /></a
-        ><a class="zoom" href="assets/work/screen.webp"
+        ><a class="zoom" href="assets/work/screen.webp" style="--ratio: 0.41096"
           ><img
             alt="Poster, mode selection and landing page 2"
             height="949"
             loading="lazy"
             src="assets/work/screen.webp"
             width="390" /></a
-        ><a class="zoom" href="assets/work/landing.webp"
+        ><a class="zoom" href="assets/work/landing.webp" style="--ratio: 0.15093"
           ><img
             alt="Poster, mode selection and landing page 3"
             height="2584"
@@ -107,7 +117,10 @@
             width="390"
         /></a>
       </div>
-      <a class="next" href="en-project-book.html"><span>Next project</span> Photobook</a>
+      <div class="closing">
+        <a class="next" href="en-project-book.html"><span>Next project</span> Photobook</a
+        ><a class="request" href="en-index.html#contact">Start a project</a>
+      </div>
     </main>
     <footer>
       <a href="https://t.me/sekretikDesign">Telegram channel</a><a href="#top">Back to top</a>

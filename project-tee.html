@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="tee" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
       <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,27 +22,27 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/tee-1.jpg); --title: 10vw">
         <div>
           <a href="index.html#work">← Вернуться</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>Struggle Tee</h1>
           <p>
-            Для футболки Struggle я разработал два принта. Небольшую подпись на груди дополняет крупная
+            Два принта для футболки Struggle. Небольшую подпись на груди дополняет крупная
             композиция на спине. Белые линии разной толщины связывают рукописный знак с наборным
             текстом.
           </p>
         </div>
       </section>
-
-      <div class="images">
-        <a class="zoom" href="assets/work/tee-0.jpg"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/tee-0.jpg" style="--ratio: 1"
           ><img
             alt="Футболка спереди и сзади 1"
             height="800"
             loading="lazy"
             src="assets/work/tee-0.jpg"
             width="800" /></a
-        ><a class="zoom" href="assets/work/tee-1.jpg"
+        ><a class="zoom" href="assets/work/tee-1.jpg" style="--ratio: 1"
           ><img
             alt="Футболка спереди и сзади 2"
             height="800"
@@ -51,15 +51,15 @@
             width="800"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/tee-print.webp"
+      <div class="images row1">
+        <a class="zoom" href="assets/work/tee-print.webp" style="--ratio: 0.91803"
           ><img
             alt="Графика на спине 1"
             height="1525"
             loading="lazy"
             src="assets/work/tee-print.webp"
             width="1400" /></a
-        ><a class="zoom" href="assets/work/tee-4.jpg"
+        ><a class="zoom" href="assets/work/tee-4.jpg" style="--ratio: 1"
           ><img
             alt="Графика на спине 2"
             height="800"
@@ -68,22 +68,22 @@
             width="800"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/tee-2.jpg"
+      <div class="images row2">
+        <a class="zoom" href="assets/work/tee-2.jpg" style="--ratio: 1"
           ><img
             alt="Детали принта 1"
             height="800"
             loading="lazy"
             src="assets/work/tee-2.jpg"
             width="800" /></a
-        ><a class="zoom" href="assets/work/tee-3.jpg"
+        ><a class="zoom" href="assets/work/tee-3.jpg" style="--ratio: 1"
           ><img
             alt="Детали принта 2"
             height="800"
             loading="lazy"
             src="assets/work/tee-3.jpg"
             width="800" /></a
-        ><a class="zoom" href="assets/work/tee-5.jpg"
+        ><a class="zoom" href="assets/work/tee-5.jpg" style="--ratio: 1"
           ><img
             alt="Детали принта 3"
             height="800"
@@ -93,8 +93,13 @@
         /></a>
       </div>
       <p><a class="source" href="https://t.me/sekretikDesign/2348">Публикация в Telegram</a></p>
-      <a class="next" href="project-noda.html"><span>Следующий проект</span> NODA</a>
+      <div class="closing">
+        <a class="next" href="project-noda.html"><span>Следующий проект</span> NODA</a
+        ><a class="request" href="index.html#contact">Оставить заявку</a>
+      </div>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

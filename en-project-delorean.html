@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="delorean" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <a href="en-index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -27,8 +27,9 @@
           <a href="en-index.html#work">← Back</a>
           <h1>DeLorean</h1>
           <p>
-            I modelled the body, gull-wing doors and equipment, then unwrapped the UVs and built the
-            materials and lighting for studio and street views.
+            A 3D model of the time machine with working gull-wing doors. The bodywork and equipment
+            have custom UV layouts and materials, with separate lighting for studio and street
+            scenes.
           </p>
         </div>
         <div class="model">
@@ -49,20 +50,122 @@
           <p id="hint" role="status"></p>
         </div>
       </section>
-      <h2>Body geometry</h2>
-      <p>
-        The cables follow the wedge-shaped body. I checked the panel seams on the untextured model
-        before layering the equipment around the rear.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/cardelorean3.webp"
+      <section aria-label="DeLorean panorama" class="pan">
+        <div
+          aria-label="Scroll with the left and right arrow keys"
+          class="ribbon"
+          id="ribbon"
+          role="group"
+          tabindex="0"
+        >
+          <img
+            alt="DeLorean panorama, 1 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-1.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 2 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-2.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 3 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-3.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 4 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-4.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 5 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-5.png"
+            width="1224"
+          /><img
+            alt="DeLorean panorama, 6 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-6.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 7 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-7.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 8 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-8.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 9 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-9.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 10 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-10.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 11 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-11.png"
+            width="1259"
+          /><img
+            alt="DeLorean panorama, 12 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-12.png"
+            width="1259"
+          />
+        </div>
+        <div class="pan-tools">
+          <button aria-controls="ribbon">Previous</button
+          ><button aria-controls="ribbon">Next</button>
+        </div>
+      </section>
+      <div class="caption">
+        <h2>Body geometry</h2>
+        <p>
+          The cables follow the wedge-shaped body. The untextured model reveals the panel seams
+          beneath the equipment at the rear.
+        </p>
+      </div>
+
+      <div class="images row0">
+        <a class="zoom" href="assets/work/cardelorean3.webp" style="--ratio: 1"
           ><img
             alt="Geometry and textures 1"
             height="1259"
             loading="lazy"
             src="assets/work/cardelorean3.webp"
             width="1259" /></a
-        ><a class="zoom" href="assets/work/cardelorean5.webp"
+        ><a class="zoom" href="assets/work/cardelorean5.webp" style="--ratio: 0.9722"
           ><img
             alt="Geometry and textures 2"
             height="1259"
@@ -71,15 +174,15 @@
             width="1224"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/car9.webp"
+      <div class="images row1">
+        <a class="zoom" href="assets/work/car9.webp" style="--ratio: 1.77778"
           ><img
             alt="Roof and rear assembly 1"
             height="1080"
             loading="lazy"
             src="assets/work/car9.webp"
             width="1920" /></a
-        ><a class="zoom" href="assets/work/car11.webp"
+        ><a class="zoom" href="assets/work/car11.webp" style="--ratio: 1.77778"
           ><img
             alt="Roof and rear assembly 2"
             height="1080"
@@ -88,20 +191,23 @@
             width="1920"
         /></a>
       </div>
-      <h2>Steel and rubber</h2>
-      <p>
-        Circular lettering makes a stretched tyre texture easy to spot. On the steel panels I followed
-        the long highlight to the seam between the fender and the door.
-      </p>
-      <div class="images wheel">
-        <a class="zoom" href="assets/work/cardelorean6.webp"
+      <div class="caption">
+        <h2>Steel and rubber</h2>
+        <p>
+          Circular lettering reveals any distortion in the tyre texture. A long highlight on the
+          steel ends at the seam between the wing and the door.
+        </p>
+      </div>
+
+      <div class="images wheel row2">
+        <a class="zoom" href="assets/work/cardelorean6.webp" style="--ratio: 1"
           ><img
             alt="Two views of the wheel 1"
             height="1259"
             loading="lazy"
             src="assets/work/cardelorean6.webp"
             width="1259" /></a
-        ><a class="zoom" href="assets/work/cardelorean7.webp"
+        ><a class="zoom" href="assets/work/cardelorean7.webp" style="--ratio: 1"
           ><img
             alt="Two views of the wheel 2"
             height="1259"
@@ -110,8 +216,8 @@
             width="1259"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/carHOR3.webp"
+      <div class="images row3">
+        <a class="zoom" href="assets/work/carHOR3.webp" style="--ratio: 2.9254"
           ><img
             alt="Tail lights"
             height="630"
@@ -120,20 +226,24 @@
             width="1843"
         /></a>
       </div>
-      <h2>Lighting and reflections</h2>
-      <p>
-        Studio lighting picks out the panel edges. On the street, reflections from shop windows stretch
-        along the steel. In the interactive view, rotate the car and open each door independently.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/car5.webp"
+      <div class="caption">
+        <h2>Lighting and reflections</h2>
+        <p>
+          Studio lighting picks out the panel edges. On the street, reflections from shop windows
+          stretch along the steel. In the interactive view, rotate the car and open each door
+          independently.
+        </p>
+      </div>
+
+      <div class="images row4">
+        <a class="zoom" href="assets/work/car5.webp" style="--ratio: 1.77778"
           ><img
             alt="Studio and street views 1"
             height="1080"
             loading="lazy"
             src="assets/work/car5.webp"
             width="1920" /></a
-        ><a class="zoom" href="assets/work/carcompose10.webp"
+        ><a class="zoom" href="assets/work/carcompose10.webp" style="--ratio: 1.77778"
           ><img
             alt="Studio and street views 2"
             height="1080"
@@ -142,7 +252,10 @@
             width="1920"
         /></a>
       </div>
-      <a class="next" href="en-project-tee.html"><span>Next project</span> Struggle Tee</a>
+      <div class="closing">
+        <a class="next" href="en-project-tee.html"><span>Next project</span> Struggle Tee</a
+        ><a class="request" href="en-index.html#contact">Start a project</a>
+      </div>
     </main>
     <footer>
       <a href="https://t.me/sekretikDesign">Telegram channel</a><a href="#top">Back to top</a>

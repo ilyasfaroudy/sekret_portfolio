@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="noda" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
       <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,18 +22,19 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/n1.webp); --title: 17vw">
         <div>
           <a href="index.html#work">← Вернуться</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>NODA</h1>
           <p>
-            Концепция настольного сканера для работы с рисунками и фактурами. Я разработал форму
-            корпуса, анимацию механизма, плакат и мобильный интерфейс.
+            Концепция настольного сканера для рисунков и фактур. Проект объединяет дизайн корпуса,
+            анимацию механизма, плакат и мобильный интерфейс.
           </p>
         </div>
       </section>
-      <div class="images">
-        <a class="zoom" href="assets/work/n1.webp"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/n1.webp" style="--ratio: 1.77778"
           ><img
             alt="Сканер с поднятой камерой"
             height="1080"
@@ -42,21 +43,24 @@
             width="1920"
         /></a>
       </div>
-      <h2>От предмета к файлу</h2>
-      <p>
-        В концепции сканер подъезжает к объекту и передаёт изображение в проект. Вместо трёх ручных
-        действий — съёмки, переноса и импорта — пользователю достаточно запустить сканирование. Это
-        расчётный сценарий при автоматической передаче файла.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/n12.webp"
+      <div class="caption">
+        <h2>От предмета к файлу</h2>
+        <p>
+          В концепции сканер подъезжает к объекту и передаёт изображение в проект. Вместо трёх
+          ручных действий — съёмки, переноса и импорта — пользователю достаточно запустить
+          сканирование. Это расчётный сценарий при автоматической передаче файла.
+        </p>
+      </div>
+
+      <div class="images row1">
+        <a class="zoom" href="assets/work/n12.webp" style="--ratio: 1.77778"
           ><img
             alt="Колёсная база и подсветка 1"
             height="1080"
             loading="lazy"
             src="assets/work/n12.webp"
             width="1920" /></a
-        ><a class="zoom" href="assets/work/n11.webp"
+        ><a class="zoom" href="assets/work/n11.webp" style="--ratio: 1.77778"
           ><img
             alt="Колёсная база и подсветка 2"
             height="1080"
@@ -65,11 +69,14 @@
             width="1920"
         /></a>
       </div>
-      <h2>Механизм камеры</h2>
-      <p>
-        За 293 кадра корпус поворачивается и поднимает камеру. Низкий ракурс позволяет проследить
-        движение колёс и стойки в одном плане.
-      </p>
+      <div class="caption">
+        <h2>Механизм камеры</h2>
+        <p>
+          За 293 кадра корпус поворачивается и поднимает камеру. Низкий ракурс позволяет проследить
+          движение колёс и стойки в одном плане.
+        </p>
+      </div>
+
       <video
         aria-label="Анимация механизма NODA"
         controls=""
@@ -78,27 +85,30 @@
         preload="metadata"
         src="assets/work/noda.mp4"
       ></video>
-      <h2>Плакат и интерфейс</h2>
-      <p>
-        На плакате устройство видно снизу. Для экрана шириной 390 пикселей я подобрал отдельный ракурс к
-        каждому режиму сканирования, чтобы варианты различались ещё до чтения подписи.
-      </p>
-      <div class="images mobileweb">
-        <a class="zoom" href="assets/work/poster3.webp"
+      <div class="caption">
+        <h2>Плакат и интерфейс</h2>
+        <p>
+          На плакате устройство видно снизу. В мобильном макете шириной 390 пикселей каждому режиму
+          соответствует свой ракурс сканера.
+        </p>
+      </div>
+
+      <div class="images mobileweb row2">
+        <a class="zoom" href="assets/work/poster3.webp" style="--ratio: 0.705"
           ><img
             alt="Плакат, выбор режима и лендинг 1"
             height="2000"
             loading="lazy"
             src="assets/work/poster3.webp"
             width="1410" /></a
-        ><a class="zoom" href="assets/work/screen.webp"
+        ><a class="zoom" href="assets/work/screen.webp" style="--ratio: 0.41096"
           ><img
             alt="Плакат, выбор режима и лендинг 2"
             height="949"
             loading="lazy"
             src="assets/work/screen.webp"
             width="390" /></a
-        ><a class="zoom" href="assets/work/landing.webp"
+        ><a class="zoom" href="assets/work/landing.webp" style="--ratio: 0.15093"
           ><img
             alt="Плакат, выбор режима и лендинг 3"
             height="2584"
@@ -107,8 +117,13 @@
             width="390"
         /></a>
       </div>
-      <a class="next" href="project-book.html"><span>Следующий проект</span> Фотокнига</a>
+      <div class="closing">
+        <a class="next" href="project-book.html"><span>Следующий проект</span> Фотокнига</a
+        ><a class="request" href="index.html#contact">Оставить заявку</a>
+      </div>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="safety" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
       <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,19 +22,23 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section
+        class="lead cover"
+        style="--photo: url(../assets/work/ws-mascot.webp); --title: 8.6vw"
+      >
         <div>
           <a href="index.html#work">← Вернуться</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>Женская безопасность</h1>
           <p>
-            Я руководил проектом Women safety и работал над ним как дизайнер. Вёл теоретическую и
-            практическую части, от обоснования визуальной концепции до её применения в интерфейсах.
-            Итоговый проект подготовили вчетвером.
+            Концепция сервиса Women safety создана командой из четырёх человек. Ильяс Фаруди —
+            руководитель проекта и дизайнер. В его работу вошли обоснование визуальной концепции и
+            её применение в интерфейсе.
           </p>
         </div>
       </section>
-      <div class="images board">
-        <a class="zoom" href="assets/work/ws-board.webp"
+      <div class="images board row0">
+        <a class="zoom" href="assets/work/ws-board.webp" style="--ratio: 0.69996"
           ><img
             alt="Итоговый лист команды с экранами и составом авторов"
             height="5486"
@@ -43,21 +47,24 @@
             width="3840"
         /></a>
       </div>
-      <h2>Персонаж и цвет</h2>
-      <p>
-        В знакомстве с сервисом розовый круг становится персонажем. В экстренном сценарии у него
-        исчезают лицо и жесты. Остаются цвет, форма и короткая подпись SOS. Так один элемент связывает
-        айдентику с главным действием.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/ws-mascot.webp"
+      <div class="caption">
+        <h2>Персонаж и цвет</h2>
+        <p>
+          В знакомстве с сервисом розовый круг становится персонажем. В экстренном сценарии у него
+          исчезают лицо и жесты. Остаются цвет, форма и короткая подпись SOS. Так один элемент
+          связывает айдентику с главным действием.
+        </p>
+      </div>
+
+      <div class="images row1">
+        <a class="zoom" href="assets/work/ws-mascot.webp" style="--ratio: 1.41039"
           ><img
             alt="Персонаж и кнопка SOS 1"
             height="982"
             loading="lazy"
             src="assets/work/ws-mascot.webp"
             width="1385" /></a
-        ><a class="zoom" href="assets/work/ws-alarm.webp"
+        ><a class="zoom" href="assets/work/ws-alarm.webp" style="--ratio: 1.40078"
           ><img
             alt="Персонаж и кнопка SOS 2"
             height="1028"
@@ -66,13 +73,17 @@
             width="1440"
         /></a>
       </div>
-      <h2>Маршрут на телефоне</h2>
-      <p>
-        Четыре экрана знакомят с сервисом, сигналом помощи, маршрутом и общением. Иллюстрация на каждом
-        экране меняется вместе с задачей. Линия пути переходит в карту, где уже важна точность границ.
-      </p>
-      <div class="images onboarding">
-        <a class="zoom" href="assets/work/ws-steps.webp"
+      <div class="caption">
+        <h2>Маршрут на телефоне</h2>
+        <p>
+          Четыре экрана знакомят с сервисом, сигналом помощи, маршрутом и общением. Иллюстрация на
+          каждом экране меняется вместе с задачей. Линия пути переходит в карту, где уже важна
+          точность границ.
+        </p>
+      </div>
+
+      <div class="images onboarding row2">
+        <a class="zoom" href="assets/work/ws-steps.webp" style="--ratio: 2.07194"
           ><img
             alt="Мобильная серия из четырёх экранов"
             height="695"
@@ -80,9 +91,7 @@
             src="assets/work/ws-steps.webp"
             width="1440"
         /></a>
-      </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/ws-map.webp"
+        <a class="zoom" href="assets/work/ws-map.webp" style="--ratio: 1.40078"
           ><img
             alt="Карта районов в веб-интерфейсе"
             height="1028"
@@ -91,13 +100,17 @@
             width="1440"
         /></a>
       </div>
-      <h2>Две темы интерфейса</h2>
-      <p>
-        В тёмной теме карта и панели уходят на второй план. Кнопка SOS сохраняет положение, а подсказка
-        о трёхсекундном удержании остаётся под ней. Это сценарий прототипа.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/ws-night.webp"
+
+      <div class="caption">
+        <h2>Две темы интерфейса</h2>
+        <p>
+          В тёмной теме карта и панели уходят на второй план. Кнопка SOS сохраняет положение, а
+          подсказка о трёхсекундном удержании остаётся под ней. Это сценарий прототипа.
+        </p>
+      </div>
+
+      <div class="images row3">
+        <a class="zoom" href="assets/work/ws-night.webp" style="--ratio: 1.40078"
           ><img
             alt="Тёмная тема экрана SOS"
             height="1028"
@@ -105,9 +118,7 @@
             src="assets/work/ws-night.webp"
             width="1440"
         /></a>
-      </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/ws-themes.webp"
+        <a class="zoom" href="assets/work/ws-themes.webp" style="--ratio: 1.96453"
           ><img
             alt="Набор мобильных экранов"
             height="733"
@@ -116,8 +127,14 @@
             width="1440"
         /></a>
       </div>
-      <a class="next" href="project-1.html"><span>Следующий проект</span> Sekret Posters</a>
+
+      <div class="closing">
+        <a class="next" href="project-1.html"><span>Следующий проект</span> Sekret Posters</a
+        ><a class="request" href="index.html#contact">Оставить заявку</a>
+      </div>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

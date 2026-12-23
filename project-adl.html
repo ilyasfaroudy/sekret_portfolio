@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="adl" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
       <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,18 +22,19 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/adl4.webp); --title: 21vw">
         <div>
           <a href="index.html#work">← Вернуться</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>ADL</h1>
           <p>
-            Серия плакатов на основе одной архитектурной модели. Я собрал здание в Blender, подготовил
-            текстуры и сопоставил три ракурса с буквами A, D и L.
+            Серия плакатов построена на одной модели здания. Каждой букве названия соответствует
+            свой ракурс фасада. Модель и текстуры созданы в Blender.
           </p>
         </div>
       </section>
-      <div class="images">
-        <a class="zoom" href="assets/work/adl6.webp"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/adl6.webp" style="--ratio: 1.69079"
           ><img
             alt="Эскиз леттеринга"
             height="912"
@@ -42,27 +43,30 @@
             width="1542"
         /></a>
       </div>
-      <h2>Контур буквы</h2>
-      <p>
-        Линии букв пересекают фасад. Я оставил штрихи прозрачными, чтобы сохранить мелкие вывески и свет
-        в окнах.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/adl1.webp"
+      <div class="caption">
+        <h2>Контур буквы</h2>
+        <p>
+          Сквозь контур буквы видны вывески и свет в окнах. Линии пересекают фасад на разных
+          уровнях.
+        </p>
+      </div>
+
+      <div class="images row1">
+        <a class="zoom" href="assets/work/adl1.webp" style="--ratio: 1.20246"
           ><img
             alt="Буквы на фасаде 1"
             height="1057"
             loading="lazy"
             src="assets/work/adl1.webp"
             width="1271" /></a
-        ><a class="zoom" href="assets/work/adl2.webp"
+        ><a class="zoom" href="assets/work/adl2.webp" style="--ratio: 1.39167"
           ><img
             alt="Буквы на фасаде 2"
             height="1057"
             loading="lazy"
             src="assets/work/adl2.webp"
             width="1471" /></a
-        ><a class="zoom" href="assets/work/adl3.webp"
+        ><a class="zoom" href="assets/work/adl3.webp" style="--ratio: 1.23746"
           ><img
             alt="Буквы на фасаде 3"
             height="1057"
@@ -71,20 +75,23 @@
             width="1308"
         /></a>
       </div>
-      <h2>Два ракурса через «рыбий глаз»</h2>
-      <p>
-        В последних двух кадрах роль контура берёт на себя оптика. Прямые линии здания изгибаются и
-        замыкают композицию.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/adl4.webp"
+      <div class="caption">
+        <h2>Два ракурса через «рыбий глаз»</h2>
+        <p>
+          В последних двух кадрах роль контура берёт на себя оптика. Прямые линии здания изгибаются
+          и замыкают композицию.
+        </p>
+      </div>
+
+      <div class="images row2">
+        <a class="zoom" href="assets/work/adl4.webp" style="--ratio: 1.13056"
           ><img
             alt="Искажение перспективы 1"
             height="1057"
             loading="lazy"
             src="assets/work/adl4.webp"
             width="1195" /></a
-        ><a class="zoom" href="assets/work/adl5.webp"
+        ><a class="zoom" href="assets/work/adl5.webp" style="--ratio: 0.84469"
           ><img
             alt="Искажение перспективы 2"
             height="1101"
@@ -93,8 +100,13 @@
             width="930"
         /></a>
       </div>
-      <a class="next" href="project-identity.html"><span>Следующий проект</span> SEKRET</a>
+      <div class="closing">
+        <a class="next" href="project-identity.html"><span>Следующий проект</span> SEKRET</a
+        ><a class="request" href="index.html#contact">Оставить заявку</a>
+      </div>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

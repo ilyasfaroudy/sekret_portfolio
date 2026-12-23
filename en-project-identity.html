@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="identity" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <a href="en-index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,18 +22,22 @@
       <a class="cta" href="en-index.html#contact">Start a brief</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section
+        class="lead cover"
+        style="--photo: url(../assets/work/truck-lettering.jpg); --title: 14vw"
+      >
         <div>
           <a href="en-index.html#work">← Back</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>SEKRET</h1>
           <p>
-            I designed two signatures for my own identity. The compact eyes fit beside the navigation,
-            while a wider wordmark carries the sweep of a brush across large surfaces.
+            Two signatures form the SEKRET identity. The compact eyes fit beside the navigation,
+            while the wider wordmark preserves the sweep of a brush on larger surfaces.
           </p>
         </div>
       </section>
-      <div class="images">
-        <a class="zoom" href="assets/work/lettering.webp"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/lettering.webp" style="--ratio: 1.98148"
           ><img
             alt="Signature studies"
             height="540"
@@ -42,8 +46,8 @@
             width="1070"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/page3.webp"
+      <div class="images row1">
+        <a class="zoom" href="assets/work/page3.webp" style="--ratio: 1.33333"
           ><img
             alt="The identity in use"
             height="1800"
@@ -51,9 +55,7 @@
             src="assets/work/page3.webp"
             width="2400"
         /></a>
-      </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/truck-lettering.jpg"
+        <a class="zoom" href="assets/work/truck-lettering.jpg" style="--ratio: 1.05788"
           ><img
             alt="Lettering and van photograph"
             height="933"
@@ -62,7 +64,11 @@
             width="987"
         /></a>
       </div>
-      <a class="next" href="en-project-4.html"><span>Next project</span> Module 25</a>
+
+      <div class="closing">
+        <a class="next" href="en-project-4.html"><span>Next project</span> Module 25</a
+        ><a class="request" href="en-index.html#contact">Start a project</a>
+      </div>
     </main>
     <footer>
       <a href="https://t.me/sekretikDesign">Telegram channel</a><a href="#top">Back to top</a>

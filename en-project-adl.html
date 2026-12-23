@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="adl" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <a href="en-index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,18 +22,19 @@
       <a class="cta" href="en-index.html#contact">Start a brief</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/adl4.webp); --title: 21vw">
         <div>
           <a href="en-index.html#work">← Back</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>ADL</h1>
           <p>
-            A poster series built around a single building. I modelled and textured it in Blender, then
-            matched three views to the letters A, D and L.
+            A single building, modelled and textured in Blender, appears from three angles. Each
+            view is paired with a letter from the title.
           </p>
         </div>
       </section>
-      <div class="images">
-        <a class="zoom" href="assets/work/adl6.webp"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/adl6.webp" style="--ratio: 1.69079"
           ><img
             alt="Lettering study"
             height="912"
@@ -42,27 +43,30 @@
             width="1542"
         /></a>
       </div>
-      <h2>Letter outlines</h2>
-      <p>
-        The outlines cut across the facade. Leaving the strokes hollow keeps the signs and lit windows
-        visible.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/adl1.webp"
+      <div class="caption">
+        <h2>Letter outlines</h2>
+        <p>
+          Open letterforms cut across the façade at different heights, leaving the signs and lit
+          windows visible.
+        </p>
+      </div>
+
+      <div class="images row1">
+        <a class="zoom" href="assets/work/adl1.webp" style="--ratio: 1.20246"
           ><img
             alt="Letters on the facade 1"
             height="1057"
             loading="lazy"
             src="assets/work/adl1.webp"
             width="1271" /></a
-        ><a class="zoom" href="assets/work/adl2.webp"
+        ><a class="zoom" href="assets/work/adl2.webp" style="--ratio: 1.39167"
           ><img
             alt="Letters on the facade 2"
             height="1057"
             loading="lazy"
             src="assets/work/adl2.webp"
             width="1471" /></a
-        ><a class="zoom" href="assets/work/adl3.webp"
+        ><a class="zoom" href="assets/work/adl3.webp" style="--ratio: 1.23746"
           ><img
             alt="Letters on the facade 3"
             height="1057"
@@ -71,20 +75,23 @@
             width="1308"
         /></a>
       </div>
-      <h2>Two fisheye views</h2>
-      <p>
-        In the last two views, the lens takes over from the lettering. The building’s straight edges
-        curve around the frame.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/adl4.webp"
+      <div class="caption">
+        <h2>Two fisheye views</h2>
+        <p>
+          In the last two views, the lens takes over from the lettering. The building’s straight
+          edges curve around the frame.
+        </p>
+      </div>
+
+      <div class="images row2">
+        <a class="zoom" href="assets/work/adl4.webp" style="--ratio: 1.13056"
           ><img
             alt="Fisheye perspective 1"
             height="1057"
             loading="lazy"
             src="assets/work/adl4.webp"
             width="1195" /></a
-        ><a class="zoom" href="assets/work/adl5.webp"
+        ><a class="zoom" href="assets/work/adl5.webp" style="--ratio: 0.84469"
           ><img
             alt="Fisheye perspective 2"
             height="1101"
@@ -93,7 +100,10 @@
             width="930"
         /></a>
       </div>
-      <a class="next" href="en-project-identity.html"><span>Next project</span> SEKRET</a>
+      <div class="closing">
+        <a class="next" href="en-project-identity.html"><span>Next project</span> SEKRET</a
+        ><a class="request" href="en-index.html#contact">Start a project</a>
+      </div>
     </main>
     <footer>
       <a href="https://t.me/sekretikDesign">Telegram channel</a><a href="#top">Back to top</a>

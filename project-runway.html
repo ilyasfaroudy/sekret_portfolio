@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="runway" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
       <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,13 +22,14 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/show.webp); --title: 10vw">
         <div>
           <a href="index.html#work">← Вернуться</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>Показ мод</h1>
           <p>
-            Для показа мод я создал анимацию на заднем экране подиума. Карта глубины позволила разделить
-            изображение на планы и менять их освещение в течение ролика.
+            Анимация для экрана за подиумом. Карта глубины разделяет городской пейзаж на планы,
+            освещение которых меняется по ходу показа.
           </p>
         </div>
       </section>
@@ -40,14 +41,16 @@
         preload="metadata"
         src="assets/work/show.mp4"
       ></video>
-      <h2>От карты глубины к сцене</h2>
-      <p>
-        В TouchDesigner я проверял, насколько отчётливо читается силуэт на фоне города. В одних
-        вариантах оставил контуры зданий, в других смягчил границы между планами. Два коллажа
-        показывают, как меняется контраст за фигурой.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/show-0.jpg"
+      <div class="caption">
+        <h2>От карты глубины к сцене</h2>
+        <p>
+          В TouchDesigner подготовлены варианты фона с разной резкостью границ. На двух коллажах
+          видно, как контуры зданий и свет за фигурой меняют читаемость силуэта.
+        </p>
+      </div>
+
+      <div class="images row0">
+        <a class="zoom" href="assets/work/show-0.jpg" style="--ratio: 1.77778"
           ><img
             alt="Силуэт на фоне анимации 1"
             height="720"
@@ -55,9 +58,7 @@
             src="assets/work/show-0.jpg"
             width="1280"
         /></a>
-      </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/show-1.jpg"
+        <a class="zoom" href="assets/work/show-1.jpg" style="--ratio: 1.77778"
           ><img
             alt="Варианты освещения 1"
             height="720"
@@ -66,10 +67,15 @@
             width="1280"
         /></a>
       </div>
-      <p><a class="source" href="https://t.me/sekretikDesign/2367">Показ в Telegram</a></p>
 
-      <a class="next" href="project-blue.html"><span>Следующий проект</span> 4noreason</a>
+      <p><a class="source" href="https://t.me/sekretikDesign/2367">Показ в Telegram</a></p>
+      <div class="closing">
+        <a class="next" href="project-blue.html"><span>Следующий проект</span> 4noreason</a
+        ><a class="request" href="index.html#contact">Оставить заявку</a>
+      </div>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

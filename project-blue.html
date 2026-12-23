@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="blue" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
       <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,34 +22,33 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/blue-3.jpg); --title: 11vw">
         <div>
           <a href="index.html#work">← Вернуться</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>4noreason</h1>
           <p>
-            В трёх постерах я использовал одну палитру и разные масштабы букв. В первом листе крупный
-            знак собирает композицию, во втором контур выходит за край, в третьем надпись повторяется на
-            нескольких уровнях.
+            Три постера в сине-чёрной палитре. На первом листе доминирует крупный знак, на втором
+            контур выходит за край, на третьем надпись повторяется в разных масштабах.
           </p>
         </div>
       </section>
-
-      <div class="images">
-        <a class="zoom" href="assets/work/blue-0.jpg"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/blue-0.jpg" style="--ratio: 0.7"
           ><img
             alt="Три варианта типографики 1"
             height="800"
             loading="lazy"
             src="assets/work/blue-0.jpg"
             width="560" /></a
-        ><a class="zoom" href="assets/work/blue-1.jpg"
+        ><a class="zoom" href="assets/work/blue-1.jpg" style="--ratio: 0.68625"
           ><img
             alt="Три варианта типографики 2"
             height="800"
             loading="lazy"
             src="assets/work/blue-1.jpg"
             width="549" /></a
-        ><a class="zoom" href="assets/work/blue-2.jpg"
+        ><a class="zoom" href="assets/work/blue-2.jpg" style="--ratio: 0.7"
           ><img
             alt="Три варианта типографики 3"
             height="800"
@@ -58,8 +57,8 @@
             width="560"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/blue-3.jpg"
+      <div class="images row1">
+        <a class="zoom" href="assets/work/blue-3.jpg" style="--ratio: 1.40845"
           ><img
             alt="Горизонтальная композиция 1"
             height="568"
@@ -69,8 +68,14 @@
         /></a>
       </div>
       <p><a class="source" href="https://t.me/sekretikDesign/2373">Публикация в Telegram</a></p>
-      <a class="next" href="project-safety.html"><span>Следующий проект</span> Женская безопасность</a>
+      <div class="closing">
+        <a class="next" href="project-safety.html"
+          ><span>Следующий проект</span> Женская безопасность</a
+        ><a class="request" href="index.html#contact">Оставить заявку</a>
+      </div>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

@@ -1,6 +1,14 @@
 const en = document.documentElement.lang === 'en';
 const works = [
-  ['DeLorean', 'delorean', 'monitor1.webp', 6.15, 3.46, [-0.24, -0.48, 1.6], [-0.025, 0.06, -0.025]],
+  [
+    'DeLorean',
+    'delorean',
+    'monitor1.webp',
+    6.15,
+    3.46,
+    [-0.24, -0.48, 1.6],
+    [-0.025, 0.06, -0.025],
+  ],
   ['Dangerous Lyfe', '1', 'poster-lyfe.webp', 2.85, 3.632, [-5.1, -0.42, 3.4], [0.06, 0.43, 0.08]],
   ['Women safety', 'safety', 'ws-alarm.webp', 4.4, 3.14, [5.25, -0.3, -0.8], [-0.04, -0.48, -0.09]],
   ['Runway', 'runway', 'show.webp', 4.65, 2.616, [0.25, 3.82, -3.0], [0.14, -0.16, -0.13]],
@@ -30,11 +38,12 @@ export function layout(monitors, mobile, aspect, distance) {
     m.position.fromArray(mobile && l ? l.p : d.pos);
     if (!mobile) {
       const half = (distance - d.pos[2]) * Math.tan((43 * Math.PI) / 360) * aspect;
-      const x = [-0.023, -0.681, 0.682, 0.036, 0.639, -0.302, -0.692][i];
-      const extent = Math.max(0, half * 0.936 - d.size[0] * 0.56);
+      const x = [-0.017, -0.695, 0.68, 0.021, 0.535, -0.345, -0.643][i];
+      const extent = Math.max(0, half * 0.974 - d.size[0] * (i === 1 ? 0.74 : 0.605));
+      m.position.y = [-0.34, -0.16, -0.22, 4.08, 3.72, 3.77, 3.87][i];
       m.position.x = Math.sign(x) * Math.min(extent, Math.abs(x) * half);
     }
     m.rotation.fromArray(mobile && l ? l.r : d.rot);
-    m.scale.setScalar(mobile && l ? l.s : 1);
+    m.scale.setScalar(mobile && l ? l.s : [1.16, 1.08, 1.1, 1.17, 1.21, 1.2, 1.27][i]);
   });
 }

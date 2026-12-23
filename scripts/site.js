@@ -103,7 +103,11 @@ if (load) {
     }
   }
   load.onclick = start;
-  if (navigator.connection?.saveData || navigator.deviceMemory <= 2 || !window.WebGL2RenderingContext)
+  if (
+    navigator.connection?.saveData ||
+    navigator.deviceMemory <= 2 ||
+    !window.WebGL2RenderingContext
+  )
     fallback();
   else start();
 }
@@ -125,37 +129,277 @@ document.addEventListener('click', (e) => {
 document.addEventListener('focusin', (e) => {
   if (!e.target.closest('header')) closeMenu();
 });
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(hover:hover) and (pointer:fine)');
-if (fine.matches) {
-  const eye = document.createElement('div');
-  eye.id = 'eye';
-  eye.hidden = true;
-  eye.setAttribute('aria-hidden', 'true');
-  eye.innerHTML = '<img alt="" src="assets/sekret_main_logo_half.svg">';
-  document.body.append(eye);
-  function hideEye() {
-    eye.hidden = true;
-    document.documentElement.classList.remove('eye');
+const label = (ru, english) => (en ? english : ru);
+const trail = [];
+let last;
+function clearTrail() {
+  last = null;
+  trail.splice(0).forEach((node) => node.remove());
+}
+document.addEventListener(
+  'pointermove',
+  (e) => {
+    if (
+      !fine.matches ||
+      reduceMotion.matches ||
+      e.pointerType !== 'mouse' ||
+      e.buttons ||
+      e.target.closest('input,select,textarea,.choice,.player,.ribbon,#stage,[contenteditable]')
+    )
+      return clearTrail();
+    const x = e.clientX,
+      y = e.clientY;
+    if (last && e.timeStamp - last.t < 130) {
+      const dx = x - last.x,
+        dy = y - last.y;
+      if (Math.hypot(dx, dy) < 78) return;
+      const stamp = document.createElement('img');
+      stamp.alt = '';
+      stamp.src = 'assets/sekret_main_logo_half.svg';
+      stamp.className = 'stamp';
+      Object.assign(stamp.style, {
+        left: last.x + 'px',
+        top: last.y + 'px',
+        rotate: Math.atan2(dy, dx) + 'rad',
+      });
+      if (trail.length >= 3) trail.shift().remove();
+      document.body.append(stamp);
+      trail.push(stamp);
+      stamp.onanimationend = () => {
+        stamp.remove();
+        const i = trail.indexOf(stamp);
+        if (i >= 0) trail.splice(i, 1);
+      };
+    }
+    last = { x, y, t: e.timeStamp };
+  },
+  { passive: true },
+);
+document.documentElement.addEventListener('pointerleave', clearTrail);
+reduceMotion.addEventListener('change', clearTrail);
+window.addEventListener('blur', clearTrail);
+
+const ribbon = document.querySelector('.ribbon');
+if (ribbon) {
+  const [prev, next] = document.querySelectorAll('.pan-tools button');
+  const update = () => {
+    prev.disabled = ribbon.scrollLeft < 1;
+    next.disabled = ribbon.scrollLeft + ribbon.clientWidth >= ribbon.scrollWidth - 1;
+  };
+  const go = (dir) =>
+    ribbon.scrollBy({
+      left: dir * ribbon.firstElementChild.clientHeight,
+      behavior: reduceMotion.matches ? 'instant' : 'smooth',
+    });
+  prev.onclick = () => go(-1);
+  next.onclick = () => go(1);
+  ribbon.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(ribbon);
+  ribbon.onkeydown = (e) => {
+    if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      ribbon.scrollLeft = e.key === 'Home' ? 0 : ribbon.scrollWidth;
+    }
+    if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      go(e.key === 'ArrowLeft' ? -1 : 1);
+    }
+  };
+  let start, offset;
+  ribbon.onpointerdown = (e) => {
+    if (e.pointerType !== 'mouse' || e.button) return;
+    ribbon.setPointerCapture(e.pointerId);
+    start = e.clientX;
+    offset = ribbon.scrollLeft;
+  };
+  ribbon.onpointermove = (e) => {
+    if (e.pointerType === 'mouse' && ribbon.hasPointerCapture(e.pointerId))
+      ribbon.scrollLeft = offset + start - e.clientX;
+  };
+}
+
+for (const select of document.querySelectorAll('.brief-field select')) {
+  const wrap = document.createElement('div'),
+    button = document.createElement('button'),
+    list = document.createElement('div');
+  const id = select.id,
+    caption = select.labels[0];
+  wrap.className = 'choice';
+  button.type = 'button';
+  button.id = id + '-button';
+  caption.id = id + '-label';
+  caption.htmlFor = button.id;
+  list.id = id + '-list';
+  list.hidden = true;
+  list.role = 'listbox';
+  list.setAttribute('aria-labelledby', caption.id);
+  button.role = 'combobox';
+  button.setAttribute('aria-labelledby', caption.id);
+  button.setAttribute('aria-controls', list.id);
+  button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-required', select.required);
+  button.setAttribute('aria-describedby', select.getAttribute('aria-describedby'));
+  select.after(wrap);
+  wrap.append(button, list);
+  select.hidden = true;
+  const items = Array.from(select.options, (o, i) => {
+    const item = document.createElement('div');
+    item.role = 'option';
+    item.textContent = o.text;
+    item.id = id + '-' + i;
+    item.onmousedown = (e) => e.preventDefault();
+    item.onclick = () => {
+      active = i;
+      close(true);
+      button.focus({ preventScroll: true });
+    };
+    list.append(item);
+    return item;
+  });
+  let active = select.selectedIndex;
+  function sync() {
+    button.textContent = select.selectedOptions[0].text;
+    items.forEach((item, i) => item.setAttribute('aria-selected', i === select.selectedIndex));
+    button.setAttribute('aria-invalid', select.getAttribute('aria-invalid') || 'false');
   }
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      if (
-        !fine.matches ||
-        event.pointerType !== 'mouse' ||
-        event.target.closest('input,textarea,select,option,video,#stage canvas')
-      ) {
-        hideEye();
-        return;
+  function show(i) {
+    active = Math.max(0, Math.min(i, items.length - 1));
+    list.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-activedescendant', items[active].id);
+    items.forEach((item, n) => item.classList.toggle('active', n === active));
+    const rect = button.getBoundingClientRect();
+    wrap.classList.toggle(
+      'above',
+      innerHeight - rect.bottom < list.offsetHeight && rect.top > innerHeight - rect.bottom,
+    );
+    items[active].scrollIntoView({ block: 'nearest' });
+  }
+  function close(commit = false) {
+    if (commit) {
+      select.selectedIndex = active;
+      for (const name of ['input', 'change'])
+        select.dispatchEvent(new Event(name, { bubbles: true }));
+    }
+    list.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    button.removeAttribute('aria-activedescendant');
+    sync();
+  }
+  button.onclick = () => (list.hidden ? show(select.selectedIndex) : close());
+  button.onkeydown = (e) => {
+    const k = e.key;
+    if (k === 'Tab') {
+      close(!list.hidden);
+      return;
+    }
+    if ([' ', 'Enter', 'Escape', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(k)) {
+      e.preventDefault();
+      if (k === 'Escape') return close();
+      if (k === ' ' || k === 'Enter') return list.hidden ? show(select.selectedIndex) : close(true);
+      show(
+        k === 'Home'
+          ? 0
+          : k === 'End'
+            ? items.length - 1
+            : list.hidden
+              ? select.selectedIndex
+              : active + (k === 'ArrowDown' ? 1 : -1),
+      );
+    } else if (k.length === 1 && !e.ctrlKey && !e.metaKey) {
+      const match = items.findIndex((i) => i.textContent.toLowerCase().startsWith(k.toLowerCase()));
+      if (match >= 0) show(match);
+    }
+  };
+  button.onblur = () => {
+    close();
+    select.dispatchEvent(new Event('blur'));
+  };
+  document.addEventListener('pointerdown', (e) => {
+    if (!wrap.contains(e.target)) close();
+  });
+  select.addEventListener('change', sync);
+  select.form.addEventListener('reset', () => setTimeout(sync, 0));
+  new MutationObserver(sync).observe(select, {
+    attributes: true,
+    attributeFilter: ['aria-invalid'],
+  });
+  sync();
+}
+
+for (const video of document.querySelectorAll('.case video')) {
+  const frame = document.createElement('div');
+  frame.className = 'player';
+  video.before(frame);
+  frame.append(video);
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  const play = label('Пуск', 'Play'),
+    pause = label('Пауза', 'Pause'),
+    sound = label('Звук', 'Sound'),
+    mute = label('Без звука', 'Mute'),
+    full = label('На весь экран', 'Fullscreen');
+  bar.innerHTML =
+    '<button>' +
+    play +
+    '</button><input type="range" min="0" max="0" step="0.1" value="0" aria-label="' +
+    label('Позиция', 'Seek') +
+    '"><span></span><button>' +
+    mute +
+    '</button><button>' +
+    full +
+    '</button>';
+  frame.append(bar);
+  const [toggle, audio, screen] = bar.querySelectorAll('button'),
+    range = bar.querySelector('input'),
+    time = bar.querySelector('span');
+  const fmt = (n) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+  function render() {
+    const duration = Number.isFinite(video.duration) ? video.duration : 0;
+    range.max = duration;
+    range.value = video.currentTime;
+    time.textContent = fmt(video.currentTime) + ' / ' + fmt(duration);
+    range.setAttribute('aria-valuetext', time.textContent);
+    range.style.setProperty(
+      '--played',
+      (duration ? (100 * video.currentTime) / duration : 0) + '%',
+    );
+    toggle.textContent = video.paused ? play : pause;
+    audio.textContent = video.muted ? sound : mute;
+    screen.textContent =
+      document.fullscreenElement === frame ? label('Свернуть', 'Exit fullscreen') : full;
+  }
+  toggle.onclick = video.onclick = () => {
+    if (video.paused)
+      video.play().catch(() => {
+        video.controls = true;
+        bar.hidden = true;
+      });
+    else video.pause();
+  };
+  if (video.getAttribute('src').endsWith('/noda.mp4')) audio.hidden = true;
+  audio.onclick = () => (video.muted = !video.muted);
+  range.oninput = () => {
+    video.currentTime = +range.value;
+    render();
+  };
+  screen.onclick = async () => {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    try {
+      await frame.requestFullscreen();
+    } catch {
+      if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      else {
+        video.controls = true;
+        bar.hidden = true;
       }
-      eye.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
-      eye.classList.toggle('hot', !!event.target.closest('a,button,.aim'));
-      eye.hidden = false;
-      document.documentElement.classList.add('eye');
-    },
-    { passive: true },
-  );
-  document.documentElement.addEventListener('pointerleave', hideEye);
-  window.addEventListener('blur', hideEye);
-  fine.addEventListener('change', hideEye);
+    }
+  };
+  for (const event of ['timeupdate', 'durationchange', 'volumechange', 'play', 'pause', 'ended'])
+    video.addEventListener(event, render);
+  document.addEventListener('fullscreenchange', render);
+  video.controls = false;
+  render();
 }

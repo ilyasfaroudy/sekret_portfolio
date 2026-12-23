@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="4" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
       <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,19 +22,22 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section
+        class="lead cover"
+        style="--photo: url(../assets/work/module-detail.webp); --title: 11vw"
+      >
         <div>
           <a href="index.html#work">← Вернуться</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>Module 25</h1>
           <p>
-            Визуализация складного устройства в Blender. На разборной схеме я разнёс корпус, рамку и
-            линзу вдоль одной оси. Три положения створок на общем листе показывают, как меняются
-            габариты.
+            Складное устройство в трёх положениях. На схеме разборки корпус, рамка и линза разнесены
+            вдоль одной оси. Модель и визуализации выполнены в Blender.
           </p>
         </div>
       </section>
-      <div class="images">
-        <a class="zoom" href="assets/work/module-body.webp"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/module-body.webp" style="--ratio: 1.67347"
           ><img
             alt="Разборная схема"
             height="588"
@@ -42,9 +45,7 @@
             src="assets/work/module-body.webp"
             width="984"
         /></a>
-      </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/module-detail.webp"
+        <a class="zoom" href="assets/work/module-detail.webp" style="--ratio: 2.26087"
           ><img
             alt="Линза"
             height="414"
@@ -53,8 +54,9 @@
             width="936"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/page5.webp"
+
+      <div class="images row1">
+        <a class="zoom" href="assets/work/page5.webp" style="--ratio: 1.33333"
           ><img
             alt="Сборка и три положения створок"
             height="1800"
@@ -63,8 +65,13 @@
             width="2400"
         /></a>
       </div>
-      <a class="next" href="project-runway.html"><span>Следующий проект</span> Показ мод</a>
+      <div class="closing">
+        <a class="next" href="project-runway.html"><span>Следующий проект</span> Показ мод</a
+        ><a class="request" href="index.html#contact">Оставить заявку</a>
+      </div>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

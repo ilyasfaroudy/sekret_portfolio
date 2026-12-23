@@ -93,7 +93,7 @@ export async function startHero(host) {
     home.set(
       0,
       mobile ? 0.4 : 0.9,
-      mobile ? Math.max(10.7, 6.95 / camera.aspect) : Math.max(13.15, 22.1 / camera.aspect),
+      mobile ? Math.max(10.7, 6.95 / camera.aspect) : Math.max(13.15, 25.4 / camera.aspect),
     );
     layout(monitors, mobile, camera.aspect, home.z);
     if (!flight) {
@@ -191,10 +191,15 @@ export async function startHero(host) {
       }
     } else {
       const k = 1 - Math.exp(-dt * 5);
-      const x = paused || mobile ? 0 : pointer.x * 0.42,
+      const x = paused || mobile ? 0 : pointer.x * 0.19,
         y = paused || mobile ? 0 : pointer.y * 0.23;
       camera.position.lerp(new T.Vector3(home.x + x, home.y + y, home.z), k);
-      camera.lookAt(x * 1.14, (mobile ? 0.4 : 0.65) + y * 1.14, 0);
+      // Follow the interpolated position so a fast pointer reversal cannot clip the outer screens.
+      camera.lookAt(
+        camera.position.x * 0.24,
+        (mobile ? 0.4 : 0.65) + (camera.position.y - home.y) * 0.58,
+        0,
+      );
     }
     monitors.forEach((m, i) => {
       const active = hover === m.userData.screen;

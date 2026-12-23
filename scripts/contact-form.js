@@ -68,10 +68,13 @@
       })
       .every(Boolean);
     if (!valid) {
-      controls.find((control) => control.getAttribute('aria-invalid') === 'true').focus();
+      const first = controls.find((control) => control.getAttribute('aria-invalid') === 'true');
+      (document.getElementById(first.id + '-button') || first).focus();
       return;
     }
-    const payload = Object.fromEntries(controls.map((control) => [control.name, control.value.trim()]));
+    const payload = Object.fromEntries(
+      controls.map((control) => [control.name, control.value.trim()]),
+    );
     sending = true;
     button.disabled = true;
     fields.disabled = true;

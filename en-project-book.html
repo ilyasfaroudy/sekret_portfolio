@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="book" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <a href="en-index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,27 +22,27 @@
       <a class="cta" href="en-index.html#contact">Start a brief</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/book-4.jpg); --title: 11vw">
         <div>
           <a href="en-index.html#work">← Back</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>Photobook</h1>
           <p>
-            My first short print run of a photobook about graffiti. I paired photographs of lettering
-            with pages of sketches and isolated signatures. Wide margins separate the denser sequences
-            and make the strokes easier to follow.
+            A test printing of a photobook on graffiti. Photographs of street lettering alternate
+            with sketches and individual signatures. White space around the marks reveals changes in
+            stroke width.
           </p>
         </div>
       </section>
-
-      <div class="images">
-        <a class="zoom" href="assets/work/book-0.jpg"
+      <div class="images row0">
+        <a class="zoom" href="assets/work/book-0.jpg" style="--ratio: 0.80875"
           ><img
             alt="Spreads from the first print run 1"
             height="800"
             loading="lazy"
             src="assets/work/book-0.jpg"
             width="647" /></a
-        ><a class="zoom" href="assets/work/book-1.jpg"
+        ><a class="zoom" href="assets/work/book-1.jpg" style="--ratio: 0.75"
           ><img
             alt="Spreads from the first print run 2"
             height="800"
@@ -51,22 +51,22 @@
             width="600"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/book-2.jpg"
+      <div class="images row1">
+        <a class="zoom" href="assets/work/book-2.jpg" style="--ratio: 0.75"
           ><img
             alt="Lettering and photography 1"
             height="800"
             loading="lazy"
             src="assets/work/book-2.jpg"
             width="600" /></a
-        ><a class="zoom" href="assets/work/book-3.jpg"
+        ><a class="zoom" href="assets/work/book-3.jpg" style="--ratio: 0.75"
           ><img
             alt="Lettering and photography 2"
             height="800"
             loading="lazy"
             src="assets/work/book-3.jpg"
             width="600" /></a
-        ><a class="zoom" href="assets/work/book-4.jpg"
+        ><a class="zoom" href="assets/work/book-4.jpg" style="--ratio: 0.75"
           ><img
             alt="Lettering and photography 3"
             height="800"
@@ -76,7 +76,10 @@
         /></a>
       </div>
       <p><a class="source" href="https://t.me/sekretikDesign/2021">View on Telegram</a></p>
-      <a class="next" href="en-project-adl.html"><span>Next project</span> ADL</a>
+      <div class="closing">
+        <a class="next" href="en-project-adl.html"><span>Next project</span> ADL</a
+        ><a class="request" href="en-index.html#contact">Start a project</a>
+      </div>
     </main>
     <footer>
       <a href="https://t.me/sekretikDesign">Telegram channel</a><a href="#top">Back to top</a>

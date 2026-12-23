@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="delorean" id="top">
     <a class="skip" href="#main">К содержанию</a>
     <header>
       <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -27,8 +27,8 @@
           <a href="index.html#work">← Вернуться</a>
           <h1>DeLorean</h1>
           <p>
-            Я смоделировал кузов, двери и оборудование машины времени. Подготовил UV-развёртки, настроил
-            материалы и свет для студийных и уличных ракурсов.
+            Трёхмерная модель машины времени с дверями типа «крыло чайки». Для кузова и оборудования
+            подготовлены UV-развёртки и материалы. Свет настроен отдельно для студии и улицы.
           </p>
         </div>
         <div class="model">
@@ -42,27 +42,132 @@
           <div class="tools">
             <button data-close="Закрыть левую дверь" data-door="" data-open="Открыть левую дверь">
               Закрыть левую дверь</button
-            ><button data-close="Закрыть правую дверь" data-door="" data-open="Открыть правую дверь">
+            ><button
+              data-close="Закрыть правую дверь"
+              data-door=""
+              data-open="Открыть правую дверь"
+            >
               Закрыть правую дверь</button
             ><button data-reset="">Сбросить</button>
           </div>
           <p id="hint" role="status"></p>
         </div>
       </section>
-      <h2>Геометрия кузова</h2>
-      <p>
-        Трубки и кабели проходят вдоль кузова. Чтобы сохранить клиновидный силуэт, я сначала проверил
-        стыки панелей на модели без текстур, затем выстроил оборудование слоями вокруг задней части.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/cardelorean3.webp"
+      <section aria-label="Панорама DeLorean" class="pan">
+        <div
+          aria-label="Прокрутка влево и вправо клавишами со стрелками"
+          class="ribbon"
+          id="ribbon"
+          role="group"
+          tabindex="0"
+        >
+          <img
+            alt="Панорама DeLorean, 1 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-1.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 2 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-2.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 3 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-3.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 4 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-4.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 5 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-5.png"
+            width="1224"
+          /><img
+            alt="Панорама DeLorean, 6 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-6.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 7 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-7.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 8 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-8.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 9 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-9.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 10 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-10.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 11 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-11.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 12 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-12.png"
+            width="1259"
+          />
+        </div>
+        <div class="pan-tools">
+          <button aria-controls="ribbon">Назад</button><button aria-controls="ribbon">Далее</button>
+        </div>
+      </section>
+      <div class="caption">
+        <h2>Геометрия кузова</h2>
+        <p>
+          Кабели повторяют клиновидный силуэт кузова. На модели без текстур видны стыки панелей под
+          оборудованием в задней части машины.
+        </p>
+      </div>
+
+      <div class="images row0">
+        <a class="zoom" href="assets/work/cardelorean3.webp" style="--ratio: 1"
           ><img
             alt="Геометрия и текстуры 1"
             height="1259"
             loading="lazy"
             src="assets/work/cardelorean3.webp"
             width="1259" /></a
-        ><a class="zoom" href="assets/work/cardelorean5.webp"
+        ><a class="zoom" href="assets/work/cardelorean5.webp" style="--ratio: 0.9722"
           ><img
             alt="Геометрия и текстуры 2"
             height="1259"
@@ -71,15 +176,15 @@
             width="1224"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/car9.webp"
+      <div class="images row1">
+        <a class="zoom" href="assets/work/car9.webp" style="--ratio: 1.77778"
           ><img
             alt="Крыша и задняя панель 1"
             height="1080"
             loading="lazy"
             src="assets/work/car9.webp"
             width="1920" /></a
-        ><a class="zoom" href="assets/work/car11.webp"
+        ><a class="zoom" href="assets/work/car11.webp" style="--ratio: 1.77778"
           ><img
             alt="Крыша и задняя панель 2"
             height="1080"
@@ -88,20 +193,23 @@
             width="1920"
         /></a>
       </div>
-      <h2>Сталь и резина</h2>
-      <p>
-        Надписи на шине идут по окружности и сразу выдают растяжение текстуры. Для стальных панелей
-        ориентиром служит длинный блик, который прерывается на стыке крыла и двери.
-      </p>
-      <div class="images wheel">
-        <a class="zoom" href="assets/work/cardelorean6.webp"
+      <div class="caption">
+        <h2>Сталь и резина</h2>
+        <p>
+          По круговой надписи на шине видно, равномерно ли легла текстура. На стали длинный блик
+          прерывается на стыке крыла и двери.
+        </p>
+      </div>
+
+      <div class="images wheel row2">
+        <a class="zoom" href="assets/work/cardelorean6.webp" style="--ratio: 1"
           ><img
             alt="Колесо в двух режимах визуализации 1"
             height="1259"
             loading="lazy"
             src="assets/work/cardelorean6.webp"
             width="1259" /></a
-        ><a class="zoom" href="assets/work/cardelorean7.webp"
+        ><a class="zoom" href="assets/work/cardelorean7.webp" style="--ratio: 1"
           ><img
             alt="Колесо в двух режимах визуализации 2"
             height="1259"
@@ -110,8 +218,8 @@
             width="1259"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/carHOR3.webp"
+      <div class="images row3">
+        <a class="zoom" href="assets/work/carHOR3.webp" style="--ratio: 2.9254"
           ><img
             alt="Задние фонари"
             height="630"
@@ -120,20 +228,24 @@
             width="1843"
         /></a>
       </div>
-      <h2>Свет и отражения</h2>
-      <p>
-        Студийный свет подчёркивает границы панелей. На улице отражения витрин вытягиваются вдоль стали.
-        В интерактивной версии можно сравнить обе стороны машины и отдельно открыть каждую дверь.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/car5.webp"
+      <div class="caption">
+        <h2>Свет и отражения</h2>
+        <p>
+          Студийный свет подчёркивает границы панелей. На улице отражения витрин вытягиваются вдоль
+          стали. В интерактивной версии можно сравнить обе стороны машины и отдельно открыть каждую
+          дверь.
+        </p>
+      </div>
+
+      <div class="images row4">
+        <a class="zoom" href="assets/work/car5.webp" style="--ratio: 1.77778"
           ><img
             alt="Студийный и уличный ракурсы 1"
             height="1080"
             loading="lazy"
             src="assets/work/car5.webp"
             width="1920" /></a
-        ><a class="zoom" href="assets/work/carcompose10.webp"
+        ><a class="zoom" href="assets/work/carcompose10.webp" style="--ratio: 1.77778"
           ><img
             alt="Студийный и уличный ракурсы 2"
             height="1080"
@@ -142,8 +254,13 @@
             width="1920"
         /></a>
       </div>
-      <a class="next" href="project-tee.html"><span>Следующий проект</span> Struggle Tee</a>
+      <div class="closing">
+        <a class="next" href="project-tee.html"><span>Следующий проект</span> Struggle Tee</a
+        ><a class="request" href="index.html#contact">Оставить заявку</a>
+      </div>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

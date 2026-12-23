@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="runway" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <a href="en-index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,13 +22,14 @@
       <a class="cta" href="en-index.html#contact">Start a brief</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section class="lead cover" style="--photo: url(../assets/work/show.webp); --title: 10vw">
         <div>
           <a href="en-index.html#work">← Back</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>Runway visuals</h1>
           <p>
-            I created the animated backdrop for the runway. A depth map let me separate the image into
-            planes and shift their lighting over the course of the sequence.
+            An animated backdrop for a runway show. A depth map separates the cityscape into layers
+            so the lighting can change independently across the scene.
           </p>
         </div>
       </section>
@@ -40,14 +41,17 @@
         preload="metadata"
         src="assets/work/show.mp4"
       ></video>
-      <h2>From depth map to stage</h2>
-      <p>
-        In TouchDesigner I tested how clearly a silhouette would stand out against the city. I kept the
-        edges of the buildings in some versions and softened the boundaries between planes in others.
-        These two collages show the changing contrast behind the figure.
-      </p>
-      <div class="images">
-        <a class="zoom" href="assets/work/show-0.jpg"
+      <div class="caption">
+        <h2>From depth map to stage</h2>
+        <p>
+          These TouchDesigner studies compare sharp building outlines with softer transitions
+          between layers. The two collages show how backlighting changes the visibility of the
+          silhouette.
+        </p>
+      </div>
+
+      <div class="images row0">
+        <a class="zoom" href="assets/work/show-0.jpg" style="--ratio: 1.77778"
           ><img
             alt="Silhouette against the backdrop 1"
             height="720"
@@ -55,9 +59,7 @@
             src="assets/work/show-0.jpg"
             width="1280"
         /></a>
-      </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/show-1.jpg"
+        <a class="zoom" href="assets/work/show-1.jpg" style="--ratio: 1.77778"
           ><img
             alt="Lighting variations 1"
             height="720"
@@ -66,9 +68,14 @@
             width="1280"
         /></a>
       </div>
-      <p><a class="source" href="https://t.me/sekretikDesign/2367">Runway footage on Telegram</a></p>
 
-      <a class="next" href="en-project-blue.html"><span>Next project</span> 4noreason</a>
+      <p>
+        <a class="source" href="https://t.me/sekretikDesign/2367">Runway footage on Telegram</a>
+      </p>
+      <div class="closing">
+        <a class="next" href="en-project-blue.html"><span>Next project</span> 4noreason</a
+        ><a class="request" href="en-index.html#contact">Start a project</a>
+      </div>
     </main>
     <footer>
       <a href="https://t.me/sekretikDesign">Telegram channel</a><a href="#top">Back to top</a>

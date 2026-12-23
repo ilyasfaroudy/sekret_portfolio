@@ -35,11 +35,15 @@
       </section>
       <section id="work">
         <div class="toolbar">
-          <h2>Работы</h2>
+          <div class="work-title">
+            <h2>Работы</h2>
+            <div aria-hidden="true" class="slice"></div>
+          </div>
           <div class="filters">
             <button aria-pressed="true">Все</button><button aria-pressed="false">3D</button
             ><button aria-pressed="false">Web</button><button aria-pressed="false">Branding</button
-            ><button aria-pressed="false">Motion</button><button aria-pressed="false">Графика</button>
+            ><button aria-pressed="false">Motion</button
+            ><button aria-pressed="false">Графика</button>
           </div>
         </div>
         <div aria-live="polite" class="gallery">
@@ -57,13 +61,25 @@
           </article>
           <article data-type="Web Branding">
             <a href="project-safety.html"
-              ><img alt="" height="1028" loading="lazy" src="assets/work/ws-alarm.webp" width="1440" />
+              ><img
+                alt=""
+                height="1028"
+                loading="lazy"
+                src="assets/work/ws-alarm.webp"
+                width="1440"
+              />
               <h3>Женская безопасность</h3></a
             >
           </article>
           <article data-type="Графика">
             <a href="project-1.html"
-              ><img alt="" height="790" loading="lazy" src="assets/work/poster-lyfe.webp" width="620" />
+              ><img
+                alt=""
+                height="790"
+                loading="lazy"
+                src="assets/work/poster-lyfe.webp"
+                width="620"
+              />
               <h3>Sekret Posters</h3></a
             >
           </article>
@@ -105,29 +121,38 @@
           </article>
           <article data-type="Branding">
             <a href="project-identity.html"
-              ><img alt="" height="540" loading="lazy" src="assets/work/lettering.webp" width="1070" />
+              ><img
+                alt=""
+                height="540"
+                loading="lazy"
+                src="assets/work/lettering.webp"
+                width="1070"
+              />
               <h3>SEKRET</h3></a
             >
           </article>
           <article data-type="3D">
             <a href="project-4.html"
-              ><img alt="" height="588" loading="lazy" src="assets/work/module-body.webp" width="984" />
+              ><img
+                alt=""
+                height="588"
+                loading="lazy"
+                src="assets/work/module-body.webp"
+                width="984"
+              />
               <h3>Module 25</h3></a
             >
           </article>
         </div>
       </section>
-
       <section id="about">
-        <div aria-hidden="true" class="word" data-type="МУЛЬТИДИСЦИПЛИНАРНЫЙ"></div>
+        <div aria-hidden="true" class="word" data-type="SEKRET"></div>
         <h2>Обо мне</h2>
         <div>
+          <p>SEKRET — авторский проект дизайнера Ильяса Фаруди, Санкт-Петербург.</p>
           <p>
-            Я Ильяс, дизайнер из Санкт-Петербурга. Под именем SEKRET работаю с айдентикой, типографикой
-            и цифровыми интерфейсами.
-          </p>
-          <p>
-            Создаю 3D-модели, предметные визуализации и анимацию для экранов и сценических пространств.
+            В центре практики — айдентика, типографика, интерфейсы и 3D. В печати форму задают буквы
+            и формат листа, на экране — свет и движение.
           </p>
         </div>
       </section>
@@ -144,7 +169,7 @@
           id="contactForm"
           method="post"
         >
-          <h3 class="brief-title" id="brief-title">Расскажите о задаче.</h3>
+          <h3 class="brief-title" id="brief-title">Бриф</h3>
           <fieldset class="brief-fields">
             <legend class="brief-sr">Данные заявки</legend>
             <div class="brief-field">
@@ -186,7 +211,12 @@
             </div>
             <div class="brief-field">
               <label for="brief-service">Что нужно сделать? *</label
-              ><select aria-describedby="error-service" id="brief-service" name="service" required="">
+              ><select
+                aria-describedby="error-service"
+                id="brief-service"
+                name="service"
+                required=""
+              >
                 <option value="">Выберите направление</option>
                 <option value="Брендинг">Брендинг</option>
                 <option value="Веб-дизайн">Веб-дизайн</option>
@@ -235,11 +265,15 @@
             <button class="brief-submit" disabled="" type="submit">ОТПРАВИТЬ ЗАЯВКУ</button>
           </div>
           <p aria-live="polite" class="brief-status" id="brief-status" role="status"></p>
-          <noscript><p>Для отправки формы включите JavaScript или напишите в Telegram.</p></noscript>
+          <noscript
+            ><p>Для отправки формы включите JavaScript или напишите в Telegram.</p></noscript
+          >
         </form>
       </section>
       <script defer="" src="scripts/contact-form.js"></script>
     </main>
-    <footer><a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a></footer>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
   </body>
 </html>

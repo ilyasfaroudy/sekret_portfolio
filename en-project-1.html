@@ -9,7 +9,7 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
   </head>
-  <body class="case" id="top">
+  <body class="case" data-case="1" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <a href="en-index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
@@ -22,26 +22,30 @@
       <a class="cta" href="en-index.html#contact">Start a brief</a>
     </header>
     <main id="main">
-      <section class="lead">
+      <section
+        class="lead cover"
+        style="--photo: url(../assets/work/poster-lyfe.webp); --title: 9.2vw"
+      >
         <div>
           <a href="en-index.html#work">← Back</a>
+          <div aria-hidden="true" class="slice"></div>
           <h1>Sekret Posters</h1>
           <p>
-            A series of music posters combining custom lettering, typesetting and image composition. The
-            flourish on Dangerous Lyfe sits in the dark space above the shoulder. On ADL, the title
-            follows the top edge of the frame.
+            Custom lettering follows the photographs in this series of music posters. On Dangerous
+            Lyfe, a flourish fills the shadow above the shoulder. On ADL, the title follows the top
+            edge of the frame.
           </p>
         </div>
       </section>
-      <div class="images posters">
-        <a class="zoom" href="assets/work/poster-lyfe.webp"
+      <div class="images posters row0">
+        <a class="zoom" href="assets/work/poster-lyfe.webp" style="--ratio: 0.78481"
           ><img
             alt="Dangerous Lyfe / ADL 1"
             height="790"
             loading="lazy"
             src="assets/work/poster-lyfe.webp"
             width="620" /></a
-        ><a class="zoom" href="assets/work/poster-adl.webp"
+        ><a class="zoom" href="assets/work/poster-adl.webp" style="--ratio: 0.78481"
           ><img
             alt="Dangerous Lyfe / ADL 2"
             height="790"
@@ -50,8 +54,8 @@
             width="620"
         /></a>
       </div>
-      <div class="images">
-        <a class="zoom" href="assets/work/page4.webp"
+      <div class="images row1">
+        <a class="zoom" href="assets/work/page4.webp" style="--ratio: 1.33333"
           ><img
             alt="Six posters together"
             height="1800"
@@ -60,7 +64,10 @@
             width="2400"
         /></a>
       </div>
-      <a class="next" href="en-project-delorean.html"><span>Next project</span> DeLorean</a>
+      <div class="closing">
+        <a class="next" href="en-project-delorean.html"><span>Next project</span> DeLorean</a
+        ><a class="request" href="en-index.html#contact">Start a project</a>
+      </div>
     </main>
     <footer>
       <a href="https://t.me/sekretikDesign">Telegram channel</a><a href="#top">Back to top</a>
