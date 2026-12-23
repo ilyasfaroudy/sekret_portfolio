@@ -1,12 +1,12 @@
 const en = document.documentElement.lang === 'en';
 const works = [
-  ['DeLorean', 'delorean', 'monitor1.webp', 5.5, 3.094, [-0.35, -0.35, 1.6], [-0.025, 0.06, -0.025]],
-  ['Dangerous Lyfe', '1', 'poster-lyfe.webp', 2.5, 3.186, [-4.82, -0.38, 3.4], [0.06, 0.43, 0.08]],
-  ['Women safety', 'safety', 'ws-alarm.webp', 3.84, 2.74, [5.25, -0.3, -0.8], [-0.04, -0.48, -0.09]],
-  ['Runway', 'runway', 'run0.webp', 5.65, 2.17, [0.7, 3.8, -3.8], [0.14, -0.16, -0.13]],
-  ['NODA', 'noda', 'monitor2.webp', 3.72, 2.09, [6.2, 3.3, -4.6], [0.04, -0.22, -0.03]],
+  ['DeLorean', 'delorean', 'monitor1.webp', 6.15, 3.46, [-0.24, -0.48, 1.6], [-0.025, 0.06, -0.025]],
+  ['Dangerous Lyfe', '1', 'poster-lyfe.webp', 2.85, 3.632, [-5.1, -0.42, 3.4], [0.06, 0.43, 0.08]],
+  ['Women safety', 'safety', 'ws-alarm.webp', 4.4, 3.14, [5.25, -0.3, -0.8], [-0.04, -0.48, -0.09]],
+  ['Runway', 'runway', 'show.webp', 4.65, 2.616, [0.25, 3.82, -3.0], [0.14, -0.16, -0.13]],
+  ['NODA', 'noda', 'monitor2.webp', 4.1, 2.306, [6.2, 3.5, -4.6], [0.04, -0.22, -0.03]],
   ['ADL', 'adl', 'adl5.webp', 1.86, 2.29, [-3.7, 3.6, -3.1], [0.07, 0.15, 0.12]],
-  ['Module 25', '4', 'module-detail.webp', 3.65, 1.61, [-7.3, 2.1, -5.6], [0.02, 0.3, 0.13]],
+  ['Module 25', '4', 'module-detail.webp', 3.65, 1.61, [-7.3, 3.58, -5.6], [0.02, 0.3, 0.13]],
 ];
 export const projects = works.map(([title, id, file, w, h, pos, rot]) => ({
   title,
@@ -16,18 +16,24 @@ export const projects = works.map(([title, id, file, w, h, pos, rot]) => ({
   pos,
   rot,
 }));
-export function layout(monitors, mobile) {
+export function layout(monitors, mobile, aspect, distance) {
   const small = [
-    { p: [0, 0, 1], s: 0.78, r: [0, 0, 0] },
-    { p: [-1.42, 2.5, -1], s: 0.63, r: [0.04, 0.22, 0.08] },
-    { p: [1.04, -2, -0.5], s: 0.62, r: [0, -0.25, -0.05] },
-    { p: [1.3, 2.8, -3], s: 0.52, r: [0.05, -0.16, -0.07] },
+    { p: [0, 0, 1], s: 0.71, r: [0, 0, 0] },
+    { p: [-1.42, 2.5, -1], s: 0.54, r: [0.04, 0.22, 0.08] },
+    { p: [0.85, -2.35, -0.5], s: 0.62, r: [0, -0.25, -0.05] },
+    { p: [1.31, 2.65, -3], s: 0.55, r: [0.05, -0.16, -0.07] },
   ];
   monitors.forEach((m, i) => {
     const d = projects[i],
       l = small[i];
     m.visible = !mobile || i < 4;
     m.position.fromArray(mobile && l ? l.p : d.pos);
+    if (!mobile) {
+      const half = (distance - d.pos[2]) * Math.tan((43 * Math.PI) / 360) * aspect;
+      const x = [-0.023, -0.681, 0.682, 0.036, 0.639, -0.302, -0.692][i];
+      const extent = Math.max(0, half * 0.936 - d.size[0] * 0.56);
+      m.position.x = Math.sign(x) * Math.min(extent, Math.abs(x) * half);
+    }
     m.rotation.fromArray(mobile && l ? l.r : d.rot);
     m.scale.setScalar(mobile && l ? l.s : 1);
   });

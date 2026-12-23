@@ -12,15 +12,74 @@ if (scene) {
     .catch(() => document.body.classList.add('failed'));
   const filters = [...document.querySelectorAll('.filters button')];
   const gallery = document.querySelector('.gallery');
+
+  const items = [...gallery.children];
+  const mobile = matchMedia('(max-width:680px)');
+  const ratio = (a) => {
+    const im = a.querySelector('img');
+    return +im.getAttribute('width') / +im.getAttribute('height');
+  };
+  let selected = 0;
+  function arrange() {
+    const nodes = items.filter(
+      (a) => !selected || a.dataset.type.includes(filters[selected].textContent),
+    );
+    const rows = [];
+    if (!selected && !mobile.matches) {
+      const lengths = [3, 3, 3, 2];
+      for (const count of lengths) rows.push(nodes.splice(0, count));
+    } else {
+      // Minimize deviation from a common target row height without cropping.
+      const n = nodes.length,
+        score = Array(n + 1).fill(Infinity),
+        take = [],
+        goal = mobile.matches ? 1.85 : 3.85;
+      score[n] = 0;
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = 0;
+        for (let j = i; j < Math.min(n, i + (mobile.matches ? 2 : 4)); j++) {
+          sum += ratio(nodes[j]);
+          const cost = (sum - goal) ** 2 + score[j + 1];
+          if (cost < score[i]) {
+            score[i] = cost;
+            take[i] = j - i + 1;
+          }
+        }
+      }
+      for (let i = 0; i < n; i += take[i]) rows.push(nodes.slice(i, i + take[i]));
+    }
+    gallery.replaceChildren(
+      ...rows.map((group) => {
+        const row = document.createElement('div');
+        row.className = 'spread';
+
+        group.forEach((a) => {
+          a.style.flex = ratio(a) + ' 1 0%';
+          row.append(a);
+        });
+        return row;
+      }),
+    );
+  }
   filters.forEach(
     (button, i) =>
       (button.onclick = () => {
+        selected = i;
         filters.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-        gallery.classList.toggle('filtered', !!i);
-        for (const a of gallery.children)
-          a.hidden = !!i && !a.dataset.type.includes(button.textContent);
+        arrange();
       }),
   );
+  mobile.addEventListener('change', arrange);
+  arrange();
+  if (location.hash === '#archive') location.replace('#work');
+  const word = document.querySelector('.word');
+  const about = word.parentElement;
+  function typeset() {
+    word.style.setProperty('--sx', (about.clientWidth * 0.96) / word.offsetWidth);
+    word.style.setProperty('--sy', (about.clientHeight * 1.35) / word.offsetHeight);
+  }
+  new ResizeObserver(typeset).observe(about);
+  document.fonts.ready.then(typeset);
 }
 const load = document.querySelector('#load');
 if (load) {

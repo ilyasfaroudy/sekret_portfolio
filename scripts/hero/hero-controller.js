@@ -23,7 +23,7 @@ export async function startHero(host) {
   const desk = peripherals();
   scene.add(desk);
   host.append(renderer.domElement);
-  document.body.classList.add('scene-ready');
+  let drawn = false;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = media.matches;
   media.addEventListener('change', () => {
@@ -41,19 +41,61 @@ export async function startHero(host) {
   const pointer = new T.Vector2(0, 0),
     ray = new T.Raycaster();
 
+  // A single short excerpt is shared by the exhibit and its hover replay.
+  const panel = monitors[3].userData.material;
+  const still = panel.map,
+    film = document.createElement('video');
+  film.muted = true;
+  film.playsInline = true;
+  film.preload = 'none';
+  film.src = 'assets/work/screen.mp4';
+  const feed = new T.VideoTexture(film);
+  feed.colorSpace = T.SRGBColorSpace;
+  let began = false;
+  function playback(replay = false) {
+    if (!visible || document.hidden || paused || finished || !host.isConnected) {
+      film.pause();
+      if (paused) panel.map = still;
+      return;
+    }
+    if ((!film.ended || replay === true) && !navigator.connection?.saveData) {
+      film
+        .play()
+        .then(() => {
+          began = true;
+          wake();
+        })
+        .catch(() => {});
+    }
+  }
+  film.onplaying = () => {
+    panel.map = feed;
+    wake();
+  };
+  film.onended = () => {
+    panel.map = still;
+    wake();
+  };
+  film.onerror = () => {
+    panel.map = still;
+    wake();
+  };
+  media.addEventListener('change', playback);
+  document.addEventListener('visibilitychange', playback);
   function resize() {
     const r = host.getBoundingClientRect();
     mobile = r.width / r.height < 1.17;
     camera.aspect = r.width / r.height;
     camera.updateProjectionMatrix();
     renderer.setSize(r.width, r.height, false);
-    layout(monitors, mobile);
+
     desk.visible = !mobile;
     home.set(
       0,
       mobile ? 0.4 : 0.9,
-      mobile ? Math.max(10.7, 6.95 / camera.aspect) : Math.max(13.5, 22.7 / camera.aspect),
+      mobile ? Math.max(10.7, 6.95 / camera.aspect) : Math.max(13.15, 22.1 / camera.aspect),
     );
+    layout(monitors, mobile, camera.aspect, home.z);
     if (!flight) {
       camera.position.copy(home);
       camera.lookAt(0, mobile ? 0.4 : 0.65, 0);
@@ -74,6 +116,9 @@ export async function startHero(host) {
   function setHover(next) {
     if (hover === next) return;
     hover = next;
+    if (hover === monitors[3].userData.screen && began && film.ended && !paused) {
+      playback(true);
+    }
     host.classList.toggle('aim', Boolean(hover));
     renderer.domElement.style.cursor = hover ? 'pointer' : 'default';
   }
@@ -162,7 +207,13 @@ export async function startHero(host) {
       m.userData.spill.intensity = (active ? 1.35 : 1) * (i === 0 ? 9 : 3);
     });
     renderer.render(scene, camera);
-    if (flight || (!paused && now < until)) wake();
+    if (!drawn) {
+      drawn = true;
+      document.body.classList.add('scene-ready');
+      // Present again after the canvas replaces the still, even in reduced motion.
+      wake();
+    }
+    if (flight || (!paused && (now < until || (!film.paused && !film.ended)))) wake();
   }
   function wake() {
     if (!raf && visible && !document.hidden && !finished) raf = requestAnimationFrame(frame);
@@ -170,6 +221,7 @@ export async function startHero(host) {
   new IntersectionObserver(
     (entries) => {
       visible = entries[0].isIntersecting;
+      playback();
       if (visible) wake();
       else {
         cancelAnimationFrame(raf);
@@ -179,6 +231,7 @@ export async function startHero(host) {
     { threshold: 0.01 },
   ).observe(host);
   document.addEventListener('visibilitychange', wake);
+  addEventListener('pageshow', wake);
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     cancelAnimationFrame(raf);
