@@ -1,0 +1,276 @@
+<!doctype html>
+
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>DeLorean — SEKRET</title>
+    <link href="assets/sekret_main_logo_half.svg" rel="icon" />
+    <link href="styles/site.css" rel="stylesheet" />
+    <script defer="" src="scripts/site.js"></script>
+  </head>
+  <body class="case" data-case="delorean" id="top">
+    <a class="skip" href="#main">К содержанию</a>
+    <header>
+      <a href="index.html#top"><img alt="SEKRET" src="assets/sekret_main_logo.svg" /></a
+      ><button aria-controls="links" aria-expanded="false" id="menu">Меню</button>
+      <nav id="links">
+        <a href="index.html#work">Работы</a><a href="index.html#about">Обо мне</a
+        ><a href="index.html#contact">Контакты</a>
+      </nav>
+      <a href="en-project-delorean.html" hreflang="en" id="locale">EN</a>
+      <a class="cta" href="index.html#contact">Заполнить бриф</a>
+    </header>
+    <main id="main">
+      <section class="lead">
+        <div>
+          <a href="index.html#work">← Вернуться</a>
+          <h1>DeLorean</h1>
+          <p>
+            Трёхмерная модель машины времени с дверями типа «крыло чайки». Для кузова и оборудования
+            подготовлены UV-развёртки и материалы. Свет настроен отдельно для студии и улицы.
+          </p>
+        </div>
+        <div class="model">
+          <div id="stage">
+            <img alt="DeLorean" src="assets/work/car10.webp" /><canvas
+              aria-label="Вращение стрелками, масштаб плюс и минус"
+              tabindex="0"
+            ></canvas
+            ><button hidden="" id="load">Загрузить 3D</button>
+          </div>
+          <div class="tools">
+            <button data-close="Закрыть левую дверь" data-door="" data-open="Открыть левую дверь">
+              Закрыть левую дверь</button
+            ><button
+              data-close="Закрыть правую дверь"
+              data-door=""
+              data-open="Открыть правую дверь"
+            >
+              Закрыть правую дверь</button
+            ><button data-reset="">Сбросить</button>
+          </div>
+          <p id="hint" role="status"></p>
+        </div>
+      </section>
+      <section aria-label="Панорама DeLorean" class="pan">
+        <p>Листайте вправо</p>
+        <div
+          aria-label="Прокрутка влево и вправо клавишами со стрелками"
+          class="ribbon"
+          id="ribbon"
+          role="group"
+          tabindex="0"
+        >
+          <img
+            alt="Панорама DeLorean, 1 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-1.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 2 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-2.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 3 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-3.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 4 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-4.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 5 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-5.png"
+            width="1224"
+          /><img
+            alt="Панорама DeLorean, 6 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-6.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 7 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-7.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 8 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-8.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 9 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-9.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 10 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-10.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 11 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-11.png"
+            width="1259"
+          /><img
+            alt="Панорама DeLorean, 12 / 12"
+            draggable="false"
+            height="1259"
+            loading="lazy"
+            src="assets/work/pan-12.png"
+            width="1259"
+          />
+        </div>
+        <div class="pan-tools">
+          <button aria-controls="ribbon">Назад</button
+          ><input
+            aria-controls="ribbon"
+            aria-label="Положение в панораме"
+            max="10000"
+            min="0"
+            step="1"
+            type="range"
+            value="0"
+          /><button aria-controls="ribbon">Далее</button>
+        </div>
+      </section>
+      <div class="caption">
+        <h2>Геометрия кузова</h2>
+        <p>
+          Кабели повторяют клиновидный силуэт кузова. На модели без текстур видны стыки панелей под
+          оборудованием в задней части машины.
+        </p>
+      </div>
+      <div class="images row0">
+        <a class="zoom" href="assets/work/cardelorean3.webp" style="--ratio: 1"
+          ><img
+            alt="Геометрия и текстуры 1"
+            height="1259"
+            loading="lazy"
+            src="assets/work/cardelorean3.webp"
+            width="1259" /></a
+        ><a class="zoom" href="assets/work/cardelorean5.webp" style="--ratio: 0.9722"
+          ><img
+            alt="Геометрия и текстуры 2"
+            height="1259"
+            loading="lazy"
+            src="assets/work/cardelorean5.webp"
+            width="1224"
+        /></a>
+      </div>
+      <div class="images row1">
+        <a class="zoom" href="assets/work/car9.webp" style="--ratio: 1.77778"
+          ><img
+            alt="Крыша и задняя панель 1"
+            height="1080"
+            loading="lazy"
+            src="assets/work/car9.webp"
+            width="1920" /></a
+        ><a class="zoom" href="assets/work/car11.webp" style="--ratio: 1.77778"
+          ><img
+            alt="Крыша и задняя панель 2"
+            height="1080"
+            loading="lazy"
+            src="assets/work/car11.webp"
+            width="1920"
+        /></a>
+      </div>
+      <div class="caption">
+        <h2>Сталь и резина</h2>
+        <p>
+          По круговой надписи на шине видно, равномерно ли легла текстура. На стали длинный блик
+          прерывается на стыке крыла и двери.
+        </p>
+      </div>
+      <div class="images wheel row2">
+        <a class="zoom" href="assets/work/cardelorean6.webp" style="--ratio: 1"
+          ><img
+            alt="Колесо в двух режимах визуализации 1"
+            height="1259"
+            loading="lazy"
+            src="assets/work/cardelorean6.webp"
+            width="1259" /></a
+        ><a class="zoom" href="assets/work/cardelorean7.webp" style="--ratio: 1"
+          ><img
+            alt="Колесо в двух режимах визуализации 2"
+            height="1259"
+            loading="lazy"
+            src="assets/work/cardelorean7.webp"
+            width="1259"
+        /></a>
+      </div>
+      <div class="images row3">
+        <a class="zoom" href="assets/work/carHOR3.webp" style="--ratio: 2.9254"
+          ><img
+            alt="Задние фонари"
+            height="630"
+            loading="lazy"
+            src="assets/work/carHOR3.webp"
+            width="1843"
+        /></a>
+      </div>
+      <div class="caption">
+        <h2>Свет и отражения</h2>
+        <p>
+          Студийный свет подчёркивает границы панелей. На улице отражения витрин вытягиваются вдоль
+          стали. В интерактивной версии можно сравнить обе стороны машины и отдельно открыть каждую
+          дверь.
+        </p>
+      </div>
+      <div class="images row4">
+        <a class="zoom" href="assets/work/car5.webp" style="--ratio: 1.77778"
+          ><img
+            alt="Студийный и уличный ракурсы 1"
+            height="1080"
+            loading="lazy"
+            src="assets/work/car5.webp"
+            width="1920" /></a
+        ><a class="zoom" href="assets/work/carcompose10.webp" style="--ratio: 1.77778"
+          ><img
+            alt="Студийный и уличный ракурсы 2"
+            height="1080"
+            loading="lazy"
+            src="assets/work/carcompose10.webp"
+            width="1920"
+        /></a>
+      </div>
+      <div class="closing">
+        <a class="next" href="project-tee.html"><span>Следующий проект</span> Struggle Tee</a>
+        <div class="invitation">
+          <p>Обсудить ваш проект</p>
+          <a class="request" href="index.html#contact">Оставить заявку</a>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <a href="https://t.me/sekretikDesign">Канал в Telegram</a><a href="#top">Наверх</a>
+    </footer>
+  </body>
+</html>
