@@ -4,11 +4,12 @@ export function box(w, h, d, material, x = 0, y = 0, z = 0) {
   mesh.position.set(x, y, z);
   return mesh;
 }
+const metal = new T.MeshStandardMaterial({ color: 0x242529, metalness: 0.8, roughness: 0.32 });
+const back = new T.MeshStandardMaterial({ color: 0x09090b, metalness: 0.5, roughness: 0.5 });
+const led = new T.MeshBasicMaterial({ color: 0xaab4c6 });
 export async function createMonitor(data, i) {
   const group = new T.Group(),
     [w, h] = data.size;
-  const metal = new T.MeshStandardMaterial({ color: 0x242529, metalness: 0.8, roughness: 0.32 });
-  const back = new T.MeshStandardMaterial({ color: 0x09090b, metalness: 0.5, roughness: 0.5 });
   group.add(
     rounded(w + 0.17, h + 0.17, 0.19, 0.055, metal),
     rounded(w + 0.08, h + 0.08, 0.2, 0.045, back),
@@ -20,11 +21,12 @@ export async function createMonitor(data, i) {
     im.src = data.image;
   });
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = Math.round((1024 * h) / w);
-  if (canvas.height > 1024) {
-    canvas.width = Math.round((1024 * w) / h);
-    canvas.height = 1024;
+  const limit = i === 0 ? 1024 : i < 3 ? 896 : 640;
+  canvas.width = limit;
+  canvas.height = Math.round((limit * h) / w);
+  if (canvas.height > limit) {
+    canvas.width = Math.round((limit * w) / h);
+    canvas.height = limit;
   }
   const c = canvas.getContext('2d');
   c.fillStyle = '#080808';
@@ -44,9 +46,9 @@ export async function createMonitor(data, i) {
   screen.userData = { ...data, group, index: i };
   group.add(screen);
   group.userData = { screen, material, data };
-  const led = new T.MeshBasicMaterial({ color: 0xaab4c6 });
   group.add(box(0.035, 0.012, 0.01, led, w * 0.44, -h / 2 - 0.04, 0.1));
   // Local screen spill, pointed toward the viewer and neighboring edges.
+  if (i >= 3) return group;
   const spill = new T.PointLight(0xffffff, i === 0 ? 9 : 3, 6, 2);
   spill.position.set(0, -h * 0.2, 0.6);
   group.add(spill);
@@ -83,7 +85,11 @@ function rounded(w, h, d, r, material) {
 export function peripherals() {
   const group = new T.Group();
   const shell = new T.MeshStandardMaterial({ color: 0x111318, metalness: 0.72, roughness: 0.26 });
-  const keyMaterial = new T.MeshStandardMaterial({ color: 0x15171b, metalness: 0.22, roughness: 0.4 });
+  const keyMaterial = new T.MeshStandardMaterial({
+    color: 0x15171b,
+    metalness: 0.22,
+    roughness: 0.4,
+  });
   const white = new T.MeshBasicMaterial({ color: 0xe0e9f6 });
   const keyboard = new T.Group();
   keyboard.position.set(-0.65, -2.7, 2.15);
@@ -109,34 +115,48 @@ export function peripherals() {
   const ctx = legend.getContext('2d');
   ctx.fillStyle = '#c3d2e8';
   ctx.font = '20px monospace';
-  const caps = [];
+  // One shared keycap and one indexed sheet of glyphs.
+  const key = rounded(0.278, 0.255, 0.085, 0.027, keyMaterial);
+  key.rotation.x = -Math.PI / 2;
+  const keys = new T.InstancedMesh(key.geometry, keyMaterial, rows.join('').length);
+  keyboard.add(keys);
+  const positions = [],
+    uvs = [],
+    indices = [];
+  let index = 0;
   rows.forEach((row, r) => {
     [...row].forEach((letter, c) => {
       const x = -1.96 + c * 0.315 + r * 0.045,
         z = -0.56 + r * 0.3;
-      const cap = rounded(0.278, 0.255, 0.085, 0.027, keyMaterial);
-      cap.rotation.x = -Math.PI / 2;
-      cap.position.set(x, 0.165, z);
-      keyboard.add(cap);
-      const index = caps.length;
-      caps.push({ x, z, letter, index });
+      key.position.set(x, 0.165, z);
+      key.updateMatrix();
+      keys.setMatrixAt(index, key.matrix);
+      const u = (index % 16) / 16,
+        v = 1 - (Math.floor(index / 16) * 48) / 256,
+        n = index * 4;
+      for (const [a, b] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+      ]) {
+        positions.push(x + (a - 0.5) * 0.14, 0.229, z + (b - 0.5) * 0.15);
+        uvs.push(u + a / 16, v - (b * 48) / 256);
+      }
+      indices.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
       ctx.fillText(letter, (index % 16) * 32 + 9, Math.floor(index / 16) * 48 + 26);
+      index++;
     });
   });
   const tex = new T.CanvasTexture(legend);
   tex.colorSpace = T.SRGBColorSpace;
-  caps.forEach(({ x, z, index }) => {
-    const t = tex.clone();
-    t.repeat.set(1 / 16, 48 / 256);
-    t.offset.set((index % 16) / 16, 1 - ((Math.floor(index / 16) + 1) * 48) / 256);
-    const mark = new T.Mesh(
-      new T.PlaneGeometry(0.14, 0.15),
-      new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }),
-    );
-    mark.rotation.x = -Math.PI / 2;
-    mark.position.set(x, 0.229, z);
-    keyboard.add(mark);
-  });
+  const glyphs = new T.BufferGeometry();
+  glyphs.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  glyphs.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
+  glyphs.setIndex(indices);
+  keyboard.add(
+    new T.Mesh(glyphs, new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })),
+  );
   for (const [x, w] of [
     [-1.95, 0.4],
     [-1.43, 0.4],
@@ -162,7 +182,15 @@ export function peripherals() {
   body.scale.set(0.34, 0.19, 0.57);
   mouse.add(body);
   // Split primary buttons, recessed wheel and a restrained lower contour.
-  const seam = box(0.012, 0.012, 0.45, new T.MeshBasicMaterial({ color: 0x020203 }), 0, 0.165, -0.24);
+  const seam = box(
+    0.012,
+    0.012,
+    0.45,
+    new T.MeshBasicMaterial({ color: 0x020203 }),
+    0,
+    0.165,
+    -0.24,
+  );
   mouse.add(seam);
   const wheel = new T.Mesh(
     new T.CylinderGeometry(0.052, 0.052, 0.105, 20),
@@ -181,11 +209,31 @@ export function peripherals() {
   group.add(mouse);
   // Only a soft local reflection remains; no visible table perimeter.
   const surface = new T.Mesh(
-    new T.PlaneGeometry(200, 200),
-    new T.MeshStandardMaterial({ color: 0x020203, metalness: 0.35, roughness: 0.32 }),
+    new T.PlaneGeometry(36, 16),
+    new T.ShaderMaterial({
+      vertexShader: `varying vec3 world;
+      void main(){
+        vec4 p=modelMatrix*vec4(position,1.);
+        world=p.xyz;
+        gl_Position=projectionMatrix*viewMatrix*p;
+      }`,
+      fragmentShader: `varying vec3 world;
+      float reflection(vec3 source,vec3 ray,float focus){
+        vec3 delta=source-world;
+        return pow(max(0.,dot(normalize(delta),ray)),focus);
+      }
+      void main(){
+        vec3 ray=reflect(normalize(world-cameraPosition),vec3(0.,1.,0.));
+        float v=.23*reflection(vec3(-.65,-2.2,2.1),ray,32.)
+               +.13*reflection(vec3(5.25,-.6,-.2),ray,90.)
+               +.08*reflection(vec3(-5.,-.6,4.),ray,76.);
+        gl_FragColor=vec4(vec3(.011)+v*vec3(.87,.91,1.),1.);
+      }`,
+    }),
   );
   surface.rotation.x = -Math.PI / 2;
-  surface.position.y = -3.04;
+  surface.position.set(0, -3.04, 3);
+  surface.renderOrder = 2;
   group.add(surface);
   return group;
 }

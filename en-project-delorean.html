@@ -51,6 +51,7 @@
         </div>
       </section>
       <section aria-label="DeLorean panorama" class="pan">
+        <p>Scroll right</p>
         <div
           aria-label="Scroll with the left and right arrow keys"
           class="ribbon"
@@ -146,7 +147,15 @@
         </div>
         <div class="pan-tools">
           <button aria-controls="ribbon">Previous</button
-          ><button aria-controls="ribbon">Next</button>
+          ><input
+            aria-controls="ribbon"
+            aria-label="Panorama position"
+            max="10000"
+            min="0"
+            step="1"
+            type="range"
+            value="0"
+          /><button aria-controls="ribbon">Next</button>
         </div>
       </section>
       <div class="caption">
@@ -156,7 +165,6 @@
           beneath the equipment at the rear.
         </p>
       </div>
-
       <div class="images row0">
         <a class="zoom" href="assets/work/cardelorean3.webp" style="--ratio: 1"
           ><img
@@ -198,7 +206,6 @@
           steel ends at the seam between the wing and the door.
         </p>
       </div>
-
       <div class="images wheel row2">
         <a class="zoom" href="assets/work/cardelorean6.webp" style="--ratio: 1"
           ><img
@@ -234,7 +241,6 @@
           independently.
         </p>
       </div>
-
       <div class="images row4">
         <a class="zoom" href="assets/work/car5.webp" style="--ratio: 1.77778"
           ><img
@@ -253,8 +259,11 @@
         /></a>
       </div>
       <div class="closing">
-        <a class="next" href="en-project-tee.html"><span>Next project</span> Struggle Tee</a
-        ><a class="request" href="en-index.html#contact">Start a project</a>
+        <a class="next" href="en-project-tee.html"><span>Next project</span> Struggle Tee</a>
+        <div class="invitation">
+          <p>Discuss your project</p>
+          <a class="request" href="en-index.html#contact">Send a brief</a>
+        </div>
       </div>
     </main>
     <footer>

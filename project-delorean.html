@@ -54,6 +54,7 @@
         </div>
       </section>
       <section aria-label="Панорама DeLorean" class="pan">
+        <p>Листайте вправо</p>
         <div
           aria-label="Прокрутка влево и вправо клавишами со стрелками"
           class="ribbon"
@@ -148,7 +149,16 @@
           />
         </div>
         <div class="pan-tools">
-          <button aria-controls="ribbon">Назад</button><button aria-controls="ribbon">Далее</button>
+          <button aria-controls="ribbon">Назад</button
+          ><input
+            aria-controls="ribbon"
+            aria-label="Положение в панораме"
+            max="10000"
+            min="0"
+            step="1"
+            type="range"
+            value="0"
+          /><button aria-controls="ribbon">Далее</button>
         </div>
       </section>
       <div class="caption">
@@ -158,7 +168,6 @@
           оборудованием в задней части машины.
         </p>
       </div>
-
       <div class="images row0">
         <a class="zoom" href="assets/work/cardelorean3.webp" style="--ratio: 1"
           ><img
@@ -200,7 +209,6 @@
           прерывается на стыке крыла и двери.
         </p>
       </div>
-
       <div class="images wheel row2">
         <a class="zoom" href="assets/work/cardelorean6.webp" style="--ratio: 1"
           ><img
@@ -236,7 +244,6 @@
           дверь.
         </p>
       </div>
-
       <div class="images row4">
         <a class="zoom" href="assets/work/car5.webp" style="--ratio: 1.77778"
           ><img
@@ -255,8 +262,11 @@
         /></a>
       </div>
       <div class="closing">
-        <a class="next" href="project-tee.html"><span>Следующий проект</span> Struggle Tee</a
-        ><a class="request" href="index.html#contact">Оставить заявку</a>
+        <a class="next" href="project-tee.html"><span>Следующий проект</span> Struggle Tee</a>
+        <div class="invitation">
+          <p>Обсудить ваш проект</p>
+          <a class="request" href="index.html#contact">Оставить заявку</a>
+        </div>
       </div>
     </main>
     <footer>

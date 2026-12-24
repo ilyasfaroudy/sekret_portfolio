@@ -4,8 +4,12 @@ import { createMonitor, peripherals } from './monitors.js';
 import { beginFlight, updateFlight } from './transitions.js';
 
 export async function startHero(host) {
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const renderer = new T.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    powerPreference: 'low-power',
+  });
+
   renderer.setClearColor(0x030303);
   renderer.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene(),
@@ -68,8 +72,19 @@ export async function startHero(host) {
         .catch(() => {});
     }
   }
+  // The panel only changes at the source frame rate. Keep camera movement independent.
+  let frameToken;
+  function videoTick() {
+    if (film.paused || !visible || document.hidden || paused) return;
+    wake();
+    frameToken = film.requestVideoFrameCallback(videoTick);
+  }
   film.onplaying = () => {
     panel.map = feed;
+    if (film.requestVideoFrameCallback) {
+      if (frameToken !== undefined) film.cancelVideoFrameCallback(frameToken);
+      videoTick();
+    }
     wake();
   };
   film.onended = () => {
@@ -87,7 +102,12 @@ export async function startHero(host) {
     mobile = r.width / r.height < 1.17;
     camera.aspect = r.width / r.height;
     camera.updateProjectionMatrix();
-    renderer.setSize(r.width, r.height, false);
+    const pixelRatio = Math.min(
+      devicePixelRatio,
+      1.5,
+      Math.sqrt(1900000 / Math.max(1, r.width * r.height)),
+    );
+    renderer.setDrawingBufferSize(Math.round(r.width), Math.round(r.height), pixelRatio);
 
     desk.visible = !mobile;
     home.set(
@@ -104,14 +124,20 @@ export async function startHero(host) {
   }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
+  let pending = null;
+  const screens = monitors.map((m) => m.userData.screen);
+  const compactScreens = screens.slice(0, 4);
+  const hits = [];
+  const goal = new T.Vector3();
   function pick(e) {
     const r = host.getBoundingClientRect();
-    pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(pointer, camera);
-    return (
-      ray.intersectObjects(monitors.filter((m) => m.visible).map((m) => m.userData.screen))[0]
-        ?.object || null
+    pointer.set(
+      ((e.clientX - r.left) / r.width) * 2 - 1,
+      (-(e.clientY - r.top) / r.height) * 2 + 1,
     );
+    ray.setFromCamera(pointer, camera);
+    hits.length = 0;
+    return ray.intersectObjects(mobile ? compactScreens : screens, false, hits)[0]?.object || null;
   }
   function setHover(next) {
     if (hover === next) return;
@@ -125,15 +151,16 @@ export async function startHero(host) {
   host.addEventListener(
     'pointermove',
     (e) => {
-      if (flight) return;
+      if (!visible || flight || e.pointerType === 'touch') return;
       until = performance.now() + 1200;
-      setHover(pick(e));
+      pending = e;
       wake();
     },
     { passive: true },
   );
   host.addEventListener('pointerleave', () => {
     until = performance.now() + 1200;
+    pending = null;
     pointer.set(0, 0);
     setHover(null);
     wake();
@@ -172,6 +199,10 @@ export async function startHero(host) {
   function frame(now) {
     raf = 0;
     if (!visible || document.hidden || finished) return;
+    if (pending) {
+      setHover(pick(pending));
+      pending = null;
+    }
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     if (flight) {
@@ -190,26 +221,26 @@ export async function startHero(host) {
         return;
       }
     } else {
-      const k = 1 - Math.exp(-dt * 5);
-      const x = paused || mobile ? 0 : pointer.x * 0.19,
-        y = paused || mobile ? 0 : pointer.y * 0.23;
-      camera.position.lerp(new T.Vector3(home.x + x, home.y + y, home.z), k);
+      const k = 1 - Math.exp(-dt * 5.8);
+      const x = paused || mobile ? 0 : pointer.x * 0.255,
+        y = paused || mobile ? 0 : pointer.y * 0.28;
+      camera.position.lerp(goal.set(home.x + x, home.y + y, home.z), k);
       // Follow the interpolated position so a fast pointer reversal cannot clip the outer screens.
       camera.lookAt(
-        camera.position.x * 0.24,
+        camera.position.x * 0.19,
         (mobile ? 0.4 : 0.65) + (camera.position.y - home.y) * 0.58,
         0,
       );
     }
     monitors.forEach((m, i) => {
       const active = hover === m.userData.screen;
-      const target = hover && !active ? 0.71 : 1;
+      const target = active ? 1.24 : hover ? 0.56 : 1;
       const material = m.userData.material;
       material.color.setScalar(
         paused ? target : T.MathUtils.lerp(material.color.r, target, 1 - Math.exp(-dt * 9)),
       );
 
-      m.userData.spill.intensity = (active ? 1.35 : 1) * (i === 0 ? 9 : 3);
+      if (m.userData.spill) m.userData.spill.intensity = (active ? 1.65 : 1) * (i === 0 ? 9 : 3);
     });
     renderer.render(scene, camera);
     if (!drawn) {
@@ -218,7 +249,11 @@ export async function startHero(host) {
       // Present again after the canvas replaces the still, even in reduced motion.
       wake();
     }
-    if (flight || (!paused && (now < until || (!film.paused && !film.ended)))) wake();
+    if (
+      flight ||
+      (!paused && (now < until || (!film.requestVideoFrameCallback && !film.paused && !film.ended)))
+    )
+      wake();
   }
   function wake() {
     if (!raf && visible && !document.hidden && !finished) raf = requestAnimationFrame(frame);

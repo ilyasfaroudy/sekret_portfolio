@@ -72,14 +72,6 @@ if (scene) {
   mobile.addEventListener('change', arrange);
   arrange();
   if (location.hash === '#archive') location.replace('#work');
-  const word = document.querySelector('.word');
-  const about = word.parentElement;
-  function typeset() {
-    word.style.setProperty('--sx', (about.clientWidth * 0.96) / word.offsetWidth);
-    word.style.setProperty('--sy', (about.clientHeight * 1.35) / word.offsetHeight);
-  }
-  new ResizeObserver(typeset).observe(about);
-  document.fonts.ready.then(typeset);
 }
 const load = document.querySelector('#load');
 if (load) {
@@ -184,13 +176,33 @@ window.addEventListener('blur', clearTrail);
 const ribbon = document.querySelector('.ribbon');
 if (ribbon) {
   const [prev, next] = document.querySelectorAll('.pan-tools button');
+  const slider = document.querySelector('.pan-tools input');
+  const extent = () => ribbon.scrollWidth - ribbon.clientWidth;
+  slider.oninput = () => {
+    ribbon.scrollLeft = (extent() * slider.value) / slider.max;
+  };
+  slider.onkeydown = (e) => {
+    if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      e.preventDefault();
+      go(['ArrowLeft', 'ArrowDown'].includes(e.key) ? -1 : 1);
+    }
+  };
   const update = () => {
+    const progress = extent() ? Math.max(0, Math.min(1, ribbon.scrollLeft / extent())) : 0;
+    slider.value =
+      ribbon.scrollLeft < 1
+        ? 0
+        : extent() - ribbon.scrollLeft < 1
+          ? slider.max
+          : Math.round(progress * slider.max);
+    slider.style.setProperty('--played', progress * 100 + '%');
+    slider.setAttribute('aria-valuetext', Math.round(progress * 100) + '%');
     prev.disabled = ribbon.scrollLeft < 1;
     next.disabled = ribbon.scrollLeft + ribbon.clientWidth >= ribbon.scrollWidth - 1;
   };
   const go = (dir) =>
     ribbon.scrollBy({
-      left: dir * ribbon.firstElementChild.clientHeight,
+      left: (dir * ribbon.getBoundingClientRect().width) / 2,
       behavior: reduceMotion.matches ? 'instant' : 'smooth',
     });
   prev.onclick = () => go(-1);
@@ -336,7 +348,7 @@ for (const video of document.querySelectorAll('.case video')) {
   frame.append(video);
   const bar = document.createElement('div');
   bar.className = 'bar';
-  const play = label('Пуск', 'Play'),
+  const play = label('Смотреть', 'Play'),
     pause = label('Пауза', 'Pause'),
     sound = label('Звук', 'Sound'),
     mute = label('Без звука', 'Mute'),
@@ -356,6 +368,20 @@ for (const video of document.querySelectorAll('.case video')) {
     range = bar.querySelector('input'),
     time = bar.querySelector('span');
   const fmt = (n) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+  function fit() {
+    if (!video.videoWidth) return;
+    const ratio = video.videoWidth / video.videoHeight;
+    frame.style.setProperty('--ratio', ratio);
+    // Keep the entire picture and transport together on short displays.
+    const room =
+      document.fullscreenElement === frame ? innerHeight : Math.max(300, innerHeight * 0.92);
+    frame.style.setProperty('--fit', Math.max(0, room - bar.offsetHeight) * ratio + 'px');
+  }
+  video.addEventListener('loadedmetadata', fit);
+  document.addEventListener('fullscreenchange', fit);
+  window.addEventListener('resize', fit);
+  new ResizeObserver(fit).observe(bar);
+  fit();
   function render() {
     const duration = Number.isFinite(video.duration) ? video.duration : 0;
     range.max = duration;
@@ -402,4 +428,110 @@ for (const video of document.querySelectorAll('.case video')) {
   document.addEventListener('fullscreenchange', render);
   video.controls = false;
   render();
+}
+
+// Each tile shares a single coordinate system. The grid stays visible over the moving crops.
+function composePrint(root, frames, pattern) {
+  const tiles = document.createDocumentFragment();
+  pattern.forEach(([x, y, w, h, source, delay, edge]) => {
+    const tile = document.createElement('span');
+    const plate = document.createElement('span');
+    tile.style.cssText =
+      'left:' +
+      x * 12.5 +
+      '%;top:' +
+      y * 20 +
+      '%;width:' +
+      w * 12.5 +
+      '%;height:' +
+      h * 20 +
+      '%;--delay:' +
+      delay +
+      'ms;--cut:' +
+      edge;
+    const [file, size, focus] = frames[source];
+    plate.style.cssText =
+      'width:' +
+      800 / w +
+      '%;height:' +
+      500 / h +
+      '%;left:' +
+      (-x * 100) / w +
+      '%;top:' +
+      (-y * 100) / h +
+      '%;background:url(assets/work/' +
+      file +
+      ') ' +
+      focus +
+      ' / ' +
+      size +
+      ' no-repeat';
+    tile.append(plate);
+    tiles.append(tile);
+  });
+  root.append(tiles);
+  root.classList.add('mosaic');
+  if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+    root.classList.add('waiting');
+    const entry = new IntersectionObserver(
+      ([record]) => {
+        if (record.isIntersecting) {
+          entry.disconnect();
+          root.classList.remove('waiting');
+        }
+      },
+      { threshold: 0.12 },
+    );
+    entry.observe(root);
+  }
+}
+const banner = document.querySelector('.work-title .slice');
+const left = 'inset(0 100% 0 0)',
+  up = 'inset(100% 0 0 0)',
+  right = 'inset(0 0 0 100%)';
+if (banner)
+  composePrint(
+    banner,
+    [
+      ['adl4.webp', 'cover', 'center 48%'],
+      ['adl5.webp', '128% auto', '65% 43%'],
+      ['adl2.webp', '147% auto', '46% 46%'],
+    ],
+    [
+      [0, 0, 2, 2, 1, 210, up],
+      [0, 2, 2, 3, 0, 110, left],
+      [2, 0, 2, 2, 0, 80, left],
+      [2, 2, 2, 2, 0, 0, up],
+      [2, 4, 2, 1, 2, 235, right],
+      [4, 0, 2, 4, 0, 40, right],
+      [4, 4, 2, 1, 0, 170, left],
+      [6, 0, 2, 2, 2, 320, up],
+      [6, 2, 2, 2, 0, 170, left],
+      [6, 4, 2, 1, 1, 260, right],
+    ],
+  );
+const book = document.querySelector('[data-case=book] .slice');
+if (book)
+  composePrint(
+    book,
+    [
+      ['book-4.jpg', 'cover', 'center 36%'],
+      ['book-2.jpg', 'cover', 'center 44%'],
+    ],
+    [
+      [0, 0, 4, 5, 0, 0, left],
+      [4, 0, 4, 2, 1, 160, right],
+      [4, 2, 4, 3, 0, 80, up],
+    ],
+  );
+
+const bio = document.querySelector('#about');
+if (bio) {
+  const word = bio.querySelector('.word');
+  bio.onpointermove = (e) => {
+    if (e.pointerType !== 'mouse' || reduceMotion.matches) return;
+    const r = bio.getBoundingClientRect();
+    word.style.setProperty('--shift', ((e.clientX - r.left) / r.width - 0.5) * 2.1 + 'vw');
+  };
+  bio.onpointerleave = () => word.style.removeProperty('--shift');
 }
