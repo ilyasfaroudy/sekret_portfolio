@@ -5,7 +5,13 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <title>Женская безопасность · Айдентика и интерфейсы — SEKRET DESIGN</title>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <link href="assets/sekret_main_logo_half.svg" rel="icon" />
+    <link rel="expect" href="#main" blocking="render" />
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
     <meta
@@ -63,10 +69,7 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section
-        class="lead cover"
-        style="--photo: url(../assets/work/ws-mascot.webp); --title: 8.6vw"
-      >
+      <section class="lead cover" style="--photo: url(../assets/work/promo.webp); --title: 8.6vw">
         <div>
           <a href="index.html#work">← Вернуться</a>
           <div aria-hidden="true" class="slice"></div>
@@ -78,6 +81,7 @@
           </p>
         </div>
       </section>
+
       <div class="overview">
         <div class="images board row0">
           <a class="zoom" href="assets/work/ws-board.webp" style="--ratio: 0.69996"
@@ -90,33 +94,21 @@
           /></a>
         </div>
         <div class="detail">
-          <a class="zoom" href="assets/work/promo.webp"
+          <a class="zoom" href="assets/work/ws-steps.webp" style="--ratio: 2.07194"
             ><img
-              alt="Лендинг на ноутбуке и телефонах"
-              height="924"
+              alt="Мобильная серия из четырёх экранов"
+              height="695"
               loading="lazy"
-              src="assets/work/promo.webp"
-              width="2100" /></a
-          ><a class="zoom" href="assets/work/ws-mascot.webp" style="--ratio: 1.41039"
+              src="assets/work/ws-steps.webp"
+              width="1440" /></a
+          ><a class="zoom" href="assets/work/ws-night.webp" style="--ratio: 1.40078"
             ><img
-              alt="Розовый персонаж сервиса"
-              height="982"
-              loading="lazy"
-              src="assets/work/ws-mascot.webp"
-              width="1385" /></a
-          ><a class="zoom" href="assets/work/ws-alarm.webp" style="--ratio: 1.40078"
-            ><img
-              alt="Кнопка SOS с подсказкой"
+              alt="Тёмная тема экрана SOS"
               height="1028"
               loading="lazy"
-              src="assets/work/ws-alarm.webp"
-              width="1440"
-          /></a>
-        </div>
-      </div>
-      <div class="caption">
-        <h2>
-          Персонаж и цвет<video
+              src="assets/work/ws-night.webp"
+              width="1440" /></a
+          ><video
             aria-hidden="true"
             autoplay=""
             class="loop orb-safety"
@@ -129,86 +121,24 @@
             preload="none"
             width="480"
           ></video>
-        </h2>
-        <p>
-          В знакомстве с сервисом розовый круг становится персонажем. В экстренном сценарии у него
-          исчезают лицо и жесты. Остаются цвет, форма и короткая подпись SOS. Так один элемент
-          связывает айдентику с главным действием.
-        </p>
+        </div>
       </div>
       <div class="caption">
-        <h2>Маршрут на телефоне</h2>
+        <h2>От персонажа к SOS</h2>
         <p>
-          Четыре экрана знакомят с сервисом, сигналом помощи, маршрутом и общением. Иллюстрация на
-          каждом экране меняется вместе с задачей. Линия пути переходит в карту, где уже важна
-          точность границ.
+          На экранах знакомства розовый персонаж объясняет функции сервиса. В экстренном сценарии
+          остаётся только круг с надписью SOS. В прототипе для вызова помощи кнопку нужно удерживать
+          три секунды.
         </p>
-      </div>
-      <div class="images onboarding row2">
-        <a class="zoom" href="assets/work/ws-steps.webp" style="--ratio: 2.07194"
-          ><img
-            alt="Мобильная серия из четырёх экранов"
-            height="695"
-            loading="lazy"
-            src="assets/work/ws-steps.webp"
-            width="1440"
-        /></a>
-        <a class="zoom" href="assets/work/ws-map.webp" style="--ratio: 1.40078"
-          ><img
-            alt="Карта районов в веб-интерфейсе"
-            height="1028"
-            loading="lazy"
-            src="assets/work/ws-map.webp"
-            width="1440"
-        /></a>
-      </div>
-      <div class="caption">
-        <h2>Две темы интерфейса</h2>
-        <p>
-          В тёмной теме карта и панели уходят на второй план. Кнопка SOS сохраняет положение, а
-          подсказка о трёхсекундном удержании остаётся под ней. Это сценарий прототипа.
-        </p>
-      </div>
-      <div class="images row3">
-        <a class="zoom" href="assets/work/ws-night.webp" style="--ratio: 1.40078"
-          ><img
-            alt="Тёмная тема экрана SOS"
-            height="1028"
-            loading="lazy"
-            src="assets/work/ws-night.webp"
-            width="1440"
-        /></a>
-        <a class="zoom" href="assets/work/ws-themes.webp" style="--ratio: 1.96453"
-          ><img
-            alt="Набор мобильных экранов"
-            height="733"
-            loading="lazy"
-            src="assets/work/ws-themes.webp"
-            width="1440"
-        /></a>
       </div>
       <section class="promo">
         <div class="caption">
           <h2>Промосайт</h2>
           <p>
-            Дизайн и разработка сайта — самостоятельная работа Ильяса Фаруди. На первом экране три
-            интерактивных блока занимают по четыре колонки из двенадцати. Покадровая анимация
-            персонажа соседствует с зацикленным 3D-роликом телефона и векторной графикой.
-          </p>
-        </div>
-        <a class="zoom" href="assets/work/laptops.webp"
-          ><img
-            alt="Три состояния промосайта"
-            height="917"
-            loading="lazy"
-            src="assets/work/laptops.webp"
-            width="2100"
-        /></a>
-        <div class="caption">
-          <h2>Безопасный маршрут</h2>
-          <p>
-            Горизонтальная прокрутка переводит взгляд с карты на линию пути. По мере прокрутки линия
-            связывает пункты маршрута с функциями сервиса.<br /><a
+            Ильяс Фаруди самостоятельно спроектировал и разработал промосайт. На сетке из двенадцати
+            колонок три интерактивных блока объединяют покадровую анимацию персонажа, 3D-модель
+            телефона и векторную графику. При горизонтальной прокрутке линия «Безопасного маршрута»
+            связывает функции сервиса.<br /><a
               class="promo-link"
               href="https://ilyasfaroudy.github.io/Faroudy_landing_3_MD_4/"
               rel="noopener noreferrer"
@@ -217,12 +147,12 @@
             >
           </p>
         </div>
-        <a class="zoom" href="assets/work/route.webp"
+        <a class="zoom" href="assets/work/promo.webp"
           ><img
-            alt="От карты и чатов к маршруту и подписке"
-            height="1181"
+            alt="Лендинг на ноутбуке и телефонах"
+            height="924"
             loading="lazy"
-            src="assets/work/route.webp"
+            src="assets/work/promo.webp"
             width="2100"
         /></a>
       </section>

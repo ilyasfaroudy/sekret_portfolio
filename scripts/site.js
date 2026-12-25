@@ -27,7 +27,7 @@ if (scene) {
     );
     const rows = [];
     if (!selected && !mobile.matches) {
-      const lengths = [2, 3, 3, 4];
+      const lengths = [3, 2, 4, 3];
       for (const count of lengths) rows.push(nodes.splice(0, count));
     } else {
       // Minimize deviation from a common target row height without cropping.
@@ -649,5 +649,43 @@ document.addEventListener('briefsent', () => report('brief_sent'));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (a?.hostname === 't.me') report('telegram_click');
-  if (a?.hash === '#contact') report('brief_open');
+  if (a?.hash === '#contact' || a?.hash === '#brief-name') report('brief_open');
 });
+
+// Name only the selected cover. Other links keep ordinary cross-document navigation.
+function shareArtwork(event, otherURL) {
+  const transition = event.viewTransition;
+  if (!transition || reduceMotion.matches || !otherURL) return;
+  const path = new URL(otherURL).pathname.split('/').pop();
+  const card = [...document.querySelectorAll('.gallery a')].find(
+    (a) => a.getAttribute('href') === path,
+  );
+  const artwork = card?.querySelector('img');
+  if (!artwork) return;
+  artwork.style.viewTransitionName = 'art';
+  transition.ready.catch(() => {});
+  const clear = () => artwork.style.removeProperty('view-transition-name');
+  transition.finished.then(clear, clear);
+}
+if (scene) {
+  addEventListener('pageswap', (e) => shareArtwork(e, e.activation?.entry?.url));
+  addEventListener('pagereveal', (e) => shareArtwork(e, window.navigation?.activation?.from?.url));
+}
+if (!scene && !reduceMotion.matches && 'IntersectionObserver' in window) {
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries)
+        if (e.isIntersecting) {
+          e.target.classList.remove('wait');
+          reveal.unobserve(e.target);
+        }
+    },
+    { rootMargin: '0px 0px 5% 0px' },
+  );
+  document.querySelectorAll('.images .zoom,.promo>.zoom,.detail a').forEach((el, i) => {
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.style.setProperty('--lag', (i % 3) * 55 + 'ms');
+    el.classList.add('develop', 'wait');
+    reveal.observe(el);
+  });
+}

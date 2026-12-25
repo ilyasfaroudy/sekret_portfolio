@@ -5,9 +5,14 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <title>Ильяс Фаруди · Мультидисциплинарный дизайнер — SEKRET DESIGN</title>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <link href="assets/sekret_main_logo_half.svg" rel="icon" />
     <link href="styles/site.css" rel="stylesheet" />
-    <script defer="" src="scripts/site.js"></script>
+    <script defer="" blocking="render" src="scripts/site.js"></script>
     <meta
       content="Ильяс Фаруди, дизайнер из Санкт-Петербурга. Айдентика, графический дизайн, цифровые продукты, 3D и motion."
       name="description"
@@ -209,10 +214,10 @@
             <a aria-label="ADL — 3D и плакат" href="project-adl.html"
               ><img
                 alt="ADL — 3D и плакат"
-                height="1057"
+                height="1101"
                 loading="lazy"
-                src="assets/work/adl4.webp"
-                width="1195"
+                src="assets/work/adl5.webp"
+                width="930"
               />
               <h3>ADL</h3>
               <small>3D и плакат</small></a
@@ -261,10 +266,10 @@
             <a aria-label="Module 25 — Предметная визуализация" href="project-4.html"
               ><img
                 alt="Module 25 — Предметная визуализация"
-                height="588"
+                height="414"
                 loading="lazy"
-                src="assets/work/module-body.webp"
-                width="984"
+                src="assets/work/module-detail.webp"
+                width="936"
               />
               <h3>Module 25</h3>
               <small>Предметная визуализация</small></a
@@ -287,8 +292,9 @@
       </section>
       <section id="about">
         <div aria-hidden="true" class="word" data-type="SEKRET"></div>
-        <h2>
-          Обо мне<video
+        <div class="signature">
+          <h2>Обо мне</h2>
+          <video
             aria-hidden="true"
             autoplay=""
             class="loop orb"
@@ -301,7 +307,7 @@
             preload="none"
             width="480"
           ></video>
-        </h2>
+        </div>
         <div>
           <p>Я Ильяс Фаруди, дизайнер из Санкт-Петербурга. Работаю под именем SEKRET.</p>
           <p>
@@ -335,11 +341,20 @@
         </div>
       </dl>
       <section id="contact">
-        <div>
-          <h2>Контакты</h2>
+        <h2 aria-label="Контакты SEKRET">
+          <svg aria-hidden="true" viewbox="0 0 1000 145">
+            <text lengthadjust="spacingAndGlyphs" textlength="1008" x="-5" y="139">SEKRET</text>
+          </svg>
+        </h2>
+        <div class="direct">
+          <h3>Обсудить проект</h3>
           <a href="https://t.me/sekretiktg" rel="noopener" target="_blank"
-            >Обсудить проект в Telegram ↗</a
-          ><img alt="SEKRET" src="assets/sekret_main_logo.svg" />
+            >Telegram <span>@sekretiktg</span></a
+          >
+          <a href="https://vk.com/sekretikvk" rel="noopener" target="_blank"
+            >VK <span>@sekretikvk</span></a
+          >
+          <a href="#brief-name">Заполнить бриф</a>
         </div>
         <form
           action="/api/contact"

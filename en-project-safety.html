@@ -5,7 +5,13 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <title>Women Safety · Identity and interfaces — SEKRET DESIGN</title>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <link href="assets/sekret_main_logo_half.svg" rel="icon" />
+    <link rel="expect" href="#main" blocking="render" />
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
     <meta
@@ -60,10 +66,7 @@
       <a class="cta" href="en-index.html#contact">Start a brief</a>
     </header>
     <main id="main">
-      <section
-        class="lead cover"
-        style="--photo: url(../assets/work/ws-mascot.webp); --title: 10vw"
-      >
+      <section class="lead cover" style="--photo: url(../assets/work/promo.webp); --title: 10vw">
         <div>
           <a href="en-index.html#work">← Back</a>
           <div aria-hidden="true" class="slice"></div>
@@ -74,6 +77,7 @@
           </p>
         </div>
       </section>
+
       <div class="overview">
         <div class="images board row0">
           <a class="zoom" href="assets/work/ws-board.webp" style="--ratio: 0.69996"
@@ -86,33 +90,21 @@
           /></a>
         </div>
         <div class="detail">
-          <a class="zoom" href="assets/work/promo.webp"
+          <a class="zoom" href="assets/work/ws-steps.webp" style="--ratio: 2.07194"
             ><img
-              alt="Landing page on laptop and phones"
-              height="924"
+              alt="Four mobile onboarding screens"
+              height="695"
               loading="lazy"
-              src="assets/work/promo.webp"
-              width="2100" /></a
-          ><a class="zoom" href="assets/work/ws-mascot.webp" style="--ratio: 1.41039"
+              src="assets/work/ws-steps.webp"
+              width="1440" /></a
+          ><a class="zoom" href="assets/work/ws-night.webp" style="--ratio: 1.40078"
             ><img
-              alt="Pink service mascot"
-              height="982"
-              loading="lazy"
-              src="assets/work/ws-mascot.webp"
-              width="1385" /></a
-          ><a class="zoom" href="assets/work/ws-alarm.webp" style="--ratio: 1.40078"
-            ><img
-              alt="SOS control with guidance"
+              alt="Dark mode SOS screen"
               height="1028"
               loading="lazy"
-              src="assets/work/ws-alarm.webp"
-              width="1440"
-          /></a>
-        </div>
-      </div>
-      <div class="caption">
-        <h2>
-          Character and colour<video
+              src="assets/work/ws-night.webp"
+              width="1440" /></a
+          ><video
             aria-hidden="true"
             autoplay=""
             class="loop orb-safety"
@@ -125,87 +117,22 @@
             preload="none"
             width="480"
           ></video>
-        </h2>
-        <p>
-          A pink circle introduces the service as a character. On the emergency screen, its face and
-          gestures disappear, leaving the colour, shape and SOS label. The same form ties the
-          identity to the primary action.
-        </p>
+        </div>
       </div>
       <div class="caption">
-        <h2>Mobile onboarding</h2>
+        <h2>From character to SOS</h2>
         <p>
-          Four screens introduce the service, the alert, route planning and chat. The illustrations
-          change with each task. A ribbon suggests a journey before the map brings precise
-          boundaries into view.
+          A pink character introduces the service. In the emergency flow, only the circle and SOS
+          label remain. The prototype asks the user to hold the button for three seconds.
         </p>
-      </div>
-      <div class="images onboarding row2">
-        <a class="zoom" href="assets/work/ws-steps.webp" style="--ratio: 2.07194"
-          ><img
-            alt="Four mobile onboarding screens"
-            height="695"
-            loading="lazy"
-            src="assets/work/ws-steps.webp"
-            width="1440"
-        /></a>
-        <a class="zoom" href="assets/work/ws-map.webp" style="--ratio: 1.40078"
-          ><img
-            alt="District map in the web interface"
-            height="1028"
-            loading="lazy"
-            src="assets/work/ws-map.webp"
-            width="1440"
-        /></a>
-      </div>
-      <div class="caption">
-        <h2>Light and dark modes</h2>
-        <p>
-          The map and panels recede in dark mode. The SOS control stays in place, with a
-          three-second hold instruction directly underneath. These screens show the proposed
-          interaction in the prototype.
-        </p>
-      </div>
-      <div class="images row3">
-        <a class="zoom" href="assets/work/ws-night.webp" style="--ratio: 1.40078"
-          ><img
-            alt="Dark mode SOS screen"
-            height="1028"
-            loading="lazy"
-            src="assets/work/ws-night.webp"
-            width="1440"
-        /></a>
-        <a class="zoom" href="assets/work/ws-themes.webp" style="--ratio: 1.96453"
-          ><img
-            alt="Mobile layouts in dark mode"
-            height="733"
-            loading="lazy"
-            src="assets/work/ws-themes.webp"
-            width="1440"
-        /></a>
       </div>
       <section class="promo">
         <div class="caption">
           <h2>Promo site</h2>
           <p>
-            Ilyas Farudi designed and coded the site independently. Three interactive panels each
-            span four columns of a twelve-column grid. Frame-by-frame character animation sits
-            alongside a looping 3D phone and vector illustrations.
-          </p>
-        </div>
-        <a class="zoom" href="assets/work/laptops.webp"
-          ><img
-            alt="Three views of the promo site"
-            height="917"
-            loading="lazy"
-            src="assets/work/laptops.webp"
-            width="2100"
-        /></a>
-        <div class="caption">
-          <h2>Safe route</h2>
-          <p>
-            Horizontal scrolling leads from the map to a path. As the page moves, the line connects
-            stops along the route to features of the service.<br /><a
+            Ilyas Farudi designed and built the promo site. Three interactive panels on a
+            twelve-column grid combine frame-by-frame character animation, a 3D phone and vector
+            graphics. A horizontal scroll traces the Safe Route between features.<br /><a
               class="promo-link"
               href="https://ilyasfaroudy.github.io/Faroudy_landing_3_MD_4/"
               rel="noopener noreferrer"
@@ -214,12 +141,12 @@
             >
           </p>
         </div>
-        <a class="zoom" href="assets/work/route.webp"
+        <a class="zoom" href="assets/work/promo.webp"
           ><img
-            alt="From maps and chats to the route and subscription"
-            height="1181"
+            alt="Landing page on laptop and phones"
+            height="924"
             loading="lazy"
-            src="assets/work/route.webp"
+            src="assets/work/promo.webp"
             width="2100"
         /></a>
       </section>
