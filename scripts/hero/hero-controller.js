@@ -104,7 +104,7 @@ export async function startHero(host) {
     camera.updateProjectionMatrix();
     const pixelRatio = Math.min(
       devicePixelRatio,
-      1.5,
+      mobile ? 1.25 : 1.5,
       Math.sqrt(1900000 / Math.max(1, r.width * r.height)),
     );
     renderer.setDrawingBufferSize(Math.round(r.width), Math.round(r.height), pixelRatio);
@@ -126,7 +126,7 @@ export async function startHero(host) {
   observer.observe(host);
   let pending = null;
   const screens = monitors.map((m) => m.userData.screen);
-  const compactScreens = screens.slice(0, 4);
+
   const hits = [];
   const goal = new T.Vector3();
   function pick(e) {
@@ -137,7 +137,7 @@ export async function startHero(host) {
     );
     ray.setFromCamera(pointer, camera);
     hits.length = 0;
-    return ray.intersectObjects(mobile ? compactScreens : screens, false, hits)[0]?.object || null;
+    return ray.intersectObjects(screens, false, hits)[0]?.object || null;
   }
   function setHover(next) {
     if (hover === next) return;
@@ -187,7 +187,7 @@ export async function startHero(host) {
     if (e.key === 'Escape' && flight) {
       flight = null;
       camera.position.copy(home);
-      camera.lookAt(0, 0.65, 0);
+      camera.lookAt(0, mobile ? 0.4 : 0.65, 0);
       wake();
     }
   });

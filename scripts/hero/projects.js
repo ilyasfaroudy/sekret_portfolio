@@ -10,8 +10,16 @@ const works = [
     [-0.025, 0.06, -0.025],
   ],
   ['Dangerous Lyfe', '1', 'poster-lyfe.webp', 2.85, 3.632, [-5.1, -0.42, 3.4], [0.06, 0.43, 0.08]],
-  ['Women safety', 'safety', 'ws-alarm.webp', 4.4, 3.14, [5.25, -0.3, -0.8], [-0.04, -0.48, -0.09]],
-  ['Runway', 'runway', 'show.webp', 4.65, 2.616, [0.25, 3.82, -3.0], [0.14, -0.16, -0.13]],
+  ['Women safety', 'safety', 'promo.webp', 4.9, 2.16, [5.25, -0.3, -0.8], [-0.04, -0.48, -0.09]],
+  [
+    en ? 'Admiralty Needle' : 'Адмиралтейская игла',
+    'runway',
+    'show.webp',
+    4.65,
+    2.616,
+    [0.25, 3.82, -3.0],
+    [0.14, -0.16, -0.13],
+  ],
   ['NODA', 'noda', 'monitor2.webp', 4.1, 2.306, [6.2, 3.5, -4.6], [0.04, -0.22, -0.03]],
   ['ADL', 'adl', 'adl5.webp', 1.86, 2.29, [-3.7, 3.6, -3.1], [0.07, 0.15, 0.12]],
   ['Module 25', '4', 'module-detail.webp', 3.65, 1.61, [-7.3, 3.58, -5.6], [0.02, 0.3, 0.13]],
@@ -25,25 +33,35 @@ export const projects = works.map(([title, id, file, w, h, pos, rot]) => ({
   rot,
 }));
 export function layout(monitors, mobile, aspect, distance) {
+  // Mobile centres and widths in units of the scene width, measured from its top.
   const small = [
-    { p: [0, 0, 1], s: 0.71, r: [0, 0, 0] },
-    { p: [-1.42, 2.5, -1], s: 0.54, r: [0.04, 0.22, 0.08] },
-    { p: [0.85, -2.35, -0.5], s: 0.62, r: [0, -0.25, -0.05] },
-    { p: [1.31, 2.65, -3], s: 0.55, r: [0.05, -0.16, -0.07] },
+    [-0.24, 0.964, 0.45],
+    [-0.232, 0.578, 0.357],
+    [0.24, 0.964, 0.45],
+    [-0.24, 0.15, 0.45],
+    [0.24, 0.15, 0.45],
+    [0.232, 0.578, 0.37],
+    [0, 1.245, 0.58],
   ];
   monitors.forEach((m, i) => {
-    const d = projects[i],
-      l = small[i];
-    m.visible = !mobile || i < 4;
-    m.position.fromArray(mobile && l ? l.p : d.pos);
-    if (!mobile) {
-      const half = (distance - d.pos[2]) * Math.tan((43 * Math.PI) / 360) * aspect;
-      const x = [-0.017, -0.695, 0.68, 0.021, 0.535, -0.345, -0.643][i];
-      const extent = Math.max(0, half * 0.974 - d.size[0] * (i === 1 ? 0.74 : 0.605));
-      m.position.y = [-0.34, -0.16, -0.22, 4.08, 3.72, 3.77, 3.87][i];
-      m.position.x = Math.sign(x) * Math.min(extent, Math.abs(x) * half);
+    const d = projects[i];
+    if (mobile) {
+      const [x, y, width] = small[i];
+      const unit =
+        2 * (distance - 0.15) * Math.tan((43 * Math.PI) / 360) * Math.min(aspect, 1 / 1.41);
+      m.position.set(x * unit, 0.4 + (0.705 - y) * unit, 0);
+      m.rotation.set(0.015, -x * 0.24, -x * 0.075);
+      m.scale.setScalar((width * unit) / d.size[0]);
+      return;
     }
-    m.rotation.fromArray(mobile && l ? l.r : d.rot);
-    m.scale.setScalar(mobile && l ? l.s : [1.16, 1.08, 1.1, 1.17, 1.21, 1.2, 1.27][i]);
+
+    m.position.fromArray(d.pos);
+    const half = (distance - d.pos[2]) * Math.tan((43 * Math.PI) / 360) * aspect;
+    const x = [-0.017, -0.695, 0.68, 0.021, 0.535, -0.345, -0.643][i];
+    const extent = Math.max(0, half * 0.974 - d.size[0] * (i === 1 ? 0.74 : 0.605));
+    m.position.y = [-0.34, -0.16, -0.22, 4.08, 3.72, 3.77, 3.87][i];
+    m.position.x = Math.sign(x) * Math.min(extent, Math.abs(x) * half);
+    m.rotation.fromArray(d.rot);
+    m.scale.setScalar([1.16, 1.08, 1.1, 1.17, 1.21, 1.2, 1.27][i]);
   });
 }
