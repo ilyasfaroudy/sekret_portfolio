@@ -26,7 +26,9 @@ module.exports = async function handler(req, res) {
     if ((key !== 'message' && /[\r\n\x00-\x1f\x7f]/.test(value)) || (key === 'message' && /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value))) errors[key] = 'Удалите управляющие символы.';
   }
   if (data.name.length < 2) errors.name = 'Введите имя: минимум 2 символа.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'Введите корректный email.';
+  if (!data.email && !data.telegram) errors.email = 'Укажите email или Telegram.';
+  if (data.telegram && !/^(?:@|(?:https?:\/\/)?t\.me\/)?[a-z][a-z0-9_]{3,30}[a-z0-9]$/i.test(data.telegram)) errors.telegram='Введите @username или t.me/username.';
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'Введите корректный email.';
   if (!services.includes(data.service)) errors.service = 'Выберите направление.';
   if (data.message.length < 20) errors.message = 'Опишите проект: от 20 до 800 символов.';
   if (data.budget && !budgets.includes(data.budget)) errors.budget = 'Выберите бюджет из списка.';

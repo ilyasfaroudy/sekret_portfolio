@@ -12,13 +12,38 @@
   const services = ['Брендинг', 'Веб-дизайн', 'Графический дизайн', '3D / Motion', 'Другое'];
   const budgets = ['Не определён', 'до 30 000 ₽', '30 000–60 000 ₽', '60 000 ₽+'];
   let sending = false;
+  const pages = location.hostname.endsWith('.github.io');
+  const submitText = pages
+    ? english
+      ? 'COPY BRIEF'
+      : 'СКОПИРОВАТЬ БРИФ'
+    : english
+      ? 'SEND BRIEF'
+      : 'ОТПРАВИТЬ ЗАЯВКУ';
+  button.textContent = submitText;
+  if (pages) {
+    const note = document.createElement('p');
+    note.className = 'reply';
+    note.textContent = english
+      ? 'Copy the brief and send it in Telegram. This site cannot send it automatically.'
+      : 'Скопируйте бриф и отправьте его в Telegram. На этой версии сайта нет автоматической отправки.';
+    button.before(note);
+  }
   function errorFor(control) {
     const value = control.value.trim();
     if (control.maxLength > 0 && control.value.length > control.maxLength)
       return english ? 'Value is too long.' : 'Слишком длинное значение.';
     if (control.name === 'name' && value.length < 2)
       return english ? 'Enter at least two characters.' : 'Введите имя: минимум 2 символа.';
-    if (control.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+    if (control.name === 'email' && !value && !form.elements.telegram.value.trim())
+      return english ? 'Enter an email or Telegram handle.' : 'Укажите email или Telegram.';
+    if (
+      control.name === 'telegram' &&
+      value &&
+      !/^(?:@|(?:https?:\/\/)?t\.me\/)?[a-z][a-z0-9_]{3,30}[a-z0-9]$/i.test(value)
+    )
+      return english ? 'Use @username or t.me/username.' : 'Введите @username или t.me/username.';
+    if (control.name === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
       return english ? 'Enter a valid email address.' : 'Введите корректный email.';
     if (control.name === 'service' && !services.includes(value))
       return english ? 'Choose a service.' : 'Выберите направление.';
@@ -48,11 +73,12 @@
       validate(control);
     });
     const update = () => {
+      if (control.name === 'telegram' && touched.has('email')) validate(form.elements.email);
       if (touched.has(control.name)) validate(control);
       updateCount();
       if (!sending) {
         status.textContent = '';
-        button.textContent = english ? 'SEND BRIEF' : 'ОТПРАВИТЬ ЗАЯВКУ';
+        button.textContent = submitText;
       }
     };
     control.addEventListener('input', update);
@@ -75,6 +101,43 @@
     const payload = Object.fromEntries(
       controls.map((control) => [control.name, control.value.trim()]),
     );
+    if (pages) {
+      sending = true;
+      button.disabled = true;
+      const draft = controls
+        .filter((c) => payload[c.name])
+        .map(
+          (c) =>
+            (c.labels[0] || document.getElementById(c.id + '-label')).textContent.replace(
+              ' *',
+              '',
+            ) +
+            ': ' +
+            (c.selectedOptions?.[0]?.textContent || payload[c.name]),
+        )
+        .join('\n');
+      try {
+        await navigator.clipboard.writeText(draft);
+        status.textContent = english
+          ? 'Copied. Paste into Telegram and send. '
+          : 'Бриф скопирован. Вставьте его в чат и отправьте. ';
+      } catch {
+        const copy = document.createElement('textarea');
+        copy.readOnly = true;
+        copy.value = draft;
+        copy.setAttribute('aria-label', english ? 'Copy manually' : 'Скопируйте вручную');
+        status.replaceChildren(copy);
+        copy.select();
+      } finally {
+        const chat = document.querySelector('#contact a').cloneNode(true);
+        chat.target = '_blank';
+        chat.rel = 'noopener';
+        status.append(chat);
+        button.disabled = false;
+        sending = false;
+      }
+      return;
+    }
     sending = true;
     button.disabled = true;
     fields.disabled = true;
@@ -99,6 +162,7 @@
           });
         throw new Error('Submission failed');
       }
+      form.dispatchEvent(new Event('briefsent', { bubbles: true }));
       form.reset();
       touched.clear();
       controls.forEach((control) => showError(control, ''));
@@ -108,7 +172,7 @@
         ? 'Thank you! Your brief has been received.'
         : 'Спасибо! Заявка получена.';
     } catch (_) {
-      button.textContent = english ? 'SEND BRIEF' : 'ОТПРАВИТЬ ЗАЯВКУ';
+      button.textContent = submitText;
       status.textContent = english
         ? 'Could not send. Please try again.'
         : 'НЕ УДАЛОСЬ ОТПРАВИТЬ. ПОПРОБУЙТЕ ЕЩЁ РАЗ.';

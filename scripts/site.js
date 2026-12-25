@@ -7,9 +7,10 @@ localize();
 addEventListener('hashchange', localize);
 const scene = document.querySelector('#scene');
 if (scene) {
-  import('./hero/hero-controller.js')
-    .then((m) => m.startHero(scene))
-    .catch(() => document.body.classList.add('failed'));
+  if (!navigator.connection?.saveData && !(navigator.deviceMemory <= 2))
+    import('./hero/hero-controller.js')
+      .then((m) => m.startHero(scene))
+      .catch(() => document.body.classList.add('failed'));
   const filters = [...document.querySelectorAll('.filters button')];
   const gallery = document.querySelector('.gallery');
 
@@ -26,7 +27,7 @@ if (scene) {
     );
     const rows = [];
     if (!selected && !mobile.matches) {
-      const lengths = [3, 3, 3, 2];
+      const lengths = [2, 3, 3, 4];
       for (const count of lengths) rows.push(nodes.splice(0, count));
     } else {
       // Minimize deviation from a common target row height without cropping.
@@ -173,7 +174,7 @@ document.documentElement.addEventListener('pointerleave', clearTrail);
 reduceMotion.addEventListener('change', clearTrail);
 window.addEventListener('blur', clearTrail);
 
-const ribbon = document.querySelector('.ribbon');
+const ribbon = document.querySelector('.pan .ribbon');
 if (ribbon) {
   const [prev, next] = document.querySelectorAll('.pan-tools button');
   const slider = document.querySelector('.pan-tools input');
@@ -341,7 +342,7 @@ for (const select of document.querySelectorAll('.brief-field select')) {
   sync();
 }
 
-for (const video of document.querySelectorAll('.case video')) {
+for (const video of document.querySelectorAll('.case video:not(.loop)')) {
   const frame = document.createElement('div');
   frame.className = 'player';
   video.before(frame);
@@ -535,3 +536,118 @@ if (bio) {
   };
   bio.onpointerleave = () => word.style.removeProperty('--shift');
 }
+
+// Decorative clips only decode in view. Keep the poster on constrained devices.
+for (const clip of document.querySelectorAll('video.loop')) {
+  let visible = false;
+  const player = document.querySelector('.player video');
+  player?.addEventListener('play', refresh);
+  player?.addEventListener('pause', refresh);
+  function refresh() {
+    if (reduceMotion.matches || navigator.connection?.saveData) {
+      clip.pause();
+      if (clip.hasAttribute('src')) {
+        clip.removeAttribute('src');
+        clip.load();
+      }
+    } else if (visible && !document.hidden && (!player || player.paused)) {
+      clip.muted = true;
+      if (!clip.hasAttribute('src'))
+        clip.src =
+          clip.dataset.small && matchMedia('(max-width: 850px)').matches
+            ? clip.dataset.small
+            : clip.dataset.src;
+      clip.play().catch(() => {});
+    } else clip.pause();
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    refresh();
+  }).observe(clip);
+  document.addEventListener('visibilitychange', refresh);
+  reduceMotion.addEventListener('change', refresh);
+}
+
+// Keep one complete sequence on either side of the visible posts.
+for (const feed of document.querySelectorAll('.feed')) {
+  const originals = [...feed.children];
+  const duplicate = () =>
+    originals.map((img) => {
+      const twin = img.cloneNode();
+      twin.alt = '';
+      twin.setAttribute('aria-hidden', 'true');
+      return twin;
+    });
+  feed.prepend(...duplicate());
+  feed.append(...duplicate());
+  let period = 0;
+  new ResizeObserver(() => {
+    const fraction = period ? feed.scrollLeft / period : 1;
+    period = feed.scrollWidth / 3;
+    feed.scrollLeft = fraction * period;
+  }).observe(feed);
+  feed.onscroll = () => {
+    if (!period) return;
+    if (feed.scrollLeft < period * 0.5) feed.scrollLeft += period;
+    else if (feed.scrollLeft > period * 1.5) feed.scrollLeft -= period;
+  };
+  function step(dir) {
+    feed.scrollBy({
+      left: (dir * period) / originals.length,
+      behavior: reduceMotion.matches ? 'instant' : 'smooth',
+    });
+  }
+  feed.nextElementSibling
+    .querySelectorAll('button')
+    .forEach((btn, i) => (btn.onclick = () => step(i ? 1 : -1)));
+  feed.onkeydown = (e) => {
+    if (['ArrowRight', 'ArrowLeft'].includes(e.key)) {
+      e.preventDefault();
+      step(e.key === 'ArrowRight' ? 1 : -1);
+    }
+  };
+  let x;
+  feed.onpointerdown = (e) => {
+    if (e.pointerType !== 'mouse' || e.button) return;
+    e.preventDefault();
+    feed.setPointerCapture(e.pointerId);
+    x = e.clientX;
+  };
+  feed.onpointermove = (e) => {
+    if (e.pointerType === 'mouse' && feed.hasPointerCapture(e.pointerId)) {
+      feed.scrollLeft += x - e.clientX;
+      x = e.clientX;
+    }
+  };
+}
+for (const btn of document.querySelectorAll('[data-door]')) {
+  const narrow = matchMedia('(max-width:850px)');
+  const { open, close } = btn.dataset;
+  function shorten() {
+    const opening = btn.textContent.trim() === btn.dataset.open;
+    for (const [key, text] of Object.entries({ open, close }))
+      btn.dataset[key] = narrow.matches ? text.replace(/ (дверь|door)$/i, '') : text;
+    btn.textContent = opening ? btn.dataset.open : btn.dataset.close;
+  }
+  shorten();
+  narrow.addEventListener('change', shorten);
+}
+function report(event) {
+  window.dispatchEvent(
+    new CustomEvent('sekret:analytics', {
+      detail: {
+        event,
+        project: document.body.dataset.case || null,
+        language: document.documentElement.lang,
+      },
+    }),
+  );
+}
+report('page_view');
+if (document.body.dataset.case) report('case_view');
+document.addEventListener('briefsent', () => report('brief_sent'));
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (a?.hostname === 't.me') report('telegram_click');
+  if (a?.hash === '#contact') report('brief_open');
+});

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ilyasfaroudy.github.io/sekret_portfolio/sitemap.xml
