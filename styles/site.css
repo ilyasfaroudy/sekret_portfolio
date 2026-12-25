@@ -339,7 +339,7 @@ select {
   object-fit: fill;
 }
 #stage:not(.still):not(.ready) img {
-  visibility: hidden;
+  visibility: visible;
 }
 #hint {
   font-size: 16px;
@@ -937,14 +937,6 @@ header nav {
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    @keyframes flatten {
-      from {
-        transform: translateY(0);
-      }
-      to {
-        transform: translateY(7%) scale(0.96);
-      }
-    }
     @keyframes steps {
       from {
         clip-path: polygon(
@@ -982,14 +974,6 @@ header nav {
       to {
         translate: 1.6vw 0;
       }
-    }
-    .station {
-      view-timeline-name: --station;
-    }
-    #scene {
-      animation: flatten linear both;
-      animation-timeline: --station;
-      animation-range: exit 0% exit 88%;
     }
     .spread img {
       animation: steps linear both;
@@ -1404,22 +1388,6 @@ img[src$='tee-print.webp'] {
 /* Entry animations finish early enough for reading. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    @keyframes cut {
-      from {
-        clip-path: inset(0 100% 0 0);
-      }
-      to {
-        clip-path: inset(0);
-      }
-    }
-    @keyframes countercut {
-      from {
-        clip-path: inset(0 0 0 100%);
-      }
-      to {
-        clip-path: inset(0);
-      }
-    }
     @keyframes slide-type {
       from {
         translate: -18% 0;
@@ -1447,30 +1415,10 @@ img[src$='tee-print.webp'] {
     .work-title h2 {
       animation-name: slide-type;
     }
-    .case .images {
-      view-timeline-name: --pair;
-    }
-    .case .images a {
-      animation: cut cubic-bezier(0.32, 0.08, 0.23, 1) both;
-      animation-timeline: --pair;
-      animation-range: entry 0% entry 76%;
-    }
-    .case .images a:nth-child(even) {
-      animation-name: countercut;
-      animation-range: entry 5% entry 81%;
-    }
-    .case .images a:focus-visible {
-      animation: none;
-    }
     #about .word {
       animation: steps linear both;
       animation-timeline: --bio;
       animation-range: entry 0% entry 68%;
-    }
-    @media (max-width: 650px) {
-      .case .images a {
-        animation-timeline: view();
-      }
     }
   }
 }
@@ -2751,5 +2699,384 @@ header .cta {
   }
   .detail a {
     display: block;
+  }
+}
+
+/* The sheet keeps its normal document height throughout the hand-off. */
+.work-sheet {
+  transform-origin: top center;
+}
+#work {
+  position: relative;
+}
+.home {
+  overflow-x: clip;
+}
+.station .positioning {
+  opacity: calc(1 - var(--fold, 0));
+}
+.transferred #scene {
+  visibility: hidden;
+}
+#work.joining .toolbar {
+  opacity: var(--reveal);
+}
+#work.joining .gallery {
+  clip-path: none;
+  background: rgb(255 255 255 / var(--paper));
+  box-shadow: none;
+}
+#work.joining :is(h3, small) {
+  opacity: var(--paper);
+}
+#work.joining article:not(:has(.landing)) img {
+  --step: calc(100% * var(--reveal));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% var(--step),
+    67% var(--step),
+    67% calc(var(--step) * 1.6),
+    33% calc(var(--step) * 1.6),
+    33% calc(var(--step) * 1.25),
+    0 calc(var(--step) * 1.25)
+  );
+}
+#work.joining .spread img {
+  animation: none;
+}
+#work.joining .landing {
+  will-change: transform;
+}
+#work.joining article:has(.landing) {
+  position: relative;
+  z-index: 2;
+}
+#work .gallery a:after {
+  background: var(--wine);
+}
+#work .gallery img {
+  outline: 1px solid #fff5;
+  outline-offset: -1px;
+}
+@media (min-width: 851px) {
+  #scene {
+    top: 9%;
+    height: calc(91% - 65px);
+  }
+}
+
+#work:not(.joining) .toolbar {
+  opacity: var(--intro, 1);
+}
+
+.transferred .screens:not(:focus-within) {
+  visibility: hidden;
+}
+
+/* One shared cover per navigation, including history traversal. */
+
+::view-transition-group(art) {
+  animation-duration: 0.53s;
+  animation-timing-function: cubic-bezier(0.32, 0.68, 0.2, 1);
+}
+::view-transition-old(art),
+::view-transition-new(art) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 0.44s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .develop {
+    transition: clip-path 0.6s var(--ease) var(--lag, 0s);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 65% 100%, 65% 100%, 30% 100%, 30% 100%, 0 100%);
+  }
+  .develop.wait:not(:focus-visible) {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 65% 0, 65% 23%, 30% 23%, 30% 8%, 0 8%);
+  }
+  .gallery a h3 {
+    transition:
+      color 0.25s,
+      translate 0.32s var(--ease);
+  }
+  .gallery a:is(:hover, :focus-visible) h3 {
+    translate: 0.16em 0;
+  }
+  @supports (animation-timeline: view()) {
+    .cover {
+      view-timeline-name: --lead;
+    }
+    .cover h1 {
+      animation: title-lift linear both;
+      animation-timeline: --lead;
+      animation-range: exit 0% exit 90%;
+    }
+    @keyframes title-lift {
+      to {
+        translate: 0 -4vw;
+      }
+    }
+  }
+}
+#about .signature {
+  display: grid;
+  justify-items: start;
+  gap: 2vw;
+  position: relative;
+}
+#about .signature .loop,
+.case .images.paired .loop,
+.case .detail .loop {
+  width: 100%;
+  max-width: 450px;
+  margin: 0;
+  min-width: 0;
+  justify-self: center;
+  align-self: center;
+}
+#about .signature .loop {
+  width: min(27vw, 420px);
+  justify-self: start;
+}
+#about {
+  padding-block: 4vw;
+}
+.case .images.paired {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+}
+[data-case='tee'] .images.paired {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.case .images.paired a {
+  width: 100%;
+  max-width: none;
+}
+.case .images.proof:has(a:only-child) {
+  max-width: min(65vw, 960px);
+}
+.case .comparison {
+  display: grid;
+  gap: var(--g);
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin: auto;
+  width: var(--area);
+}
+.case .comparison .images {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+.case .comparison .wheel {
+  align-items: center;
+}
+.case .overview {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+}
+.case .overview .detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+}
+.case .overview .detail a:first-child {
+  grid-column: span 2;
+}
+.case .overview .detail .loop {
+  width: 96%;
+}
+.case :is(.promo, .detail) a.zoom {
+  overflow: hidden;
+}
+.case .promo {
+  display: grid;
+  width: var(--area);
+  grid-template-columns: 1fr 1.4fr;
+  align-items: center;
+  gap: 3vw;
+  margin: 4vw auto;
+  border-top: 1px solid;
+  padding-block: 2vw;
+}
+.case .promo .caption {
+  width: 100%;
+  border: 0;
+  display: block;
+  margin: 0;
+}
+.case .promo .caption h2 {
+  margin-bottom: 20px;
+}
+.case .promo > a.zoom {
+  width: 100%;
+}
+.case video.depth {
+  width: min(var(--area), 1350px);
+}
+.case .caption:not(.promo .caption) {
+  margin-block: clamp(30px, 3vw, 64px) 2vw;
+}
+#contact {
+  display: grid;
+  grid-template-columns: 1fr 1.16fr;
+  gap: 4vw;
+  padding-block: 4vw 6vw;
+}
+#contact h2 {
+  grid-column: 1/-1;
+  margin: 0;
+  line-height: 1;
+}
+#contact h2 svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+  font:
+    700 184px Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.07em;
+}
+#contact :is(.direct, form) {
+  min-width: 0;
+  border-top: 1px solid #777;
+  padding-top: 1.6vw;
+}
+#contact .direct {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+#contact h3 {
+  font-size: clamp(28px, 3.7vw, 74px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.065em;
+  margin: 0 0 2vw;
+}
+#contact .direct a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  width: min(100%, 23em);
+  font-size: clamp(16px, 1.36vw, 26px);
+  border: 1px solid #aaa;
+  border-radius: 4em;
+  padding: 0.75em 1.25em;
+  text-decoration: none;
+  transition: background 0.22s;
+}
+#contact .direct a:last-child {
+  justify-content: center;
+}
+#contact .direct a:is(:hover, :focus-visible) {
+  background: var(--wine);
+  color: white;
+}
+#brief-name {
+  scroll-margin: 120px;
+}
+@media (max-width: 850px) {
+  #contact {
+    display: block;
+    padding-block: 9vw;
+  }
+  #contact .direct,
+  #contact form {
+    padding-block: 6vw;
+    margin-top: 6vw;
+  }
+  #contact .direct a {
+    width: 100%;
+  }
+  #contact h3 {
+    margin-bottom: 5vw;
+  }
+  #about .signature {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    justify-content: space-between;
+  }
+  #about .signature h2 {
+    width: auto;
+    font-size: 10vw;
+  }
+  #about .signature .loop {
+    width: 45vw;
+  }
+  .case .images.proof:has(a:only-child) {
+    max-width: none;
+  }
+  .case .comparison,
+  .case .promo,
+  .case .overview {
+    display: block;
+  }
+  .case .comparison .images {
+    margin-block: var(--g);
+  }
+  .case .overview .detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--g);
+  }
+  .case .overview .detail .loop,
+  .case .images.paired .loop {
+    width: min(72vw, 390px);
+    margin: 4vw auto;
+    grid-column: 1/-1;
+  }
+  .case .images.paired {
+    grid-template-columns: 1fr;
+  }
+  .case[data-case='tee'] .images.paired {
+    grid-template-columns: 1fr 1fr;
+  }
+  .case .promo {
+    margin: 8vw auto;
+  }
+  .case .promo > a.zoom {
+    margin-top: 5vw;
+  }
+}
+
+#work .spread img.matched {
+  animation: none;
+}
+#work.joining .spread a:not(:has(.landing)) {
+  transition: none;
+}
+#work.joining .spread a:after {
+  display: none;
+}
+#contact .direct a span {
+  pointer-events: none;
+}
+#contact .direct a:focus-visible {
+  outline-offset: 3px;
+}
+#contact .brief-status a {
+  display: block;
+  margin-top: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case .lead {
+    view-transition-name: art;
   }
 }

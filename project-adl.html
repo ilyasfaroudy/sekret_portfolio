@@ -5,7 +5,13 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <title>ADL · 3D и плакат — SEKRET DESIGN</title>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <link href="assets/sekret_main_logo_half.svg" rel="icon" />
+    <link rel="expect" href="#main" blocking="render" />
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
     <meta
@@ -54,7 +60,7 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <section class="lead cover" style="--photo: url(../assets/work/adl4.webp); --title: 21vw">
+      <section class="lead cover" style="--photo: url(../assets/work/adl5.webp); --title: 21vw">
         <div>
           <a href="index.html#work">← Вернуться</a>
           <div aria-hidden="true" class="slice"></div>
@@ -65,7 +71,7 @@
           </p>
         </div>
       </section>
-      <div class="images row0">
+      <div class="images row0 paired">
         <a class="zoom" href="assets/work/adl6.webp" style="--ratio: 1.69079"
           ><img
             alt="Эскиз леттеринга"
@@ -74,23 +80,22 @@
             src="assets/work/adl6.webp"
             width="1542"
         /></a>
+        <video
+          aria-hidden="true"
+          autoplay=""
+          class="loop orb-adl"
+          data-src="assets/work/orb-adl.mp4"
+          height="480"
+          loop=""
+          muted=""
+          playsinline=""
+          poster="assets/work/orb-adl.webp"
+          preload="none"
+          width="480"
+        ></video>
       </div>
       <div class="caption">
-        <h2>
-          Контур буквы<video
-            aria-hidden="true"
-            autoplay=""
-            class="loop orb-adl"
-            data-src="assets/work/orb-adl.mp4"
-            height="480"
-            loop=""
-            muted=""
-            playsinline=""
-            poster="assets/work/orb-adl.webp"
-            preload="none"
-            width="480"
-          ></video>
-        </h2>
+        <h2>Контур буквы</h2>
         <p>
           Сквозь контур буквы видны вывески и свет в окнах. Линии пересекают фасад на разных
           уровнях.

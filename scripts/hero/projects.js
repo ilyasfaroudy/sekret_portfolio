@@ -32,36 +32,50 @@ export const projects = works.map(([title, id, file, w, h, pos, rot]) => ({
   pos,
   rot,
 }));
+// Screen centres are fractions of the viewport. Depth changes the viewing angle,
+// so compensate for perspective at the centre of each physical display.
+const wide = [
+  [0.464, 0.663, 0.395, 1.35],
+  [0.151, 0.664, 0.185, 2.25],
+  [0.824, 0.664, 0.276, 0.35],
+  [0.566, 0.234, 0.285, -1.7],
+  [0.854, 0.25, 0.229, -3.3],
+  [0.348, 0.23, 0.118, -0.65],
+  [0.154, 0.237, 0.221, -2.35],
+];
+const portrait = [
+  [0.252, 0.683, 0.446, 0.72],
+  [0.258, 0.406, 0.351, 0.94],
+  [0.748, 0.683, 0.453, 0.2],
+  [0.252, 0.107, 0.45, -0.5],
+  [0.748, 0.107, 0.45, -1.1],
+  [0.742, 0.406, 0.366, -0.2],
+  [0.5, 0.882, 0.57, 0.45],
+];
 export function layout(monitors, mobile, aspect, distance) {
-  // Mobile centres and widths in units of the scene width, measured from its top.
-  const small = [
-    [-0.24, 0.964, 0.45],
-    [-0.232, 0.578, 0.357],
-    [0.24, 0.964, 0.45],
-    [-0.24, 0.15, 0.45],
-    [0.24, 0.15, 0.45],
-    [0.232, 0.578, 0.37],
-    [0, 1.245, 0.58],
-  ];
+  const viewHeight = 2 * Math.tan((43 * Math.PI) / 360);
   monitors.forEach((m, i) => {
-    const d = projects[i];
-    if (mobile) {
-      const [x, y, width] = small[i];
-      const unit =
-        2 * (distance - 0.15) * Math.tan((43 * Math.PI) / 360) * Math.min(aspect, 1 / 1.41);
-      m.position.set(x * unit, 0.4 + (0.705 - y) * unit, 0);
-      m.rotation.set(0.015, -x * 0.24, -x * 0.075);
-      m.scale.setScalar((width * unit) / d.size[0]);
-      return;
-    }
-
-    m.position.fromArray(d.pos);
-    const half = (distance - d.pos[2]) * Math.tan((43 * Math.PI) / 360) * aspect;
-    const x = [-0.017, -0.695, 0.68, 0.021, 0.535, -0.345, -0.643][i];
-    const extent = Math.max(0, half * 0.974 - d.size[0] * (i === 1 ? 0.74 : 0.605));
-    m.position.y = [-0.34, -0.16, -0.22, 4.08, 3.72, 3.77, 3.87][i];
-    m.position.x = Math.sign(x) * Math.min(extent, Math.abs(x) * half);
-    m.rotation.fromArray(d.rot);
-    m.scale.setScalar([1.16, 1.08, 1.1, 1.17, 1.21, 1.2, 1.27][i]);
+    const [cx, cy, width, z] = (mobile ? portrait : wide)[i];
+    const [w, h] = projects[i].size;
+    const cap = mobile ? 1 / 1.41 : 1.93;
+    const scale =
+      (width * Math.min(aspect, cap) * viewHeight * (distance - z)) /
+      (w + 0.145 * width * Math.min(aspect, cap) * viewHeight);
+    const full = viewHeight * (distance - z - 0.145 * scale);
+    const x = (cx - 0.5) * full * aspect;
+    const y = (0.5 - cy) * full * (mobile ? Math.min(1, aspect / cap) : 1);
+    const angles = mobile
+      ? [0.025, -(cx - 0.5) * 0.24, -(cx - 0.5) * 0.085]
+      : projects[i].rot.map((a, j) => (j === 1 ? a * 0.78 : a));
+    m.userData.pose = { x, y, z, angles, scale };
+    m.userData.flat = {
+      cx,
+      cy: 0.5 - y / full,
+      width: (w * scale) / (full * aspect),
+      height: (h * scale) / full,
+    };
+    m.position.set(x, y, z);
+    m.scale.setScalar(scale);
+    m.rotation.fromArray(angles);
   });
 }
