@@ -338,8 +338,62 @@ select {
 #stage.ready canvas {
   object-fit: fill;
 }
-#stage:not(.still):not(.ready) img {
-  visibility: visible;
+#stage:not(.still) img {
+  display: none;
+}
+#stage:not(.still):not(.ready)::before {
+  content: '';
+  width: clamp(76px, 10vw, 148px);
+  aspect-ratio: 2;
+  background: url(../assets/sekret_main_logo.svg) center/contain no-repeat;
+  animation: blink 1.9s ease infinite;
+}
+@keyframes blink {
+  0%,
+  43%,
+  57%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.08);
+  }
+}
+#stage.ready canvas {
+  width: 132%;
+  height: 122%;
+  right: 0;
+  top: -11%;
+  z-index: 1;
+  animation: drive-in 0.38s ease-out;
+}
+@keyframes drive-in {
+  from {
+    opacity: 0;
+  }
+}
+.model .tools {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 850px) {
+  #stage.ready canvas {
+    width: 100%;
+    height: 110%;
+    top: -5%;
+  }
+  .model .ready + .tools {
+    position: static;
+  }
+  .model .tools button {
+    z-index: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage.ready canvas,
+  #stage:not(.still):not(.ready)::before {
+    animation: none;
+  }
 }
 #hint {
   font-size: 16px;
@@ -2730,7 +2784,7 @@ header .cta {
   opacity: var(--paper);
 }
 #work.joining article:not(:has(.landing)) img {
-  --step: calc(100% * var(--reveal));
+  --step: calc(100% * var(--tiles));
   clip-path: polygon(
     0 0,
     100% 0,
@@ -2981,9 +3035,7 @@ header .cta {
   text-decoration: none;
   transition: background 0.22s;
 }
-#contact .direct a:last-child {
-  justify-content: center;
-}
+
 #contact .direct a:is(:hover, :focus-visible) {
   background: var(--wine);
   color: white;
@@ -3079,4 +3131,85 @@ header .cta {
   .case .lead {
     view-transition-name: art;
   }
+}
+
+@media (min-width: 851px) {
+  .station #scene {
+    top: 7%;
+    height: calc(93% - 65px);
+    z-index: 1;
+  }
+  .station h1 {
+    z-index: 0;
+    font-size: min(10.3vw, 17svh);
+  }
+  .station .screens {
+    z-index: 2;
+  }
+  .station .positioning {
+    z-index: 3;
+  }
+}
+@media (max-width: 850px) {
+  .station {
+    --display: min(165vw, 1020px);
+  }
+}
+
+.screen-label {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -25%);
+  color: white;
+  background: #080809e8;
+  padding: 0.35em 0.6em;
+  font-size: clamp(14px, 1.15vw, 24px);
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.25s;
+}
+.aim .screen-label {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 850px) {
+  .screens {
+    grid-template-rows: 2fr 1fr 1.6fr 1fr;
+  }
+  .screens a:first-child {
+    grid-column: span 2;
+  }
+  .screens a:last-child {
+    grid-column: auto;
+    width: 100%;
+  }
+}
+
+#work.joining .toolbar {
+  opacity: var(--reveal);
+}
+#work.joining article:not(:has(.landing)) img {
+  --step: calc(100% * var(--tiles));
+}
+
+@media (min-width: 851px) {
+  .lead:has(.model) p:not(#hint) {
+    width: 78%;
+    padding-right: 0;
+  }
+  #stage {
+    margin-block: 5%;
+  }
+  .model .tools {
+    background: white;
+  }
+}
+#stage:not(.ready) ~ #hint {
+  width: 100%;
+  padding: 0;
+  text-align: center;
+  max-width: none;
 }

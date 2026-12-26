@@ -4,6 +4,9 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export async function show(host) {
+  const response = await fetch('assets/car.glb', { signal: AbortSignal.timeout(45000) });
+  if (!response.ok) throw new Error('Model unavailable');
+  const { scene: car } = await new GLTFLoader().parseAsync(await response.arrayBuffer(), 'assets/');
   const canvas = host.querySelector('canvas'),
     renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
@@ -15,7 +18,7 @@ export async function show(host) {
   scene.environment = pm.fromScene(room, 0.04).texture;
   room.dispose();
   pm.dispose();
-  const { scene: car } = await new GLTFLoader().loadAsync('assets/car.glb');
+
   // Both glass slots in the export contain only a name and doubleSided.
   // Keep the GLB intact and give these slots a smoked finish in this renderer.
   car.traverse((o) => {
@@ -47,7 +50,14 @@ export async function show(host) {
   controls.minPolarAngle = Math.PI / 4;
   controls.maxPolarAngle = (80 * Math.PI) / 180;
   controls.minZoom = 0.86;
-  controls.maxZoom = 1.09;
+  const compact = matchMedia('(max-width:850px)');
+  const limits = () => {
+    controls.maxZoom = compact.matches ? 1.46 : 1.5;
+    camera.zoom = Math.min(camera.zoom, controls.maxZoom);
+    camera.updateProjectionMatrix();
+  };
+  limits();
+  compact.addEventListener('change', limits);
   controls.touches.TWO = T.TOUCH.DOLLY_ROTATE;
   controls.saveState();
   const axis = new T.Vector3(0, 0, 1);
@@ -86,19 +96,30 @@ export async function show(host) {
       if (d.x !== d.to) wake();
     }
     controls.update();
-    const ratio = canvas.clientWidth / canvas.clientHeight,
+    const ratio = host.clientWidth / host.clientHeight,
       angle = controls.getPolarAngle();
     const w = Math.max(6.08, ratio * (1.9 * Math.sin(angle) + 5.95 * Math.cos(angle) + 0.18));
-    camera.left = -w / 2;
-    camera.right = w / 2;
-    camera.top = w / 2 / ratio;
+    // Orthographic zoom never changes the camera distance. Add space
+    // towards the copy and compensate the projection at the starting pose.
+    const extra = compact.matches ? 0 : 0.32;
+    const rise = compact.matches ? 1.1 : 1.22;
+    const pull = T.MathUtils.smoothstep(camera.zoom, 1, controls.maxZoom);
+    camera.left = -w * (0.5 + extra - extra * 0.34 * pull);
+    camera.right = w * (0.5 + extra * 0.34 * pull);
+    camera.top = (w / 2 / ratio) * rise;
     camera.bottom = -camera.top;
+    canvas.style.clipPath = extra
+      ? 'inset(0 0 0 ' + (100 * extra * (1 - pull)) / (1 + extra) + '%)'
+      : 'none';
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   }
   controls.addEventListener('change', wake);
   let start;
-  canvas.addEventListener('pointerdown', (e) => (start = e.isPrimary ? [e.clientX, e.clientY] : null));
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => (start = e.isPrimary ? [e.clientX, e.clientY] : null),
+  );
   canvas.addEventListener('pointerup', (e) => {
     if (!start || Math.hypot(start[0] - e.clientX, start[1] - e.clientY) > 6) return;
     const r = canvas.getBoundingClientRect(),
@@ -125,7 +146,12 @@ export async function show(host) {
       s.theta += (e.key === 'ArrowRight') * 0.15 - (e.key === 'ArrowLeft') * 0.15;
       s.phi += (e.key === 'ArrowDown') * 0.09 - (e.key === 'ArrowUp') * 0.09;
       camera.position.setFromSpherical(s);
-    } else camera.zoom = T.MathUtils.clamp(camera.zoom + (e.key === '-' ? -0.05 : 0.05), 0.86, 1.09);
+    } else
+      camera.zoom = T.MathUtils.clamp(
+        camera.zoom + (e.key === '-' ? -0.05 : 0.05),
+        controls.minZoom,
+        controls.maxZoom,
+      );
     controls.update();
     wake();
   };
@@ -145,13 +171,17 @@ export async function show(host) {
     wake();
   }).observe(host);
   canvas.addEventListener('webglcontextlost', () => {
-    host.classList.remove('ready');host.classList.add('still');
+    host.classList.remove('ready');
+    host.classList.add('still');
+    document.getElementById('hint').textContent =
+      document.documentElement.lang === 'en' ? '3D view interrupted' : 'Просмотр 3D прерван';
     const button = host.querySelector('button');
-    button.hidden=false;button.disabled = false;
+    button.hidden = false;
+    button.disabled = false;
     button.textContent = document.documentElement.lang === 'en' ? 'Reload 3D' : 'Перезагрузить 3D';
     button.onclick = () => location.reload();
   });
   host.classList.add('ready');
-  host.querySelector('button').hidden=true;
+  host.querySelector('button').hidden = true;
   wake();
 }

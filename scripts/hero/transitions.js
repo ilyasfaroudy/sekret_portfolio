@@ -9,7 +9,8 @@ export function beginFlight(camera, screen) {
     height = screen.geometry.parameters.height * scale.y;
   // Keep the full artwork in frame.
   const distance =
-    (Math.max(height, width / camera.aspect) / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)))) *
+    (Math.max(height, width / camera.aspect) /
+      (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)))) *
     1.1;
   return {
     start: performance.now(),
@@ -22,7 +23,7 @@ export function beginFlight(camera, screen) {
   };
 }
 export function updateFlight(camera, flight, now) {
-  const t = Math.min((now - flight.start) / 620, 1);
+  const t = Math.min((now - flight.start) / 320, 1);
   if (t < 0.35) {
     const a = 1 - Math.pow(1 - t / 0.35, 3);
     camera.quaternion.slerpQuaternions(flight.q, flight.rotation, a);

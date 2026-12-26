@@ -1,104 +1,99 @@
-// The last flat WebGL frame and the first moving DOM frame share the same rectangles.
+// Desktop uses a camera pullback. On phones the real links take over from
+// the flat projection, each following its own path without scaling the grid.
 export function connectGallery(host, monitors, wake, motion, playback) {
-  const work = document.querySelector('#work'),
+  const station = host.parentElement,
+    work = document.querySelector('#work'),
     gallery = work.querySelector('.gallery');
-  const station = host.parentElement;
-  const sheet = document.createElement('div');
-  sheet.className = 'work-sheet';
-  sheet.append(...work.children);
-  work.append(sheet);
-  const pairs = monitors.map(({ userData: d }) => {
-    const img = gallery.querySelector('a[href="' + d.data.url + '"] img');
-    if (img) {
-      img.loading = 'eager';
-      img.classList.add('matched');
-    }
-    return { d, img };
-  });
-  // Interleaved arrival times keep long, crossing paths apart.
-  const paths = [
-    [0.23, 0.64, -0.015, 0.06],
-    [0.225, 0.645, 0.207, 0.14],
-    [0.21, 0.565, -0.06, -0.095],
-    [0.18, 0.53, -0.085, -0.085],
-    [0.26, 0.655, 0.06, 0.1],
-    [0.18, 0.59, -0.245, 0.02],
-    [0.18, 0.56, -0.12, 0.08],
-  ];
+  const mobile = matchMedia('(max-width:850px)');
+  const links = monitors.map(({ userData: d }) => ({
+    d,
+    img: gallery.querySelector('a[href="' + d.data.url + '"] img'),
+  }));
+  const state = { flat: 0, inGrid: false, pull: 0 };
   const ease = (a, b, x) => {
     const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
     return u * u * (3 - 2 * u);
   };
-  const state = { flat: 0, inGrid: false };
-  let queued = false,
-    active = false;
+  let pending = false,
+    last = -1;
   function update() {
-    queued = false;
-    const top = work.getBoundingClientRect().top;
-    const end = top + scrollY;
+    pending = false;
+    const end = work.offsetTop;
     const p =
       motion.matches || document.body.classList.contains('scene-failed')
         ? 0
         : Math.min(1, Math.max(0, scrollY / end));
-    if ((p === 1 || p === 0) && !active && state.inGrid === (p === 1)) return;
-    const wasGrid = state.inGrid;
-    const unfolding = state.flat === 0;
-    state.flat = ease(0.02, 0.18, p);
-    if (unfolding !== (state.flat === 0)) playback();
-    state.inGrid = p >= 0.18;
-    active = p > 0 && p < 1;
-    const joining = p >= 0.18 && p < 1;
-    station.classList.toggle('transferred', joining);
-    work.classList.toggle('joining', joining);
-    work.style.setProperty('--intro', String(p >= 0.18 ? 1 : 1 - state.flat));
-    station.style.setProperty('--fold', String(state.flat));
-    const rise = 0.72 * Math.min(p, 0.18) * end;
-    host.style.translate = active ? '0 ' + rise + 'px' : '';
-    if (joining) {
-      const grow = ease(0.62, 1, p);
-      const small = innerWidth <= 680 ? 0.49 : 0.56;
-      const scale = small + (1 - small) * grow;
+    if (last === p && (p === 0 || p === 1)) return;
+    last = p;
+    const phone = mobile.matches;
+    const stopped = state.flat > 0 || state.inGrid;
+    state.pull = phone ? 0 : ease(0, 0.82, p);
+    state.flat = phone ? ease(0.035, 0.22, p) : 0;
+    state.inGrid = p >= (phone ? 0.22 : 0.86);
+    if (stopped !== (state.flat > 0 || state.inGrid)) playback();
+    work.style.setProperty('--intro', phone && p < 0.22 ? 1 - state.flat : 1);
+    const join = phone && p >= 0.22 && p < 1;
+    work.classList.toggle('joining', join);
+    station.classList.toggle('transferred', join);
+    station.style.setProperty('--fold', state.flat);
+    host.style.opacity = 1 - ease(0.08, 1, state.pull);
 
-      const y = (1 - grow) * Math.max(0, innerHeight * 0.04);
-      sheet.style.transform = 'translateY(' + (y - top) + 'px) scale(' + scale + ')';
-      work.style.setProperty('--paper', ease(0.49, 0.69, p));
-      work.style.setProperty('--reveal', ease(0.41, 0.64, p));
-      if (p < 0.68) {
-        const r = host.getBoundingClientRect();
-        // Read untransformed links together before moving any artwork.
-        const boxes = pairs.map(
-          ({ img }) => img && [img.parentElement.getBoundingClientRect(), img.offsetHeight],
-        );
-        pairs.forEach(({ d, img }, i) => {
-          const [rect, height] = boxes[i] || [];
-          if (!rect?.width) return;
-          const [start, finish, bendX, bendY] = paths[i];
-          const f = d.flat,
-            amount = 1 - ease(start, finish, p);
-          const arc = 4 * amount * (1 - amount);
-          const sourceX = r.left + f.cx * r.width,
-            sourceY = r.top + f.cy * r.height;
-          const dx =
-            ((sourceX - rect.left - rect.width / 2) * amount + arc * r.width * bendX) / scale;
-          const dy =
-            ((sourceY - rect.top - (height * scale) / 2) * amount + arc * r.height * bendY) / scale;
-          const ratio = (1 + ((f.width * r.width) / rect.width - 1) * amount) * (1 - arc * 0.17);
-          img.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + ratio + ')';
+    if (join) {
+      const show = ease(0.46, 0.69, p);
+      work.style.setProperty('--paper', ease(0.64, 0.82, p));
+      work.style.setProperty('--reveal', show);
+      const offset = -Math.max(0, end - scrollY);
+      work.style.translate = '0 ' + offset + 'px';
+      work.style.setProperty('--tiles', ease(0.62, 0.82, p));
+      const r = host.getBoundingClientRect();
+      const boxes = links.map(
+        ({ img }) => img && [img.parentElement.getBoundingClientRect(), img.offsetHeight],
+      );
+      // Make space from the bottom up. Keep the two columns at the edges
+      // until each image has a full row available to expand into.
+      const blend = (a, b, t) => a + (b - a) * t;
+      let bottom = 0;
+      for (const row of [[3], [0, 2], [1, 5], [4, 6]]) {
+        let next = bottom;
+        for (const i of row) {
+          const { d, img } = links[i];
+          const [box, h] = boxes[i] || [];
+          if (!box?.width) continue;
+          const f = d.flat;
+          const move = ease(
+            [0.54, 0.56, 0.47, 0.22, 0.59, 0.56, 0.59][i],
+            [0.9, 0.94, 0.83, 0.68, 0.96, 0.94, 0.96][i],
+            p,
+          );
+          // Hand the second row to Safety once the car has cleared it.
+          const expand = i === 2 ? ease(0.64, 0.83, p) : move;
+          const scale = blend((f.width * r.width) / box.width, 1, expand);
+          const x = blend(r.left + f.cx * r.width, box.left + box.width / 2, expand);
+          const origin =
+            r.top + Math.max(0, scrollY - end * 0.22) + (f.cy - f.height / 2) * r.height;
+          const track = blend(origin, box.top, i === 0 ? ease(0.45, 0.83, p) : move);
+          const top = blend(Math.max(track, bottom), track, ease(0.79, 0.96, p));
+          const dx = x - box.left - box.width / 2,
+            dy = top - box.top + ((scale - 1) * h) / 2;
+          img.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + scale + ')';
           img.classList.add('landing');
-        });
+          next = Math.max(next, top + scale * h + 8);
+        }
+        bottom = next;
       }
-    } else sheet.style.transform = '';
-    if (!joining || p >= 0.68)
-      for (const { img } of pairs)
+    } else {
+      work.style.translate = '';
+      for (const { img } of links)
         if (img?.classList.contains('landing')) {
           img.style.transform = '';
           img.classList.remove('landing');
         }
-    if (!state.inGrid || !wasGrid) wake();
+    }
+    wake();
   }
   function schedule() {
-    if (!queued) {
-      queued = true;
+    if (!pending) {
+      pending = true;
       requestAnimationFrame(update);
     }
   }

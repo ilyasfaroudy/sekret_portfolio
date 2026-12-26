@@ -78,21 +78,26 @@ const load = document.querySelector('#load');
 if (load) {
   const host = document.querySelector('#stage'),
     hint = document.querySelector('#hint');
-  const fallback = () => {
+  const fallback = (failure = false) => {
     host.classList.add('still');
     hint.textContent = en ? 'Still view' : 'Статичный вид';
+    if (failure) {
+      hint.textContent = en ? 'Could not load the 3D model.' : 'Не удалось загрузить 3D-модель.';
+      load.textContent = en ? 'Try again' : 'Повторить';
+    }
     load.hidden = false;
     load.disabled = false;
   };
   async function start() {
+    host.classList.remove('still');
     load.hidden = true;
     load.disabled = true;
-    hint.textContent = en ? 'Loading 3D model…' : 'Загрузка модели…';
+    hint.textContent = en ? 'Loading 3D model' : 'Загрузка 3D-модели';
     try {
       await (await import('./viewer.js')).show(host);
       hint.textContent = '';
     } catch {
-      fallback();
+      fallback(true);
     }
   }
   load.onclick = start;

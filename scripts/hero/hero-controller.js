@@ -7,11 +7,11 @@ import { beginFlight, updateFlight } from './transitions.js';
 export async function startHero(host) {
   const renderer = new T.WebGLRenderer({
     antialias: true,
-    alpha: false,
+    alpha: true,
     powerPreference: 'low-power',
   });
 
-  renderer.setClearColor(0x030303);
+  renderer.setClearColor(0x030303, 0);
   renderer.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(43, 1, 0.05, 100);
@@ -28,6 +28,26 @@ export async function startHero(host) {
   scene.add(rim);
   const monitors = await Promise.all(projects.map(createMonitor));
   monitors.forEach((m) => scene.add(m));
+  const edge = new T.DirectionalLight(0x92182f, 1.35);
+  edge.position.set(6, 0, -2);
+  scene.add(edge);
+  const graphite = new T.MeshStandardMaterial({
+    color: 0x30333e,
+    metalness: 0.48,
+    roughness: 0.43,
+  });
+  const rail = new T.InstancedMesh(new T.BoxGeometry(), graphite, 11);
+  let instance = 0;
+  function brace(x, y, z, w, h, d) {
+    const matrix = new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z);
+    rail.setMatrixAt(instance++, matrix);
+  }
+  for (const x of [-5.9, -2.4, 2.9, 5.9]) {
+    brace(x, 0.96, -0.55, 0.14, 8, 0.18);
+    brace(x, 0.65, -0.48, 0.32, 0.68, 0.34);
+  }
+  for (const y of [0.65, 2.65, -1.15]) brace(0, y, -0.6, 14.5, 0.14, 0.16);
+  scene.add(rail);
   const desk = peripherals();
   scene.add(desk);
   host.append(renderer.domElement);
@@ -48,54 +68,82 @@ export async function startHero(host) {
   const pointer = new T.Vector2(0, 0),
     ray = new T.Raycaster();
 
-  // A single short excerpt is shared by the exhibit and its hover replay.
-  const frequencies = [1.05, 1.17, 0.98, 1.12, 1.21, 1.08, 1.16];
-  const phases = [0.6, -0.36, 1.8, 1.52, 2.51, 0.58, -0.54];
+  const label = document.createElement('span');
+  label.className = 'screen-label';
+  host.append(label);
   const aim = new T.Vector3();
   const bridge = connectGallery(host, monitors, wake, media, playback);
-  const panel = monitors[3].userData.material;
-  const still = panel.map,
-    film = document.createElement('video');
-  film.muted = true;
-  film.playsInline = true;
-  film.preload = 'none';
-  film.src = 'assets/work/screen.mp4';
-  const feed = new T.VideoTexture(film);
-  feed.colorSpace = T.SRGBColorSpace;
-  let began = false;
-  function playback(replay = false) {
-    if (!visible || document.hidden || paused || finished || bridge.flat > 0 || !host.isConnected) {
-      film.pause();
-      if (paused) panel.map = still;
-      return;
+  const bounce = new T.PointLight(0xb9c4ed, 4, 9);
+  bounce.position.set(0, -1.2, 2);
+  scene.add(bounce);
+  const sampler = document.createElement('canvas');
+  sampler.width = sampler.height = 1;
+  const sample = sampler.getContext('2d', { willReadFrequently: true });
+  const reflection = new T.Color();
+  let measured = 0,
+    settle = 0;
+  // Only one decoder runs. NODA takes over the feed on hover.
+  const films = [3, 4].map((index) => {
+    const panel = monitors[index].userData.material,
+      still = panel.map;
+    const film = document.createElement('video');
+    film.muted = true;
+    film.loop = true;
+    film.playsInline = true;
+    film.preload = 'none';
+    const feed = new T.VideoTexture(film);
+    feed.colorSpace = T.SRGBColorSpace;
+    // Between pointer gestures render only newly decoded frames.
+    let callback;
+    function tick() {
+      if (film.paused) return;
+      wake();
+      callback = film.requestVideoFrameCallback(tick);
     }
-    if ((!film.ended || replay === true) && !navigator.connection?.saveData) {
-      film
-        .play()
-        .then(() => {
-          began = true;
-          wake();
-        })
-        .catch(() => {});
+    film.onplaying = () => {
+      if (film.requestVideoFrameCallback) {
+        if (callback !== undefined) film.cancelVideoFrameCallback(callback);
+        tick();
+      }
+      if (!film.paused) {
+        panel.map = feed;
+        wake();
+      }
+    };
+    film.onerror = () => {
+      panel.map = still;
+      wake();
+    };
+    return { panel, still, film, index };
+  });
+  function playback() {
+    const play =
+      visible &&
+      !document.hidden &&
+      !paused &&
+      !finished &&
+      !bridge.inGrid &&
+      !bridge.flat &&
+      !navigator.connection?.saveData;
+    const selected = hover === screens[4] ? 4 : 3;
+    for (const { panel, still, film, index } of films) {
+      if (!play || index !== selected) {
+        film.pause();
+        panel.map = still;
+        continue;
+      }
+      if (!film.src) film.src = index === 3 ? 'assets/work/screen.mp4' : 'assets/work/noda.mp4';
+      if (film.paused)
+        film.play().catch(() => {
+          panel.map = still;
+        });
     }
   }
-  film.onplaying = () => {
-    panel.map = feed;
-    wake();
-  };
-  film.onended = () => {
-    panel.map = still;
-    wake();
-  };
-  film.onerror = () => {
-    panel.map = still;
-    wake();
-  };
   media.addEventListener('change', playback);
   document.addEventListener('visibilitychange', playback);
   function resize() {
     const r = host.getBoundingClientRect();
-    mobile = r.width / r.height < 1.17;
+    mobile = matchMedia('(max-width:850px)').matches;
     camera.aspect = r.width / r.height;
     camera.updateProjectionMatrix();
     const pixelRatio = Math.min(
@@ -105,7 +153,7 @@ export async function startHero(host) {
     );
     renderer.setDrawingBufferSize(Math.round(r.width), Math.round(r.height), pixelRatio);
 
-    desk.visible = !mobile;
+    desk.visible = rail.visible = !mobile;
     home.set(
       0,
       mobile ? 0.4 : 0.67,
@@ -138,8 +186,13 @@ export async function startHero(host) {
   function setHover(next) {
     if (hover === next) return;
     hover = next;
-    if (hover === monitors[3].userData.screen && began && film.ended && !paused) {
-      playback(true);
+    playback();
+    if (hover) {
+      const link = document.querySelector('.screens a[href="' + hover.userData.url + '"]');
+      label.textContent = link?.getAttribute('aria-label') || hover.userData.title;
+      const { cx, cy, height } = hover.userData.group.userData.flat;
+      label.style.left = cx * 100 + '%';
+      label.style.top = (cy + height * 0.33) * 100 + '%';
     }
     host.classList.toggle('aim', Boolean(hover));
     renderer.domElement.style.cursor = hover ? 'pointer' : 'default';
@@ -147,14 +200,16 @@ export async function startHero(host) {
   host.addEventListener(
     'pointermove',
     (e) => {
-      if (!visible || flight || e.pointerType === 'touch') return;
+      if (!visible || flight || mobile || e.pointerType === 'touch') return;
 
+      settle = performance.now() + 900;
       pending = e;
       wake();
     },
     { passive: true },
   );
   host.addEventListener('pointerleave', () => {
+    settle = performance.now() + 900;
     pending = null;
     pointer.set(0, 0);
     setHover(null);
@@ -170,10 +225,16 @@ export async function startHero(host) {
     const target = pick(e) || (e.pointerType === 'mouse' ? hover : null);
     down = null;
     if (!target) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) {
+      window.open(target.userData.url, '_blank', 'noopener');
+      return;
+    }
+    if (e.button !== 0) return;
     if (paused || e.pointerType === 'touch') {
       location.href = target.userData.url;
       return;
     }
+    setHover(null);
     flight = beginFlight(camera, target);
 
     wake();
@@ -189,18 +250,19 @@ export async function startHero(host) {
   addEventListener('pageshow', () => {
     finished = false;
     flight = null;
+    playback();
     resize();
   });
   function frame(now) {
     raf = 0;
     if (!visible || document.hidden || finished || (bridge.inGrid && !flight)) return;
-    if (bridge.flat > 0) {
+    if (bridge.flat > 0 || bridge.pull > 0.015) {
       pending = null;
       if (hover) setHover(null);
-      panel.map = still;
+
       pointer.set(0, 0);
-    } else if (!paused && !film.paused && !film.ended) panel.map = feed;
-    if (pending && !bridge.flat) {
+    }
+    if (pending && !bridge.flat && bridge.pull < 0.015) {
       setHover(pick(pending));
       pending = null;
     }
@@ -228,50 +290,34 @@ export async function startHero(host) {
       const k = paused ? 1 : 1 - live * Math.exp(-dt * 6.4);
       const px = mobile ? 0 : pointer.x,
         py = mobile ? 0 : pointer.y;
-      // Dolly in and orbit towards the picked panel. A stationary pointer
+      // Pan towards the picked panel. A stationary pointer
       // keeps its target until the user actually moves again.
       const fx = (focus?.x || 0) * live,
         fy = (focus?.y || 0) * live;
       camera.position.lerp(
         goal.set(
-          px * 0.36 * live + fx * 0.09,
-          home.y + py * 0.25 * live + fy * 0.1,
-          home.z - (focus ? 1.02 : 0) * live - 0.32 * Math.sin(flat * Math.PI),
+          px * 0.32 * live + fx * 0.025,
+          home.y + py * 0.16 * live + fy * 0.02,
+          home.z + 3.2 * bridge.pull,
         ),
         k,
       );
       aim.lerp(
-        goal.set(fx * 0.125 + px * 0.08 * live, home.y + fy * 0.14 + py * 0.08 * live, 0),
+        goal.set(fx * 0.042 + px * 0.012 * live, home.y + fy * 0.045 + py * 0.02 * live, 0),
         k,
       );
       camera.lookAt(aim);
-      const phase = now * 0.001;
-      monitors.forEach((m, i) => {
-        const { x, y, z, angles, scale } = m.userData.pose;
-        const t = phase * frequencies[i] + phases[i];
-        const amplitude = live * (mobile ? 0.42 : 1);
-        const wave = Math.sin(t),
-          sway = Math.cos(t);
-        const base = 1 - flat;
-        m.position.set(
-          x + amplitude * 0.055 * sway,
-          home.y + y + amplitude * 0.106 * wave,
-          z + amplitude * 0.21 * Math.sin(t + 0.72),
-        );
-        m.rotation.set(
-          angles[0] * base + 0.035 * amplitude * wave,
-          angles[1] * base + 0.047 * amplitude * sway,
-          angles[2] * base + 0.027 * amplitude * Math.sin(t - 0.5),
-        );
-        m.scale.setScalar(scale);
-        for (const shell of m.userData.shells) shell.scale.set(1 - flat * 0.1, 1 - flat * 0.12, 1);
+      monitors.forEach((m) => {
+        const { x, y, z, angles } = m.userData.pose;
+        m.position.set(x, home.y + y, z);
+        m.rotation.set(angles[0] * (1 - flat), angles[1] * (1 - flat), 0);
       });
-      desk.position.y = -0.44 - 2.2 * flat;
+      desk.position.y = -0.29 - Math.max(0, home.z - 13.15) * 0.3;
     }
 
     monitors.forEach((m, i) => {
       const active = hover === m.userData.screen;
-      const target = bridge.flat ? 1 : active ? 1.44 : hover ? 0.69 : 1;
+      const target = bridge.flat ? 1 : active ? 1.23 : hover ? 0.79 : 1;
       const material = m.userData.material;
       material.color.setScalar(
         paused ? target : T.MathUtils.lerp(material.color.r, target, 1 - Math.exp(-dt * 9)),
@@ -279,6 +325,16 @@ export async function startHero(host) {
 
       if (m.userData.spill) m.userData.spill.intensity = (active ? 1.65 : 1) * (i === 0 ? 9 : 3);
     });
+    if (!paused && now - measured > 140) {
+      measured = now;
+      const playing = films.find(({ film }) => !film.paused && film.readyState >= 2);
+      if (playing) {
+        sample.drawImage(playing.film, 0, 0, 1, 1);
+        const [r, g, b] = sample.getImageData(0, 0, 1, 1).data;
+        reflection.setRGB(r / 255, g / 255, b / 255);
+        bounce.color.lerp(reflection, 0.45);
+      }
+    }
     renderer.render(scene, camera);
     if (!drawn) {
       drawn = true;
@@ -286,7 +342,12 @@ export async function startHero(host) {
       // Present again after the canvas replaces the still, even in reduced motion.
       wake();
     }
-    if (flight || !paused) wake();
+    if (
+      flight ||
+      (!paused &&
+        (now < settle || films.some(({ film }) => !film.paused && !film.requestVideoFrameCallback)))
+    )
+      wake();
   }
   function wake() {
     if (!raf && visible && !document.hidden && !finished) raf = requestAnimationFrame(frame);
