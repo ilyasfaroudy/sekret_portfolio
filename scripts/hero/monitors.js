@@ -4,17 +4,19 @@ export function box(w, h, d, material, x = 0, y = 0, z = 0) {
   mesh.position.set(x, y, z);
   return mesh;
 }
-const metal = new T.MeshStandardMaterial({ color: 0x535562, metalness: 0.5, roughness: 0.34 });
+const metal = new T.MeshStandardMaterial({ color: 0x474b55, metalness: 0.5, roughness: 0.34 });
 const back = new T.MeshStandardMaterial({ color: 0x09090b, metalness: 0.5, roughness: 0.5 });
 const led = new T.MeshBasicMaterial({ color: 0xaab4c6 });
 export async function createMonitor(data, i) {
   const group = new T.Group(),
     [w, h] = data.size;
   group.add(
-    rounded(w + 0.17, h + 0.17, 0.19, 0.055, metal),
+    rounded(w + 0.205, h + 0.205, 0.19, 0.055, metal),
     rounded(w + 0.08, h + 0.08, 0.2, 0.045, back),
   );
-  const shells = [...group.children];
+  const mount = box(0.23, 0.45, 2.55, metal, 0, 0, -1.37);
+  group.add(mount);
+
   const img = await new Promise((resolve, reject) => {
     const im = new Image();
     im.onload = () => resolve(im);
@@ -46,7 +48,7 @@ export async function createMonitor(data, i) {
   screen.position.z = 0.145;
   screen.userData = { ...data, group, index: i };
   group.add(screen);
-  group.userData = { shells, screen, material, data };
+  group.userData = { screen, material, data };
   group.add(box(0.035, 0.012, 0.01, led, w * 0.44, -h / 2 - 0.04, 0.1));
   // Local screen spill, pointed toward the viewer and neighboring edges.
   if (i >= 3) return group;
