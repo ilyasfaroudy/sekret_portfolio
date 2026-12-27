@@ -694,3 +694,73 @@ if (!scene && !reduceMotion.matches && 'IntersectionObserver' in window) {
     reveal.observe(el);
   });
 }
+
+// Preserve natural line breaks by reserving the resting width of each word.
+function kineticType() {
+  const compact = matchMedia('(pointer:coarse), (max-width:850px)');
+  // The transparent canvas sits in front of the wordmark. Keep hit testing on the screens.
+  const station = document.querySelector('.station');
+  if (station) {
+    const words = station.querySelectorAll('h1 > span');
+    station.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      for (const word of words) {
+        const r = word.getBoundingClientRect();
+        word.classList.toggle(
+          'moving',
+          event.clientX >= r.left &&
+            event.clientX <= r.right &&
+            event.clientY >= r.top &&
+            event.clientY <= r.bottom,
+        );
+      }
+    });
+    station.addEventListener('pointerleave', () =>
+      words.forEach((word) => word.classList.remove('moving')),
+    );
+  }
+  const entrance = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries)
+        if (isIntersecting && compact.matches) {
+          target.classList.add('moving');
+          setTimeout(() => target.classList.remove('moving'), 740);
+          entrance.unobserve(target);
+        }
+    },
+    { threshold: 0.45 },
+  );
+  for (const title of document.querySelectorAll(
+    'nav a,.station h1 > span,.work-title h2,.gallery h3,.lead h1,.cover h1,#about h2,#contact h2',
+  )) {
+    if (title.children.length && !title.matches('#contact h2')) continue;
+    const text = title.textContent.trim();
+    title.classList.add('kinetic');
+    title.replaceChildren(
+      ...text.split(/(\s+)/).map((word) => {
+        if (!word.trim()) return word;
+        const box = document.createElement('i'),
+          line = document.createElement('b');
+        box.className = 'type-word';
+        box.dataset.word = word;
+        line.className = 'type-line';
+        if (word.length >= 4) {
+          const n = Math.floor((word.length - 1) / 2);
+          const letter = document.createElement('em');
+          letter.textContent = word[n];
+          line.append(word.slice(0, n), letter, word.slice(n + 1));
+        } else line.textContent = word;
+        box.append(line);
+        return box;
+      }),
+    );
+    const link = title.closest('a');
+    if (!link) entrance.observe(title);
+    else
+      link.addEventListener('pointerdown', () => {
+        title.classList.add('moving');
+        setTimeout(() => title.classList.remove('moving'), 420);
+      });
+  }
+}
+if ('IntersectionObserver' in window) kineticType();

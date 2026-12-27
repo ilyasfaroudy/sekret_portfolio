@@ -4,19 +4,33 @@ export function box(w, h, d, material, x = 0, y = 0, z = 0) {
   mesh.position.set(x, y, z);
   return mesh;
 }
-const metal = new T.MeshStandardMaterial({ color: 0x474b55, metalness: 0.5, roughness: 0.34 });
-const back = new T.MeshStandardMaterial({ color: 0x09090b, metalness: 0.5, roughness: 0.5 });
+const metal = new T.MeshStandardMaterial({ color: 0x59616f, metalness: 0.63, roughness: 0.29 });
+const back = new T.MeshStandardMaterial({ color: 0x14161b, metalness: 0.12, roughness: 0.51 });
 const led = new T.MeshBasicMaterial({ color: 0xaab4c6 });
+const gasket = new T.MeshStandardMaterial({ color: 0x040507, roughness: 0.72 });
+const collar = new T.MeshStandardMaterial({ color: 0x333843, metalness: 0.48, roughness: 0.34 });
 export async function createMonitor(data, i) {
   const group = new T.Group(),
     [w, h] = data.size;
+  // Datum at the glass. The rear tray, rolled edge and inner gasket
+  // have separate profiles, with a deeper lower lip on the bezel.
+  function layer(width, height, depth, radius, front, offset, material) {
+    const part = rounded(width, height, depth, radius, material);
+    part.position.set(0, offset, front - depth / 2);
+    group.add(part);
+  }
+  layer(w + 0.14, h + 0.2, 0.29, 0.118, -0.09, -0.03, back);
+  layer(w + 0.207, h + 0.275, 0.155, 0.091, 0.065, -0.034, metal);
+  layer(w + 0.171, h + 0.226, 0.052, 0.079, 0.117, -0.027, back);
+  layer(w + 0.062, h + 0.062, 0.01, 0.038, 0.126, 0, gasket);
+  const pivot = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.48, 16), collar);
+  pivot.rotation.z = Math.PI / 2;
+  pivot.position.set(0, -h * 0.34, -0.53);
   group.add(
-    rounded(w + 0.205, h + 0.205, 0.19, 0.055, metal),
-    rounded(w + 0.08, h + 0.08, 0.2, 0.045, back),
+    pivot,
+    box(0.22, 0.31, 2.38, back, 0, -h * 0.34, -1.69),
+    box(0.32, 0.23, 0.22, collar, 0, -h / 2 - 0.155, -0.15),
   );
-  const mount = box(0.23, 0.45, 2.55, metal, 0, 0, -1.37);
-  group.add(mount);
-
   const img = await new Promise((resolve, reject) => {
     const im = new Image();
     im.onload = () => resolve(im);
@@ -49,7 +63,7 @@ export async function createMonitor(data, i) {
   screen.userData = { ...data, group, index: i };
   group.add(screen);
   group.userData = { screen, material, data };
-  group.add(box(0.035, 0.012, 0.01, led, w * 0.44, -h / 2 - 0.04, 0.1));
+  group.add(box(0.048, 0.009, 0.007, led, w * 0.43, -h / 2 - 0.084, 0.139));
   // Local screen spill, pointed toward the viewer and neighboring edges.
   if (i >= 3) return group;
   const spill = new T.PointLight(0xffffff, i === 0 ? 9 : 3, 6, 2);
