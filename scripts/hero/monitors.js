@@ -4,7 +4,7 @@ export function box(w, h, d, material, x = 0, y = 0, z = 0) {
   mesh.position.set(x, y, z);
   return mesh;
 }
-const metal = new T.MeshStandardMaterial({ color: 0x59616f, metalness: 0.63, roughness: 0.29 });
+const metal = new T.MeshStandardMaterial({ color: 0x677281, metalness: 0.54, roughness: 0.32 });
 const back = new T.MeshStandardMaterial({ color: 0x14161b, metalness: 0.12, roughness: 0.51 });
 const led = new T.MeshBasicMaterial({ color: 0xaab4c6 });
 const gasket = new T.MeshStandardMaterial({ color: 0x040507, roughness: 0.72 });
@@ -19,9 +19,9 @@ export async function createMonitor(data, i) {
     part.position.set(0, offset, front - depth / 2);
     group.add(part);
   }
-  layer(w + 0.14, h + 0.2, 0.29, 0.118, -0.09, -0.03, back);
-  layer(w + 0.207, h + 0.275, 0.155, 0.091, 0.065, -0.034, metal);
-  layer(w + 0.171, h + 0.226, 0.052, 0.079, 0.117, -0.027, back);
+  layer(w + 0.14, h + 0.2, 0.35, 0.118, -0.09, -0.03, back);
+  layer(w + 0.193, h + 0.258, 0.155, 0.091, 0.065, -0.034, metal);
+  layer(w + 0.146, h + 0.207, 0.052, 0.079, 0.117, -0.027, back);
   layer(w + 0.062, h + 0.062, 0.01, 0.038, 0.126, 0, gasket);
   const pivot = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.48, 16), collar);
   pivot.rotation.z = Math.PI / 2;
@@ -29,7 +29,7 @@ export async function createMonitor(data, i) {
   group.add(
     pivot,
     box(0.22, 0.31, 2.38, back, 0, -h * 0.34, -1.69),
-    box(0.32, 0.23, 0.22, collar, 0, -h / 2 - 0.155, -0.15),
+    box(0.39, 0.26, 0.34, collar, 0, -h / 2 - 0.163, -0.19),
   );
   const img = await new Promise((resolve, reject) => {
     const im = new Image();
@@ -62,6 +62,30 @@ export async function createMonitor(data, i) {
   screen.position.z = 0.145;
   screen.userData = { ...data, group, index: i };
   group.add(screen);
+  // A broad overhead reflection moves with the viewing angle, including on video.
+  const glass = new T.Mesh(screen.geometry, new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      varying vec3 eye;
+      varying vec3 n;
+      void main() {
+        vec4 p = modelViewMatrix * vec4(position, 1.);
+        n = normalMatrix * normal;
+        eye = -p.xyz;
+        gl_Position = projectionMatrix * p;
+      }`,
+    fragmentShader: `
+      varying vec3 eye;
+      varying vec3 n;
+      void main() {
+        vec3 ray = reflect(-normalize(eye), normalize(n));
+        float softbox = smoothstep(.02, .38, ray.y + ray.x * .24);
+        gl_FragColor = vec4(.82, .88, 1., .055 * softbox);
+      }`,
+  }));
+  glass.position.z = 0.148;
+  group.add(glass);
   group.userData = { screen, material, data };
   group.add(box(0.048, 0.009, 0.007, led, w * 0.43, -h / 2 - 0.084, 0.139));
   // Local screen spill, pointed toward the viewer and neighboring edges.

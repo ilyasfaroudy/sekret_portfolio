@@ -1,10 +1,11 @@
 import { connectGallery } from './gallery.js';
 import * as T from '../vendor/three.module.js';
-import { projects, layout } from './projects.js';
+import { projects, layout, stationHeight } from './projects.js';
 import { createMonitor, peripherals } from './monitors.js';
 import { beginFlight, updateFlight } from './transitions.js';
 
 export async function startHero(host) {
+  host.parentElement.style.setProperty('--rig', stationHeight);
   const renderer = new T.WebGLRenderer({
     antialias: true,
     alpha: true,
@@ -28,11 +29,11 @@ export async function startHero(host) {
   scene.add(rim);
   const monitors = await Promise.all(projects.map(createMonitor));
   monitors.forEach((m) => scene.add(m));
-  const edge = new T.DirectionalLight(0x8c122b, 1.75);
+  const edge = new T.DirectionalLight(0x8c122b, 1.95);
   edge.position.set(6, 0, -2);
   scene.add(edge);
   const graphite = new T.MeshStandardMaterial({
-    color: 0x30333e,
+    color: 0x414653,
     metalness: 0.48,
     roughness: 0.43,
   });
@@ -257,7 +258,7 @@ export async function startHero(host) {
   function frame(now) {
     raf = 0;
     if (!visible || document.hidden || finished || (bridge.inGrid && !flight)) return;
-    if (bridge.pull > 0.015) {
+    if (!mobile && bridge.pull > 0.015) {
       pending = null;
       if (hover) setHover(null);
 
@@ -294,19 +295,19 @@ export async function startHero(host) {
       const fx = (focus?.x || 0) * live,
         fy = (focus?.y || 0) * live;
       // Raise the eye and tilt down across the fixed rails. Only the camera moves.
-      const lift = progress * (mobile ? 1.45 : 3.85);
+      const lift = progress * (mobile ? 0.54 : 3.85);
       camera.position.lerp(
         goal.set(
           px * 0.32 * live + fx * 0.025,
           home.y + py * 0.16 * live + fy * 0.02 + lift,
-          home.z + progress * (mobile ? 0.18 : 0.86),
+          home.z + progress * (mobile ? 0.04 : 0.86),
         ),
         k,
       );
       aim.lerp(
         goal.set(
           fx * 0.042 + px * 0.012 * live,
-          home.y + fy * 0.045 + py * 0.02 * live - lift * 0.43,
+          home.y + fy * 0.045 + py * 0.02 * live - lift * (mobile ? 0.04 : 0.62),
           0,
         ),
         k,

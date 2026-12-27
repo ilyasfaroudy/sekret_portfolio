@@ -722,7 +722,7 @@ function kineticType() {
   const entrance = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries)
-        if (isIntersecting && compact.matches) {
+        if (isIntersecting && compact.matches && !reduceMotion.matches) {
           target.classList.add('moving');
           setTimeout(() => target.classList.remove('moving'), 740);
           entrance.unobserve(target);
@@ -755,8 +755,8 @@ function kineticType() {
       }),
     );
     const link = title.closest('a');
-    if (!link) entrance.observe(title);
-    else
+    if (!link || title.matches('.gallery h3')) entrance.observe(title);
+    if (link)
       link.addEventListener('pointerdown', () => {
         title.classList.add('moving');
         setTimeout(() => title.classList.remove('moving'), 420);

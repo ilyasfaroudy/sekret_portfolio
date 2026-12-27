@@ -18,8 +18,8 @@
       ? 'COPY BRIEF'
       : 'СКОПИРОВАТЬ БРИФ'
     : english
-      ? 'SEND BRIEF'
-      : 'ОТПРАВИТЬ ЗАЯВКУ';
+      ? 'Send brief'
+      : 'Отправить бриф';
   button.textContent = submitText;
   if (pages) {
     const note = document.createElement('p');
@@ -32,9 +32,9 @@
   function errorFor(control) {
     const value = control.value.trim();
     if (control.maxLength > 0 && control.value.length > control.maxLength)
-      return english ? 'Value is too long.' : 'Слишком длинное значение.';
+      return english ? 'Please shorten this entry.' : 'Сократите текст в этом поле.';
     if (control.name === 'name' && value.length < 2)
-      return english ? 'Enter at least two characters.' : 'Введите имя: минимум 2 символа.';
+      return english ? 'Enter at least two characters.' : 'В имени должно быть хотя бы два символа.';
     if (control.name === 'email' && !value && !form.elements.telegram.value.trim())
       return english ? 'Enter an email or Telegram handle.' : 'Укажите email или Telegram.';
     if (
@@ -44,13 +44,13 @@
     )
       return english ? 'Use @username or t.me/username.' : 'Введите @username или t.me/username.';
     if (control.name === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-      return english ? 'Enter a valid email address.' : 'Введите корректный email.';
+      return english ? 'Enter a valid email address.' : 'Проверьте адрес электронной почты.';
     if (control.name === 'service' && !services.includes(value))
       return english ? 'Choose a service.' : 'Выберите направление.';
     if (control.name === 'message' && value.length < 20)
       return english
         ? 'Describe your project in at least 20 characters.'
-        : 'Опишите проект: минимум 20 символов.';
+        : 'Расскажите о проекте чуть подробнее. Нужно хотя бы 20 символов.';
     if (control.name === 'budget' && value && !budgets.includes(value))
       return english ? 'Choose a budget from the list.' : 'Выберите бюджет из списка.';
     return '';
@@ -142,7 +142,7 @@
     button.disabled = true;
     fields.disabled = true;
     form.setAttribute('aria-busy', 'true');
-    button.textContent = english ? 'SENDING…' : 'ОТПРАВЛЯЕМ...';
+    button.textContent = english ? 'Sending…' : 'Отправка…';
     status.textContent = '';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
@@ -158,7 +158,7 @@
         if (data.errors)
           controls.forEach((control) => {
             if (typeof data.errors[control.name] === 'string')
-              showError(control, english ? 'Check this field.' : data.errors[control.name]);
+              showError(control, english ? 'Please check your answer.' : data.errors[control.name]);
           });
         throw new Error('Submission failed');
       }
@@ -167,15 +167,15 @@
       touched.clear();
       controls.forEach((control) => showError(control, ''));
       updateCount();
-      button.textContent = english ? 'BRIEF SENT' : 'ЗАЯВКА ОТПРАВЛЕНА';
+      button.textContent = english ? 'Brief sent' : 'Бриф отправлен';
       status.textContent = english
-        ? 'Thank you! Your brief has been received.'
-        : 'Спасибо! Заявка получена.';
+        ? 'Thanks! I’ve received your brief.'
+        : 'Спасибо! Я получил ваш бриф.';
     } catch (_) {
       button.textContent = submitText;
       status.textContent = english
-        ? 'Could not send. Please try again.'
-        : 'НЕ УДАЛОСЬ ОТПРАВИТЬ. ПОПРОБУЙТЕ ЕЩЁ РАЗ.';
+        ? 'Your brief didn’t go through. Please try again or message me on Telegram.'
+        : 'Не удалось отправить бриф. Попробуйте ещё раз или напишите мне в Telegram.';
     } finally {
       clearTimeout(timeout);
       sending = false;
