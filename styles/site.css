@@ -795,7 +795,7 @@ header nav {
 #work h2 {
   font-size: clamp(44px, 5.6vw, 104px);
   font-weight: 700;
-  letter-spacing: -0.073em;
+  letter-spacing: -0.058em;
   line-height: 1;
 }
 #work .filters {
@@ -2038,7 +2038,7 @@ header .cta {
 }
 .lead:has(.model) h1 {
   font-weight: 700;
-  letter-spacing: -0.073em;
+  letter-spacing: -0.058em;
   font-size: min(6.6vw, 120px);
   border-block: var(--rule);
   padding: 0.34em 0;
@@ -2373,7 +2373,7 @@ header .cta {
 }
 .screens {
   position: absolute;
-  inset: 23% 5% 2%;
+  inset: 21% var(--pad) 70px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -2756,55 +2756,36 @@ header .cta {
   }
 }
 
-/* The sheet keeps its normal document height throughout the hand-off. */
-.work-sheet {
-  transform-origin: top center;
-}
-#work {
-  position: relative;
-}
 .home {
   overflow-x: clip;
 }
-.station .positioning {
-  opacity: calc(1 - var(--fold, 0));
+#work {
+  position: relative;
+  background: #030303;
+  isolation: isolate;
 }
-.transferred #scene {
-  visibility: hidden;
-}
-#work.joining .toolbar {
-  opacity: var(--reveal);
-}
-#work.joining .gallery {
-  clip-path: none;
-  background: rgb(255 255 255 / var(--paper));
-  box-shadow: none;
-}
-#work.joining :is(h3, small) {
-  opacity: var(--paper);
-}
-#work.joining article:not(:has(.landing)) img {
-  --step: calc(100% * var(--tiles));
+#work::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--edge, 0px)) calc((100% - 100vw) / 2) 0;
+  background: #030303;
+  z-index: -1;
   clip-path: polygon(
     0 0,
-    100% 0,
-    100% var(--step),
-    67% var(--step),
-    67% calc(var(--step) * 1.6),
-    33% calc(var(--step) * 1.6),
-    33% calc(var(--step) * 1.25),
-    0 calc(var(--step) * 1.25)
+    12.5% 0,
+    12.5% var(--half),
+    25% var(--half),
+    25% var(--edge),
+    50% var(--edge),
+    50% var(--half),
+    62.5% var(--half),
+    62.5% 0,
+    87.5% 0,
+    87.5% var(--half),
+    100% var(--half),
+    100% 100%,
+    0 100%
   );
-}
-#work.joining .spread img {
-  animation: none;
-}
-#work.joining .landing {
-  will-change: transform;
-}
-#work.joining article:has(.landing) {
-  position: relative;
-  z-index: 2;
 }
 #work .gallery a:after {
   background: var(--wine);
@@ -2818,14 +2799,6 @@ header .cta {
     top: 9%;
     height: calc(91% - 65px);
   }
-}
-
-#work:not(.joining) .toolbar {
-  opacity: var(--intro, 1);
-}
-
-.transferred .screens:not(:focus-within) {
-  visibility: hidden;
 }
 
 /* One shared cover per navigation, including history traversal. */
@@ -2860,12 +2833,7 @@ header .cta {
     clip-path: polygon(0 0, 100% 0, 100% 0, 65% 0, 65% 23%, 30% 23%, 30% 8%, 0 8%);
   }
   .gallery a h3 {
-    transition:
-      color 0.25s,
-      translate 0.32s var(--ease);
-  }
-  .gallery a:is(:hover, :focus-visible) h3 {
-    translate: 0.16em 0;
+    transition: color 0.25s;
   }
   @supports (animation-timeline: view()) {
     .cover {
@@ -3108,15 +3076,6 @@ header .cta {
   }
 }
 
-#work .spread img.matched {
-  animation: none;
-}
-#work.joining .spread a:not(:has(.landing)) {
-  transition: none;
-}
-#work.joining .spread a:after {
-  display: none;
-}
 #contact .direct a span {
   pointer-events: none;
 }
@@ -3188,13 +3147,6 @@ header .cta {
   }
 }
 
-#work.joining .toolbar {
-  opacity: var(--reveal);
-}
-#work.joining article:not(:has(.landing)) img {
-  --step: calc(100% * var(--tiles));
-}
-
 @media (min-width: 851px) {
   .lead:has(.model) p:not(#hint) {
     width: 78%;
@@ -3212,4 +3164,127 @@ header .cta {
   padding: 0;
   text-align: center;
   max-width: none;
+}
+
+@font-face {
+  font-family: InterMotion;
+  src: url(../assets/fonts/inter-cyrillic-wght-normal.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1;
+}
+@font-face {
+  font-family: InterMotion;
+  src: url(../assets/fonts/inter-latin-wght-normal.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+#about p,
+.kinetic,
+.station h1 span.kinetic {
+  font-family: InterMotion, Inter, Arial, sans-serif;
+}
+#about p {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+#about p strong {
+  font-weight: 600;
+}
+.station .positioning:focus-within {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+@media (min-width: 851px) {
+  .screens {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .screens a {
+    grid-column: span 4;
+    min-width: 0;
+  }
+  .screens a:nth-child(4),
+  .screens a:nth-child(5) {
+    grid-column: span 2;
+  }
+}
+#contact h2.kinetic {
+  font-size: 24vw;
+  letter-spacing: -0.07em;
+  font-weight: 700;
+  line-height: 0.86;
+  text-align: center;
+}
+.kinetic {
+  --target: 510;
+  --spacing: -0.05em;
+  --stretch: 1.24;
+  --gap: 0.08em;
+}
+nav .kinetic,
+.gallery .kinetic,
+.lead .kinetic,
+.cover .kinetic {
+  --target: 650;
+  --spacing: -0.052em;
+  --stretch: 1.14;
+  --gap: 0.046em;
+}
+.type-word,
+.type-line,
+.type-line em {
+  display: inline-block;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}
+.type-word {
+  position: relative;
+}
+.type-word::before {
+  content: attr(data-word);
+  visibility: hidden;
+}
+.type-line {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .type-line,
+  .type-line em {
+    transition:
+      font-weight 0.46s var(--ease),
+      letter-spacing 0.46s var(--ease),
+      transform 0.46s var(--ease),
+      margin 0.46s var(--ease);
+  }
+  .kinetic:is(.moving, :focus-visible) .type-line,
+  a:focus-visible .kinetic .type-line {
+    font-weight: var(--target);
+    letter-spacing: var(--spacing);
+  }
+  .kinetic:is(.moving, :focus-visible) .type-line em,
+  a:focus-visible .kinetic em {
+    transform: scaleX(var(--stretch));
+    margin-inline: var(--gap);
+  }
+  @media (hover: hover) {
+    .kinetic:hover .type-line,
+    a:hover .kinetic .type-line {
+      font-weight: var(--target);
+      letter-spacing: var(--spacing);
+    }
+    .kinetic:hover .type-line em,
+    a:hover .kinetic em {
+      transform: scaleX(var(--stretch));
+      margin-inline: var(--gap);
+    }
+  }
+}
+
+#work .work-title h2.kinetic {
+  letter-spacing: -0.055em;
 }

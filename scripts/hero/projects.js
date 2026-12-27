@@ -18,22 +18,22 @@ export const projects = works.map(([title, id, file, w, h]) => ({
 // so compensate for perspective at the centre of each physical display.
 // centre, width, distance from the central rail, inward angle
 const wide = [
-  [0.478, 0.627, 0.406, 1, 0],
-  [0.146, 0.549, 0.209, 1.9, 0.26],
-  [0.837, 0.607, 0.273, 1.72, -0.26],
-  [0.432, 0.218, 0.298, 0.5, 0.025],
-  [0.85, 0.242, 0.241, 1.52, -0.26],
-  [0.646, 0.221, 0.112, 0.6, -0.04],
-  [0.147, 0.151, 0.208, 1.73, 0.26],
+  [0.478, 0.636, 0.394, 1, 0],
+  [0.15, 0.556, 0.195, 1.9, 0.346],
+  [0.83, 0.619, 0.254, 1.72, -0.346],
+  [0.43, 0.213, 0.288, 0.5, 0.025],
+  [0.842, 0.245, 0.23, 1.52, -0.346],
+  [0.645, 0.215, 0.111, 0.6, -0.04],
+  [0.15, 0.157, 0.203, 1.73, 0.346],
 ];
 const portrait = [
   [0.252, 0.447, 0.441, 0.55, 0.045],
-  [0.256, 0.692, 0.328, 0.48, 0.045],
+  [0.256, 0.686, 0.316, 0.48, 0.045],
   [0.748, 0.447, 0.441, 0.55, -0.045],
   [0.5, 0.183, 0.919, 0, 0],
-  [0.252, 0.919, 0.431, 0.7, 0.045],
-  [0.744, 0.692, 0.335, 0.48, -0.045],
-  [0.748, 0.919, 0.431, 0.7, -0.045],
+  [0.252, 0.911, 0.423, 0.7, 0.045],
+  [0.744, 0.686, 0.325, 0.48, -0.045],
+  [0.748, 0.911, 0.423, 0.7, -0.045],
 ];
 export function layout(monitors, mobile, aspect, distance) {
   const viewHeight = 2 * Math.tan((43 * Math.PI) / 360);
@@ -48,7 +48,7 @@ export function layout(monitors, mobile, aspect, distance) {
     const x = (cx - 0.5) * full * (mobile ? aspect : Math.min(aspect, 1.98));
     const y = (0.5 - cy) * full * (mobile ? Math.min(1, aspect / cap) : 1);
     const angles = [mobile ? 0 : cy < 0.4 ? 0.055 : -0.025, yaw, 0];
-    m.userData.pose = { x, y, z, angles, scale };
+    m.userData.pose = { x, y };
     m.userData.flat = {
       cx: 0.5 + x / (full * aspect),
       cy: 0.5 - y / full,
