@@ -8,7 +8,6 @@ const metal = new T.MeshStandardMaterial({ color: 0x677281, metalness: 0.54, rou
 const back = new T.MeshStandardMaterial({ color: 0x14161b, metalness: 0.12, roughness: 0.51 });
 const led = new T.MeshBasicMaterial({ color: 0xaab4c6 });
 const gasket = new T.MeshStandardMaterial({ color: 0x040507, roughness: 0.72 });
-const collar = new T.MeshStandardMaterial({ color: 0x333843, metalness: 0.48, roughness: 0.34 });
 export async function createMonitor(data, i) {
   const group = new T.Group(),
     [w, h] = data.size;
@@ -23,14 +22,6 @@ export async function createMonitor(data, i) {
   layer(w + 0.193, h + 0.258, 0.155, 0.091, 0.065, -0.034, metal);
   layer(w + 0.146, h + 0.207, 0.052, 0.079, 0.117, -0.027, back);
   layer(w + 0.062, h + 0.062, 0.01, 0.038, 0.126, 0, gasket);
-  const pivot = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.48, 16), collar);
-  pivot.rotation.z = Math.PI / 2;
-  pivot.position.set(0, -h * 0.34, -0.53);
-  group.add(
-    pivot,
-    box(0.22, 0.31, 2.38, back, 0, -h * 0.34, -1.69),
-    box(0.39, 0.26, 0.34, collar, 0, -h / 2 - 0.163, -0.19),
-  );
   const img = await new Promise((resolve, reject) => {
     const im = new Image();
     im.onload = () => resolve(im);
@@ -63,10 +54,12 @@ export async function createMonitor(data, i) {
   screen.userData = { ...data, group, index: i };
   group.add(screen);
   // A broad overhead reflection moves with the viewing angle, including on video.
-  const glass = new T.Mesh(screen.geometry, new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    vertexShader: `
+  const glass = new T.Mesh(
+    screen.geometry,
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `
       varying vec3 eye;
       varying vec3 n;
       void main() {
@@ -75,7 +68,7 @@ export async function createMonitor(data, i) {
         eye = -p.xyz;
         gl_Position = projectionMatrix * p;
       }`,
-    fragmentShader: `
+      fragmentShader: `
       varying vec3 eye;
       varying vec3 n;
       void main() {
@@ -83,7 +76,8 @@ export async function createMonitor(data, i) {
         float softbox = smoothstep(.02, .38, ray.y + ray.x * .24);
         gl_FragColor = vec4(.82, .88, 1., .055 * softbox);
       }`,
-  }));
+    }),
+  );
   glass.position.z = 0.148;
   group.add(glass);
   group.userData = { screen, material, data };
@@ -133,7 +127,7 @@ export function peripherals() {
   });
   const white = new T.MeshBasicMaterial({ color: 0xe0e9f6 });
   const keyboard = new T.Group();
-  keyboard.position.set(-0.65, -2.7, 2.15);
+  keyboard.position.set(-0.63, -2.71, 2.12);
   keyboard.rotation.set(0.22, 0, -0.035);
   const base = rounded(4.6, 1.65, 0.13, 0.12, shell);
   base.rotation.x = -Math.PI / 2;
@@ -217,36 +211,60 @@ export function peripherals() {
   keyboard.add(spill);
   group.add(keyboard);
   const mouse = new T.Group();
-  mouse.position.set(2.7, -2.8, 2.2);
-  mouse.rotation.y = -0.16;
-  const body = new T.Mesh(new T.SphereGeometry(1, 40, 24), shell);
-  body.scale.set(0.34, 0.19, 0.57);
-  mouse.add(body);
-  // Split primary buttons, recessed wheel and a restrained lower contour.
-  const seam = box(
-    0.012,
-    0.012,
-    0.45,
-    new T.MeshBasicMaterial({ color: 0x020203 }),
-    0,
-    0.165,
-    -0.24,
-  );
-  mouse.add(seam);
-  const wheel = new T.Mesh(
-    new T.CylinderGeometry(0.052, 0.052, 0.105, 20),
-    new T.MeshStandardMaterial({ color: 0x30343c, roughness: 0.7 }),
-  );
+  mouse.position.set(2.81, -2.84, 2.08);
+  mouse.rotation.set(0.18, 0.62, 0);
+  const satin = new T.MeshStandardMaterial({
+    color: 0x393e47,
+    metalness: 0.27,
+    roughness: 0.46,
+  });
+  // A narrower waist near the switches and a higher palm rest at the rear.
+  const shape = new T.SphereGeometry(1, 40, 24);
+  const vertices = shape.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i),
+      y = vertices.getY(i),
+      z = vertices.getZ(i);
+    vertices.setXYZ(
+      i,
+      x * (0.445 + 0.045 * z - 0.038 * Math.cos(5 * z)),
+      y > 0 ? y * (0.285 + z * 0.1) : y * 0.085,
+      z * 0.73,
+    );
+  }
+  shape.computeVertexNormals();
+  mouse.add(new T.Mesh(shape, satin));
+  function contour(points, radius, material) {
+    const path = new T.CatmullRomCurve3(points);
+    mouse.add(new T.Mesh(new T.TubeGeometry(path, 40, radius, 6), material));
+  }
+  const seam = [],
+    edge = [];
+  for (let j = 0; j <= 40; j++) {
+    const t = j / 40,
+      z = t - 1;
+    seam.push(new T.Vector3(0, Math.sqrt(1 - z * z) * (0.285 + z * 0.1), z * 0.73));
+    const a = Math.PI * (t * 1.28 - 0.14),
+      v = Math.sin(a);
+    edge.push(
+      new T.Vector3(Math.cos(a) * (0.445 + 0.045 * v - 0.038 * Math.cos(5 * v)), 0, v * 0.73),
+    );
+  }
+  contour(seam, 0.013, gasket);
+  contour(edge, 0.007, led);
+  const split = [];
+  for (let j = 0; j <= 32; j++) {
+    const a = (Math.PI * j) / 32;
+    split.push(new T.Vector3(0.409 * Math.cos(a), 0.285 * Math.sin(a), 0));
+  }
+  contour(split, 0.009, gasket);
+  const wheel = new T.Mesh(new T.CylinderGeometry(0.093, 0.093, 0.115, 24), back);
   wheel.rotation.z = Math.PI / 2;
-  wheel.position.set(0, 0.19, -0.16);
+  wheel.position.set(0, 0.217, -0.255);
   mouse.add(wheel);
-  const curve = new T.EllipseCurve(0, 0, 0.32, 0.53, Math.PI * 0.05, Math.PI * 0.95, false, 0);
-  const points = curve.getPoints(40).map((v) => new T.Vector3(v.x, 0.015, v.y));
-  const contour = new T.Line(
-    new T.BufferGeometry().setFromPoints(points),
-    new T.LineBasicMaterial({ color: 0xa9b8d1, transparent: true, opacity: 0.65 }),
-  );
-  mouse.add(contour);
+  const keyLight = new T.PointLight(0xdce6ff, 1.35, 2.1, 2);
+  keyLight.position.set(-0.66, 0.82, -0.26);
+  mouse.add(keyLight);
   group.add(mouse);
   // Only a soft local reflection remains; no visible table perimeter.
   const surface = new T.Mesh(
