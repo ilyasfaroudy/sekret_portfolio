@@ -282,18 +282,21 @@ for (const select of document.querySelectorAll('.brief-field select')) {
     items.forEach((item, i) => item.setAttribute('aria-selected', i === select.selectedIndex));
     button.setAttribute('aria-invalid', select.getAttribute('aria-invalid') || 'false');
   }
-  function show(i) {
+  function show(i, keyboard = true) {
     active = Math.max(0, Math.min(i, items.length - 1));
     list.hidden = false;
     button.setAttribute('aria-expanded', 'true');
     button.setAttribute('aria-activedescendant', items[active].id);
-    items.forEach((item, n) => item.classList.toggle('active', n === active));
+    items.forEach((item, n) => item.classList.toggle('active', keyboard && n === active));
     const rect = button.getBoundingClientRect();
     wrap.classList.toggle(
       'above',
-      innerHeight - rect.bottom < list.offsetHeight && rect.top > innerHeight - rect.bottom,
+      innerHeight - rect.bottom < list.offsetHeight + 6 && rect.top > innerHeight - rect.bottom,
     );
-    items[active].scrollIntoView({ block: 'nearest' });
+    const item = items[active];
+    if (item.offsetTop < list.scrollTop + 6) list.scrollTop = item.offsetTop - 6;
+    if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight - 6)
+      list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight + 6;
   }
   function close(commit = false) {
     if (commit) {
@@ -306,7 +309,10 @@ for (const select of document.querySelectorAll('.brief-field select')) {
     button.removeAttribute('aria-activedescendant');
     sync();
   }
-  button.onclick = () => (list.hidden ? show(select.selectedIndex) : close());
+  button.onclick = (event) => (list.hidden ? show(select.selectedIndex, !event.detail) : close());
+  list.addEventListener('pointermove', () =>
+    list.querySelector('.active')?.classList.remove('active'),
+  );
   button.onkeydown = (e) => {
     const k = e.key;
     if (k === 'Tab') {
@@ -491,31 +497,9 @@ function composePrint(root, frames, pattern) {
     entry.observe(root);
   }
 }
-const banner = document.querySelector('.work-title .slice');
 const left = 'inset(0 100% 0 0)',
   up = 'inset(100% 0 0 0)',
   right = 'inset(0 0 0 100%)';
-if (banner)
-  composePrint(
-    banner,
-    [
-      ['adl4.webp', 'cover', 'center 48%'],
-      ['adl5.webp', '128% auto', '65% 43%'],
-      ['adl2.webp', '147% auto', '46% 46%'],
-    ],
-    [
-      [0, 0, 2, 2, 1, 210, up],
-      [0, 2, 2, 3, 0, 110, left],
-      [2, 0, 2, 2, 0, 80, left],
-      [2, 2, 2, 2, 0, 0, up],
-      [2, 4, 2, 1, 2, 235, right],
-      [4, 0, 2, 4, 0, 40, right],
-      [4, 4, 2, 1, 0, 170, left],
-      [6, 0, 2, 2, 2, 320, up],
-      [6, 2, 2, 2, 0, 170, left],
-      [6, 4, 2, 1, 1, 260, right],
-    ],
-  );
 const book = document.querySelector('[data-case=book] .slice');
 if (book)
   composePrint(
@@ -698,27 +682,6 @@ if (!scene && !reduceMotion.matches && 'IntersectionObserver' in window) {
 // Preserve natural line breaks by reserving the resting width of each word.
 function kineticType() {
   const compact = matchMedia('(pointer:coarse), (max-width:850px)');
-  // The transparent canvas sits in front of the wordmark. Keep hit testing on the screens.
-  const station = document.querySelector('.station');
-  if (station) {
-    const words = station.querySelectorAll('h1 > span');
-    station.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      for (const word of words) {
-        const r = word.getBoundingClientRect();
-        word.classList.toggle(
-          'moving',
-          event.clientX >= r.left &&
-            event.clientX <= r.right &&
-            event.clientY >= r.top &&
-            event.clientY <= r.bottom,
-        );
-      }
-    });
-    station.addEventListener('pointerleave', () =>
-      words.forEach((word) => word.classList.remove('moving')),
-    );
-  }
   const entrance = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries)
@@ -730,10 +693,8 @@ function kineticType() {
     },
     { threshold: 0.45 },
   );
-  for (const title of document.querySelectorAll(
-    'nav a,.station h1 > span,.work-title h2,.gallery h3,.lead h1,.cover h1,#about h2,#contact h2',
-  )) {
-    if (title.children.length && !title.matches('#contact h2')) continue;
+  for (const title of document.querySelectorAll('nav a,.gallery h3')) {
+    if (title.children.length) continue;
     const text = title.textContent.trim();
     title.classList.add('kinetic');
     title.replaceChildren(
@@ -764,3 +725,214 @@ function kineticType() {
   }
 }
 if ('IntersectionObserver' in window) kineticType();
+
+// Preserve native shaping and wrapping in the original word. The painted
+// letters use the advances measured from that word, never their animated width.
+function weightWaves() {
+  const touch = matchMedia('(pointer:coarse), (max-width:850px)');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const runs = new Map();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || !touch.matches || entry.intersectionRatio < 0.45) continue;
+        observer.unobserve(entry.target);
+        if (reduceMotion.matches) continue;
+        const letters = runs.get(entry.target).flatMap((run) => run.letters);
+        const rest = getComputedStyle(entry.target).fontWeight;
+        letters.forEach((letter, i) => {
+          letter.animate(
+            [{ fontWeight: rest }, { fontWeight: 810 }, { fontWeight: 265 }, { fontWeight: rest }],
+            { duration: 520, delay: (i * 380) / letters.length, easing: 'ease-in-out' },
+          );
+        });
+      }
+    },
+    { threshold: 0.45 },
+  );
+
+  function measure(run) {
+    const { box, source, letters } = run;
+    const rect = box.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const style = getComputedStyle(source);
+    const range = document.createRange();
+    const positions = letters.map((_, i) => {
+      range.setStart(source.firstChild, i);
+      range.setEnd(source.firstChild, i + 1);
+      return range.getBoundingClientRect().left - rect.left;
+    });
+    positions.push(rect.width);
+    letters.forEach((letter, i) => {
+      letter.style.left = positions[i] + 'px';
+      letter.style.width = positions[i + 1] - positions[i] + 'px';
+    });
+    // Sample the resting ink, including counters and spaces. A small tolerance
+    // keeps the hit area stable when the stroke becomes lighter under the pointer.
+    canvas.width = Math.ceil(rect.width);
+    canvas.height = Math.ceil(rect.height);
+    ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, parseFloat(style.fontSize) * 0.045);
+    letters.forEach((letter, i) => {
+      ctx.fillText(letter.textContent, positions[i], rect.height / 2);
+      ctx.strokeText(letter.textContent, positions[i], rect.height / 2);
+    });
+    run.ink = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    box.classList.add('ready');
+  }
+  const resize = new ResizeObserver((entries) => {
+    for (const entry of entries) runs.get(entry.target).forEach(measure);
+  });
+  const titles = document.querySelectorAll(
+    '.station h1 > span,.work-title h2,.lead h1,.cover h1,#about h2,#contact h2',
+  );
+  for (const title of titles) {
+    if (title.children.length && !title.matches('#contact h2')) continue;
+    const text = title.textContent.trim();
+    const words = [];
+    title.classList.add('kinetic');
+    if (!title.hasAttribute('aria-label') && title.matches('h1,h2'))
+      title.setAttribute('aria-label', text);
+    title.replaceChildren(
+      ...text.split(/(\s+)/).map((word) => {
+        if (!word.trim()) return word;
+        const box = document.createElement('i');
+        box.className = 'wave-word';
+        const source = document.createElement('b');
+        source.textContent = word;
+        const letters = [...word].map((char) => {
+          const letter = document.createElement('em');
+          letter.setAttribute('aria-hidden', 'true');
+          letter.textContent = char;
+          return letter;
+        });
+        box.append(source);
+        words.push({ box, source, letters });
+        return box;
+      }),
+    );
+    runs.set(title, words);
+    for (const word of words) {
+      word.box.append(...word.letters);
+    }
+    resize.observe(title);
+    observer.observe(title);
+    const surface = title.closest('.station') || title;
+    function clear() {
+      if (!title.classList.contains('waving')) return;
+      title.classList.remove('waving');
+      for (const { letters } of words) for (const letter of letters) letter.style.fontWeight = '';
+    }
+    surface.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch' || reduceMotion.matches) return;
+        for (const { box, ink } of words) {
+          const rect = box.getBoundingClientRect();
+          const x = Math.floor(e.clientX - rect.left),
+            y = Math.floor(e.clientY - rect.top);
+          if (
+            !ink ||
+            x < 0 ||
+            y < 0 ||
+            x >= ink.width ||
+            y >= ink.height ||
+            !ink.data[(y * ink.width + x) * 4 + 3]
+          )
+            continue;
+          title.classList.add('waving');
+          for (const run of words) {
+            const start = run.box.getBoundingClientRect().left;
+            run.letters.forEach((letter) => {
+              const center =
+                start + parseFloat(letter.style.left) + parseFloat(letter.style.width) / 2;
+              const distance = (center - e.clientX) / (rect.height * 1.42);
+              letter.style.fontWeight = Math.round(220 + 590 * Math.exp(-distance * distance));
+            });
+          }
+          return;
+        }
+        clear();
+      },
+      { passive: true },
+    );
+    surface.addEventListener('pointerleave', clear);
+    window.addEventListener('scroll', clear, { passive: true });
+    reduceMotion.addEventListener('change', clear);
+  }
+  document.fonts.ready.then(() => runs.forEach((words) => words.forEach(measure)));
+}
+if ('ResizeObserver' in window && 'IntersectionObserver' in window) weightWaves();
+
+// Local coordinates belong to each control. Start at the entry point, then
+// follow the pointer with a short, frame-rate independent easing.
+for (const el of document.querySelectorAll('#contact .direct a, header .cta, .brief-submit')) {
+  let x, y, tx, ty, frame, last;
+  function paint() {
+    el.style.setProperty('--light-x', x + '%');
+    el.style.setProperty('--light-y', y + '%');
+  }
+  function follow(now) {
+    const k = 1 - Math.exp(-Math.min(64, now - last) / 52);
+    last = now;
+    x += (tx - x) * k;
+    y += (ty - y) * k;
+    paint();
+    frame = Math.hypot(tx - x, ty - y) > 0.12 ? requestAnimationFrame(follow) : 0;
+  }
+  function point(e) {
+    if (el.matches(':disabled')) return;
+    const r = el.getBoundingClientRect();
+    tx = (100 * (e.clientX - r.left)) / r.width;
+    ty = (100 * (e.clientY - r.top)) / r.height;
+    if (e.type !== 'pointermove' || reduceMotion.matches) {
+      x = tx;
+      y = ty;
+      paint();
+    } else if (!frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(follow);
+    }
+  }
+  for (const name of ['pointerenter', 'pointermove', 'pointerdown'])
+    el.addEventListener(name, point);
+  el.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  });
+  el.addEventListener('focus', () => {
+    if (!el.matches(':focus-visible')) return;
+    x = tx = y = ty = 50;
+    paint();
+  });
+}
+
+let pressed;
+function releasePress() {
+  pressed?.classList.remove('pressed');
+  pressed = null;
+}
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    releasePress();
+    if (e.button !== 0 || !e.isPrimary) return;
+    const control = e.target.closest('a,button,summary,[role=option]');
+    if (!control || control.matches(':disabled,[aria-disabled=true]')) return;
+    pressed = control;
+    pressed.classList.add('pressed');
+  },
+  { passive: true },
+);
+for (const type of ['pointerup', 'pointercancel', 'blur', 'pagehide'])
+  window.addEventListener(type, releasePress);
+for (const control of document.querySelectorAll(
+  '.gallery a, .direct a, header .cta, button, .request, .choice [role=option]',
+)) {
+  control.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'touch') control.classList.add('pointing');
+  });
+  control.addEventListener('pointerleave', () => control.classList.remove('pointing'));
+}

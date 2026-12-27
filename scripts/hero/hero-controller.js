@@ -1,4 +1,3 @@
-import { connectGallery } from './gallery.js';
 import * as T from '../vendor/three.module.js';
 import { projects, layout, stationHeight } from './projects.js';
 import { createMonitor, peripherals } from './monitors.js';
@@ -32,23 +31,6 @@ export async function startHero(host) {
   const edge = new T.DirectionalLight(0x8c122b, 1.95);
   edge.position.set(6, 0, -2);
   scene.add(edge);
-  const graphite = new T.MeshStandardMaterial({
-    color: 0x414653,
-    metalness: 0.48,
-    roughness: 0.43,
-  });
-  const rail = new T.InstancedMesh(new T.BoxGeometry(), graphite, 11);
-  let instance = 0;
-  function brace(x, y, z, w, h, d) {
-    const matrix = new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z);
-    rail.setMatrixAt(instance++, matrix);
-  }
-  for (const x of [-5.9, -2.4, 2.9, 5.9]) {
-    brace(x, 0.96, -0.55, 0.14, 8, 0.18);
-    brace(x, 0.65, -0.48, 0.32, 0.68, 0.34);
-  }
-  for (const y of [0.65, 2.65, -1.15]) brace(0, y, -0.6, 14.5, 0.14, 0.16);
-  scene.add(rail);
   const desk = peripherals();
   scene.add(desk);
   host.append(renderer.domElement);
@@ -73,7 +55,6 @@ export async function startHero(host) {
   label.className = 'screen-label';
   host.append(label);
   const aim = new T.Vector3();
-  const bridge = connectGallery(host, wake, media, playback);
   const bounce = new T.PointLight(0xb9c4ed, 4, 9);
   bounce.position.set(0, -1.2, 2);
   scene.add(bounce);
@@ -119,12 +100,7 @@ export async function startHero(host) {
   });
   function playback() {
     const play =
-      visible &&
-      !document.hidden &&
-      !paused &&
-      !finished &&
-      !bridge.inGrid &&
-      !navigator.connection?.saveData;
+      visible && !document.hidden && !paused && !finished && !navigator.connection?.saveData;
     const selected = hover === screens[4] ? 4 : 3;
     for (const { panel, still, film, index } of films) {
       if (!play || index !== selected) {
@@ -153,7 +129,7 @@ export async function startHero(host) {
     );
     renderer.setDrawingBufferSize(Math.round(r.width), Math.round(r.height), pixelRatio);
 
-    desk.visible = rail.visible = !mobile;
+    desk.visible = !mobile;
     home.set(
       0,
       mobile ? 0.4 : 0.67,
@@ -161,7 +137,7 @@ export async function startHero(host) {
     );
     layout(monitors, mobile, camera.aspect, home.z);
     for (const monitor of monitors) monitor.position.y += home.y;
-    desk.position.y = -0.411 - Math.max(0, home.z - 13.15) * 0.3;
+    desk.position.y = -0.448 - Math.max(0, home.z - 13.15) * 0.3;
     if (!flight) {
       camera.position.copy(home);
       camera.lookAt(aim.set(0, home.y, 0));
@@ -219,13 +195,22 @@ export async function startHero(host) {
   });
   let down = null;
   host.addEventListener('pointerdown', (e) => {
-    down = { x: e.clientX, y: e.clientY };
+    if (flight || e.button !== 0) return;
+    down = { x: e.clientX, y: e.clientY, screen: pick(e) };
+    wake();
   });
-  host.addEventListener('pointercancel', () => (down = null));
-  host.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10 || flight) return;
-    const target = pick(e) || (e.pointerType === 'mouse' ? hover : null);
+  function release() {
     down = null;
+    settle = performance.now() + 450;
+    wake();
+  }
+  host.addEventListener('pointercancel', release);
+  host.addEventListener('pointerleave', release);
+  host.addEventListener('pointerup', (e) => {
+    const start = down;
+    release();
+    if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10 || flight) return;
+    const target = pick(e) || (e.pointerType === 'mouse' ? hover : null);
     if (!target) return;
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) {
       window.open(target.userData.url, '_blank', 'noopener');
@@ -257,14 +242,8 @@ export async function startHero(host) {
   });
   function frame(now) {
     raf = 0;
-    if (!visible || document.hidden || finished || (bridge.inGrid && !flight)) return;
-    if (!mobile && bridge.pull > 0.015) {
-      pending = null;
-      if (hover) setHover(null);
-
-      pointer.set(0, 0);
-    }
-    if (pending && bridge.pull < 0.015) {
+    if (!visible || document.hidden || finished) return;
+    if (pending) {
       setHover(pick(pending));
       pending = null;
     }
@@ -286,30 +265,19 @@ export async function startHero(host) {
         return;
       }
     } else {
-      const progress = bridge.pull;
-      const live = paused ? 0 : 1 - progress;
+      const live = paused ? 0 : 1;
       const focus = hover?.userData.group.userData.pose;
-      const k = paused || progress > 0 ? 1 : 1 - Math.exp(-dt * 6.4);
+      const k = paused ? 1 : 1 - Math.exp(-dt * 6.4);
       const px = mobile ? 0 : pointer.x,
         py = mobile ? 0 : pointer.y;
       const fx = (focus?.x || 0) * live,
         fy = (focus?.y || 0) * live;
-      // Raise the eye and tilt down across the fixed rails. Only the camera moves.
-      const lift = progress * (mobile ? 0.54 : 3.85);
       camera.position.lerp(
-        goal.set(
-          px * 0.32 * live + fx * 0.025,
-          home.y + py * 0.16 * live + fy * 0.02 + lift,
-          home.z + progress * (mobile ? 0.04 : 0.86),
-        ),
+        goal.set(px * 0.32 * live + fx * 0.025, home.y + py * 0.16 * live + fy * 0.02, home.z),
         k,
       );
       aim.lerp(
-        goal.set(
-          fx * 0.042 + px * 0.012 * live,
-          home.y + fy * 0.045 + py * 0.02 * live - lift * (mobile ? 0.04 : 0.62),
-          0,
-        ),
+        goal.set(fx * 0.042 + px * 0.012 * live, home.y + fy * 0.045 + py * 0.02 * live, 0),
         k,
       );
       camera.lookAt(aim);
@@ -317,10 +285,13 @@ export async function startHero(host) {
 
     monitors.forEach((m, i) => {
       const active = hover === m.userData.screen;
-      const target = active ? 1.23 : hover ? 0.79 : 1;
+      const pressed = down?.screen === m.userData.screen;
+      const target = pressed ? 0.68 : active ? 1.23 : hover ? 0.79 : 1;
       const material = m.userData.material;
       material.color.setScalar(
-        paused ? target : T.MathUtils.lerp(material.color.r, target, 1 - Math.exp(-dt * 9)),
+        paused || pressed
+          ? target
+          : T.MathUtils.lerp(material.color.r, target, 1 - Math.exp(-dt * 9)),
       );
 
       if (m.userData.spill) m.userData.spill.intensity = (active ? 1.65 : 1) * (i === 0 ? 9 : 3);

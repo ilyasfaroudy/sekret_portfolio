@@ -16,14 +16,14 @@ export const projects = works.map(([title, id, file, w, h]) => ({
 }));
 // Screen centres are fractions of the viewport. Depth changes the viewing angle,
 // so compensate for perspective at the centre of each physical display.
-// centre, width, distance from the central rail, inward angle
+// centre, width, depth, inward angle
 const wide = [
-  [0.475, 0.634, 0.403, 1, 0],
+  [0.475, 0.609, 0.397, 1, 0],
   [0.145, 0.565, 0.19, 2.45, 0.48],
   [0.842, 0.616, 0.237, 2.1, -0.46],
-  [0.422, 0.212, 0.285, 0.5, 0.045],
+  [0.422, 0.195, 0.281, 0.5, 0.045],
   [0.851, 0.242, 0.213, 2.04, -0.48],
-  [0.641, 0.217, 0.104, 0.75, -0.08],
+  [0.641, 0.202, 0.104, 0.75, -0.08],
   [0.144, 0.159, 0.189, 2.25, 0.46],
 ];
 
@@ -32,9 +32,9 @@ const wide = [
 const portrait = [];
 function stack(index, x, top, width, yaw) {
   const [w, h] = projects[index].size;
-  const height = width * h / w;
+  const height = (width * h) / w;
   portrait[index] = [x, top + height / 2, width, index === 3 ? 0 : 0.55, yaw];
-  return top + height + 0.045 + 0.27 * width / w;
+  return top + height + 0.045 + (0.27 * width) / w;
 }
 const row = stack(3, 0.5, 0.038, 0.906, 0);
 const left = stack(1, 0.256, stack(0, 0.256, row, 0.434, 0.105), 0.369, 0.1);
