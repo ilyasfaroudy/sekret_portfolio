@@ -785,11 +785,9 @@ function weightWaves() {
   const resize = new ResizeObserver((entries) => {
     for (const entry of entries) runs.get(entry.target).forEach(measure);
   });
-  const titles = document.querySelectorAll(
-    '.station h1 > span,.work-title h2,.lead h1,.cover h1,#about h2,#contact h2',
-  );
+  const titles = document.querySelectorAll('.work-title h2,.lead h1,.cover h1,#about h2');
   for (const title of titles) {
-    if (title.children.length && !title.matches('#contact h2')) continue;
+    if (title.children.length) continue;
     const text = title.textContent.trim();
     const words = [];
     title.classList.add('kinetic');
@@ -819,8 +817,12 @@ function weightWaves() {
     }
     resize.observe(title);
     observer.observe(title);
-    const surface = title.closest('.station') || title;
+    const surface = title;
+    const workTitle = title.matches('.work-title h2');
+    let exitTimer;
     function clear() {
+      clearTimeout(exitTimer);
+      exitTimer = 0;
       if (!title.classList.contains('waving')) return;
       title.classList.remove('waving');
       for (const { letters } of words) for (const letter of letters) letter.style.fontWeight = '';
@@ -842,6 +844,8 @@ function weightWaves() {
             !ink.data[(y * ink.width + x) * 4 + 3]
           )
             continue;
+          clearTimeout(exitTimer);
+          exitTimer = 0;
           title.classList.add('waving');
           for (const run of words) {
             const start = run.box.getBoundingClientRect().left;
@@ -849,12 +853,17 @@ function weightWaves() {
               const center =
                 start + parseFloat(letter.style.left) + parseFloat(letter.style.width) / 2;
               const distance = (center - e.clientX) / (rect.height * 1.42);
-              letter.style.fontWeight = Math.round(220 + 590 * Math.exp(-distance * distance));
+              letter.style.fontWeight = Math.round(
+                (workTitle ? 360 : 220) + (workTitle ? 375 : 590) * Math.exp(-distance * distance),
+              );
             });
           }
           return;
         }
-        clear();
+        // Crossing a counter or a narrow tracking gap shouldn't restart the wave.
+        if (workTitle && title.classList.contains('waving')) {
+          if (!exitTimer) exitTimer = setTimeout(clear, 100);
+        } else clear();
       },
       { passive: true },
     );
@@ -868,7 +877,9 @@ if ('ResizeObserver' in window && 'IntersectionObserver' in window) weightWaves(
 
 // Local coordinates belong to each control. Start at the entry point, then
 // follow the pointer with a short, frame-rate independent easing.
-for (const el of document.querySelectorAll('#contact .direct a, header .cta, .brief-submit')) {
+for (const el of document.querySelectorAll(
+  '#contact .direct a, header .cta, .brief-submit, #work .filters button',
+)) {
   let x, y, tx, ty, frame, last;
   function paint() {
     el.style.setProperty('--light-x', x + '%');
@@ -936,3 +947,179 @@ for (const control of document.querySelectorAll(
   });
   control.addEventListener('pointerleave', () => control.classList.remove('pointing'));
 }
+
+// Work in fixed font units. The baseline, kerning and painted edges come
+// from the bold master. Only the outlines change during a cycle.
+async function animateMarks() {
+  const hero = document.querySelector('.station h1');
+  const footer = document.querySelector('#contact h2');
+  if (!hero || !footer) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const ctx = document.createElement('canvas').getContext('2d');
+  await document.fonts.load('700 100px InterMotion', 'SEKRET DESIGN');
+  ctx.font = '700 1000px InterMotion';
+  const advance = (text) => ctx.measureText(text).width;
+  // InterMotion Latin ink limits in 1/1000 em, sampled at 300, 400, 500,
+  // 600 and 700. Large canvas bounding boxes round to coarse steps on Windows.
+  const outlines = {
+    S: [
+      [63, 568],
+      [57, 585],
+      [52, 594],
+      [46, 604],
+      [42, 613],
+    ],
+    E: [
+      [96, 528],
+      [88, 536],
+      [81, 542],
+      [73, 548],
+      [66, 554],
+    ],
+    K: [
+      [96, 617],
+      [88, 644],
+      [81, 660],
+      [73, 677],
+      [66, 694],
+    ],
+    R: [
+      [96, 598],
+      [88, 613],
+      [81, 620],
+      [73, 628],
+      [66, 635],
+    ],
+    T: [
+      [53, 583],
+      [48, 598],
+      [44, 609],
+      [40, 620],
+      [37, 631],
+    ],
+    D: [
+      [96, 655],
+      [88, 662],
+      [81, 667],
+      [73, 671],
+      [66, 676],
+    ],
+    I: [
+      [96, 166],
+      [88, 181],
+      [81, 192],
+      [73, 204],
+      [66, 215],
+    ],
+    G: [
+      [64, 675],
+      [60, 684],
+      [55, 690],
+      [50, 696],
+      [46, 702],
+    ],
+    N: [
+      [96, 663],
+      [88, 666],
+      [81, 676],
+      [73, 686],
+      [66, 696],
+    ],
+  };
+  function limits(c, weight) {
+    const t = (weight - 300) / 100;
+    const i = Math.min(3, Math.floor(t));
+    const a = outlines[c][i],
+      b = outlines[c][i + 1];
+    return { left: a[0] + (b[0] - a[0]) * (t - i), right: a[1] + (b[1] - a[1]) * (t - i) };
+  }
+  const groups = new Map();
+  const compact = matchMedia('(max-width:850px)');
+  function build(container, duration) {
+    const wide = container === footer;
+    const words = wide ? [footer] : [...hero.children];
+    let index = 0;
+    const animations = [];
+    const intervals = compact.matches ? 16 : 32;
+    for (const word of words) {
+      const text = word.textContent.trim();
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      const tracking = wide ? -60 : -58;
+      const cap = 728;
+      const starts = [...text].map(
+        (c, i) => advance(text.slice(0, i + 1)) - advance(c) + i * tracking,
+      );
+      const left = limits(text[0], 700).left;
+      const width = starts.at(-1) + limits(text.at(-1), 700).right - left;
+      svg.setAttribute('viewBox', [0, 0, width, cap].join(' '));
+      for (const [i, c] of [...text].entries()) {
+        const letter = document.createElementNS(ns, 'text');
+        const base = limits(c, 700);
+        letter.setAttribute('y', cap);
+        letter.textContent = c;
+        svg.append(letter);
+        // Keep both sidebearings fixed, including the S and T on the guides.
+        const frames = Array.from({ length: intervals + 1 }, (_, j) => {
+          const weight = 500 - 200 * Math.cos((2 * j * Math.PI) / intervals);
+          const m = limits(c, weight);
+          // Allow the stem of I to thin without stretching it back to Bold.
+          const scale =
+            c === 'I' ? 1 : Math.min(1.09, (base.right - base.left) / (m.right - m.left));
+          const anchor = i === 0 ? 0 : i === text.length - 1 ? 1 : 0.5;
+          const x =
+            starts[i] -
+            left +
+            (1 - anchor) * (base.left - m.left * scale) +
+            anchor * (base.right - m.right * scale);
+          return { fontWeight: weight, transform: 'translateX(' + x + 'px) scaleX(' + scale + ')' };
+        });
+        letter.style.transform = frames[intervals / 2].transform;
+        const phase = Math.floor(index / 2) * (wide ? 0.29 : 0.157) + (index % 2) * 0.036;
+        const animation = letter.animate(frames, {
+          duration,
+          delay: -duration * (1.5 - phase),
+          iterations: Infinity,
+          fill: 'both',
+        });
+        animation.pause();
+        animations.push(animation);
+        index++;
+      }
+      word.classList.add('mark');
+      if (wide) word.replaceChildren(svg);
+      else {
+        const source = document.createElement('b');
+        source.textContent = text;
+        word.replaceChildren(source, svg);
+      }
+    }
+    groups.set(container, { animations, visible: false });
+  }
+  build(hero, 7800);
+  build(footer, 12000);
+  function sync() {
+    for (const { animations, visible } of groups.values()) {
+      for (const animation of animations) {
+        if (reduceMotion.matches) {
+          animation.cancel();
+        } else if (visible && !document.hidden) {
+          animation.playbackRate = compact.matches ? 0.92 : 1;
+          animation.play();
+        } else if (animation.playState !== 'idle') animation.pause();
+      }
+    }
+  }
+  const visibility = new IntersectionObserver((entries) => {
+    for (const entry of entries) groups.get(entry.target).visible = entry.isIntersecting;
+    sync();
+  });
+  groups.forEach((_, node) => visibility.observe(node));
+  reduceMotion.addEventListener('change', sync);
+  compact.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
+  sync();
+}
+if ('IntersectionObserver' in window && Element.prototype.animate)
+  animateMarks().catch(console.warn);

@@ -27,6 +27,7 @@ export async function startHero(host) {
   rim.position.set(1, 5, -3);
   scene.add(rim);
   const monitors = await Promise.all(projects.map(createMonitor));
+  await document.fonts.load('600 18px InterMotion', 'SEKRET Работы').catch(() => {});
   monitors.forEach((m) => scene.add(m));
   const edge = new T.DirectionalLight(0x8c122b, 1.95);
   edge.position.set(6, 0, -2);
@@ -51,9 +52,15 @@ export async function startHero(host) {
   const pointer = new T.Vector2(0, 0),
     ray = new T.Raycaster();
 
-  const label = document.createElement('span');
-  label.className = 'screen-label';
-  host.append(label);
+  // Hit-test the unscaled station with a fixed lens. A moving bezel cannot
+  // repeatedly pick and unpick itself under a stationary pointer.
+  const neutral = camera.clone();
+  const targets = monitors.map(({ userData }) => {
+    const target = new T.Mesh(userData.screen.geometry, userData.material);
+    target.userData.screen = userData.screen;
+    return target;
+  });
+  const drift = new T.Vector2();
   const aim = new T.Vector3();
   const bounce = new T.PointLight(0xb9c4ed, 4, 9);
   bounce.position.set(0, -1.2, 2);
@@ -129,6 +136,7 @@ export async function startHero(host) {
     );
     renderer.setDrawingBufferSize(Math.round(r.width), Math.round(r.height), pixelRatio);
 
+    if (mobile && hover) setHover(null);
     desk.visible = !mobile;
     home.set(
       0,
@@ -136,7 +144,18 @@ export async function startHero(host) {
       mobile ? Math.max(10.7, 6.95 / camera.aspect) : Math.max(13.15, 25.4 / camera.aspect),
     );
     layout(monitors, mobile, camera.aspect, home.z);
-    for (const monitor of monitors) monitor.position.y += home.y;
+    neutral.copy(camera);
+    neutral.position.copy(home);
+    neutral.lookAt(0, home.y, 0);
+    neutral.updateMatrixWorld();
+    monitors.forEach((monitor, i) => {
+      monitor.position.y += home.y;
+      const data = monitor.userData;
+      data.restScale = monitor.scale.x;
+      monitor.updateMatrixWorld(true);
+      targets[i].matrixWorld.copy(data.screen.matrixWorld);
+      if (!mobile) data.caption.fit(Math.round(r.width * data.flat.width));
+    });
     desk.position.y = -0.448 - Math.max(0, home.z - 13.15) * 0.3;
     if (!flight) {
       camera.position.copy(home);
@@ -151,28 +170,28 @@ export async function startHero(host) {
 
   const hits = [];
   const goal = new T.Vector3();
-  function pick(e) {
+  function pick(e, stable = false) {
     const r = host.getBoundingClientRect();
     pointer.set(
       ((e.clientX - r.left) / r.width) * 2 - 1,
       (-(e.clientY - r.top) / r.height) * 2 + 1,
     );
-    ray.setFromCamera(pointer, camera);
+    ray.setFromCamera(pointer, stable ? neutral : camera);
     hits.length = 0;
-    return ray.intersectObjects(screens, false, hits)[0]?.object || null;
+    const hit = ray.intersectObjects(stable ? targets : screens, false, hits)[0]?.object;
+    if (!stable) return hit || null;
+    if (hit) return hit.userData.screen;
+    if (hover) {
+      ray.setFromCamera(pointer, camera);
+      if (ray.intersectObject(hover, false).length) return hover;
+    }
+    return null;
   }
   function setHover(next) {
     if (hover === next) return;
     hover = next;
     playback();
-    if (hover) {
-      const link = document.querySelector('.screens a[href="' + hover.userData.url + '"]');
-      label.textContent = link?.getAttribute('aria-label') || hover.userData.title;
-      const { cx, cy, height } = hover.userData.group.userData.flat;
-      label.style.left = cx * 100 + '%';
-      label.style.top = (cy + height * 0.33) * 100 + '%';
-    }
-    host.classList.toggle('aim', Boolean(hover));
+    settle = performance.now() + 1600;
     renderer.domElement.style.cursor = hover ? 'pointer' : 'default';
   }
   host.addEventListener(
@@ -180,28 +199,36 @@ export async function startHero(host) {
     (e) => {
       if (!visible || flight || mobile || e.pointerType === 'touch') return;
 
-      settle = performance.now() + 900;
+      settle = performance.now() + 1600;
       pending = e;
       wake();
     },
     { passive: true },
   );
-  host.addEventListener('pointerleave', () => {
-    settle = performance.now() + 900;
+  function resetPointer() {
+    settle = performance.now() + 1600;
     pending = null;
     pointer.set(0, 0);
     setHover(null);
     wake();
-  });
+  }
+  host.addEventListener('pointerleave', resetPointer);
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (hover || pending) resetPointer();
+    },
+    { passive: true },
+  );
   let down = null;
   host.addEventListener('pointerdown', (e) => {
-    if (flight || e.button !== 0) return;
+    if (flight || (e.button !== 0 && e.button !== 1)) return;
     down = { x: e.clientX, y: e.clientY, screen: pick(e) };
     wake();
   });
   function release() {
     down = null;
-    settle = performance.now() + 450;
+    settle = performance.now() + 1150;
     wake();
   }
   host.addEventListener('pointercancel', release);
@@ -210,7 +237,7 @@ export async function startHero(host) {
     const start = down;
     release();
     if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10 || flight) return;
-    const target = pick(e) || (e.pointerType === 'mouse' ? hover : null);
+    const target = pick(e) || start.screen;
     if (!target) return;
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) {
       window.open(target.userData.url, '_blank', 'noopener');
@@ -244,10 +271,10 @@ export async function startHero(host) {
     raf = 0;
     if (!visible || document.hidden || finished) return;
     if (pending) {
-      setHover(pick(pending));
+      setHover(pick(pending, true));
       pending = null;
     }
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min((now - last) / 1000, 0.04);
     last = now;
     if (flight) {
       if (updateFlight(camera, flight, now)) {
@@ -265,36 +292,30 @@ export async function startHero(host) {
         return;
       }
     } else {
-      const live = paused ? 0 : 1;
       const focus = hover?.userData.group.userData.pose;
-      const k = paused ? 1 : 1 - Math.exp(-dt * 6.4);
-      const px = mobile ? 0 : pointer.x,
-        py = mobile ? 0 : pointer.y;
-      const fx = (focus?.x || 0) * live,
-        fy = (focus?.y || 0) * live;
+      const k = paused ? 1 : 1 - Math.exp(-dt * 5.6);
+      if (paused || mobile) drift.set(0, 0);
+      else drift.lerp(pointer, 1 - Math.exp(-dt * 8));
+      const fx = paused ? 0 : focus?.x || 0;
+      const fy = paused ? 0 : focus?.y || 0;
       camera.position.lerp(
-        goal.set(px * 0.32 * live + fx * 0.025, home.y + py * 0.16 * live + fy * 0.02, home.z),
+        goal.set(drift.x * 0.105 + fx * 0.005, home.y + drift.y * 0.055 + fy * 0.006, home.z),
         k,
       );
-      aim.lerp(
-        goal.set(fx * 0.042 + px * 0.012 * live, home.y + fy * 0.045 + py * 0.02 * live, 0),
-        k,
-      );
+      aim.lerp(goal.set(fx * 0.009, home.y + fy * 0.01, 0), k);
       camera.lookAt(aim);
     }
 
     monitors.forEach((m, i) => {
       const active = hover === m.userData.screen;
       const pressed = down?.screen === m.userData.screen;
-      const target = pressed ? 0.68 : active ? 1.23 : hover ? 0.79 : 1;
-      const material = m.userData.material;
-      material.color.setScalar(
-        paused || pressed
-          ? target
-          : T.MathUtils.lerp(material.color.r, target, 1 - Math.exp(-dt * 9)),
-      );
-
-      if (m.userData.spill) m.userData.spill.intensity = (active ? 1.65 : 1) * (i === 0 ? 9 : 3);
+      const { material, caption, restScale } = m.userData;
+      const t = paused ? 1 : 1 - Math.exp(-dt * 10);
+      const mix = caption.amount;
+      mix.value = T.MathUtils.lerp(mix.value, active ? 1 : 0, t);
+      m.scale.setScalar(restScale * (paused ? 1 : 1 + 0.026 * mix.value));
+      material.color.setScalar(pressed ? 0.7 : T.MathUtils.lerp(material.color.r, 1, t));
+      if (m.userData.spill) m.userData.spill.intensity = (1 + 0.16 * mix.value) * (i === 0 ? 9 : 3);
     });
     if (!paused && now - measured > 140) {
       measured = now;

@@ -80,7 +80,7 @@ export async function createMonitor(data, i) {
   );
   glass.position.z = 0.148;
   group.add(glass);
-  group.userData = { screen, material, data };
+  group.userData = { screen, material, data, caption: screenCaption(material, data.title, w / h) };
   group.add(box(0.048, 0.009, 0.007, led, w * 0.43, -h / 2 - 0.084, 0.139));
   // Local screen spill, pointed toward the viewer and neighboring edges.
   if (i >= 3) return group;
@@ -295,4 +295,67 @@ export function peripherals() {
   surface.renderOrder = 2;
   group.add(surface);
   return group;
+}
+
+// The text texture and the artwork share screen UVs, including during a flight.
+// Only the lower strip samples neighbouring pixels, and only while highlighted.
+function screenCaption(material, title, aspect) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const ink = new T.CanvasTexture(canvas);
+  ink.generateMipmaps = false;
+  ink.minFilter = T.LinearFilter;
+  const amount = { value: 0 };
+  const blurStep = { value: new T.Vector2() };
+  let previousWidth = 0;
+  function fit(width) {
+    if (previousWidth === width) return;
+    previousWidth = width;
+    const height = width / aspect;
+    canvas.width = Math.ceil(width * 2);
+    canvas.height = Math.ceil(height * 2);
+    ctx.scale(2, 2);
+    const pad = Math.max(10, Math.min(20, width * 0.048));
+    const size = Math.max(15, Math.min(24, width * 0.061));
+    ctx.font = '600 ' + size + 'px InterMotion, Inter, sans-serif';
+    const fitSize = Math.min(size, (size * (width - 2 * pad)) / ctx.measureText(title).width);
+    ctx.font = '600 ' + fitSize + 'px InterMotion, Inter, sans-serif';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(title, pad, height - pad);
+    ink.needsUpdate = true;
+    blurStep.value.set(2.4 / width, 2.4 / height);
+  }
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { caption: { value: ink }, emphasis: amount, blurStep });
+    shader.fragmentShader =
+      `
+      uniform sampler2D caption;
+      uniform float emphasis;
+      uniform vec2 blurStep;
+    ` +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+      #include <map_fragment>
+      if (emphasis > .001 && vMapUv.y < .52) {
+        float fade = 1. - smoothstep(.015, .52, vMapUv.y);
+        vec3 soft = vec3(0.);
+        for (int i = 0; i < 12; ++i) {
+          float angle = float(i) * 2.39996;
+          vec2 offset = vec2(cos(angle), sin(angle)) * sqrt(float(i) + .5);
+          vec3 tap = texture2D(map, vMapUv + offset * blurStep * fade * .56).rgb;
+          #ifdef DECODE_VIDEO_TEXTURE
+            tap = sRGBTransferEOTF(vec4(tap, 1.)).rgb;
+          #endif
+          soft += tap;
+        }
+        float alpha = texture2D(caption, vMapUv).a;
+        vec3 base = mix(diffuseColor.rgb, soft / 12., fade);
+        base *= 1. - .94 * fade;
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(base,vec3(1.),alpha), emphasis * emphasis);
+      }
+    `,
+      );
+  };
+  return { fit, amount };
 }
