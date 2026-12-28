@@ -1518,11 +1518,11 @@ img[src$='tee-print.webp'] {
   overscroll-behavior: contain;
   scroll-padding: 6px;
   padding: 6px;
-  border-radius: 21px;
+  border-radius: var(--field-radius);
   background: #101013;
-  border: 1px solid #747075;
+  border: 1px solid var(--field-line);
   color: white;
-  font-size: var(--control);
+  font-size: max(16px, var(--control));
   scrollbar-width: thin;
 }
 .choice.above [role='listbox'] {
@@ -1535,7 +1535,7 @@ img[src$='tee-print.webp'] {
   justify-content: space-between;
   padding: 9px 13px;
   min-height: 44px;
-  border-radius: 15px;
+  border-radius: var(--option-radius);
   cursor: pointer;
   transition:
     background-color 0.16s,
@@ -1553,7 +1553,7 @@ img[src$='tee-print.webp'] {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #e6acb8;
+  background: var(--field-focus);
 }
 .choice [role='option']:is(.active, .pointing) {
   background-color: #47212c;
@@ -1675,6 +1675,11 @@ img[src$='tee-print.webp'] {
   --ink: #111;
   --rule: 1px solid #969696;
   --pill: 99px;
+  --field-radius: 22px;
+  --option-radius: calc(var(--field-radius) - 6px);
+  --field-line: #8e898e;
+  --field-focus: #e6acb8;
+  --field-error: #ffa3ac;
   --control: clamp(15px, 1.1vw, 19px);
   --ease: cubic-bezier(0.22, 0.65, 0.25, 1);
   --speed: 0.24s;
@@ -2208,13 +2213,6 @@ header .cta {
   color: #ccc;
   text-wrap: balance;
 }
-.positioning a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .screens {
   position: absolute;
   inset: 21% var(--pad) 70px;
@@ -2319,9 +2317,9 @@ header .cta {
 #work {
   padding-bottom: 0;
 }
-/* The caption uses one continuous surface, even at fractional device scales.
-   The first row is reserved for the unfiltered, full-width artwork. */
+/* Draw the keyline inside the card without altering artwork or row sizes. */
 .gallery a {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   border-radius: 0 0 15px 15px;
@@ -2338,7 +2336,7 @@ header .cta {
 .gallery a small {
   z-index: 1;
   padding-inline: clamp(8px, 0.82vw, 16px);
-  transition: color 0.24s;
+  transition: color 0.12s;
 }
 .gallery a h3 {
   grid-area: 2 / 1;
@@ -2351,13 +2349,24 @@ header .cta {
   padding-bottom: 12px;
   letter-spacing: -0.02em;
 }
-.gallery a:is(:focus-visible, .pointing, :active, .pressed)::before {
-  background-color: #241e22;
+.gallery a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px #111;
+  opacity: 0;
+  transition: opacity 0.2s;
 }
-.gallery a:is(:focus-visible, .pointing, :active, .pressed) h3 {
+.gallery a.pointing::after {
+  opacity: 1;
+}
+.gallery a:is(.pressed, :active) h3 {
   color: white;
 }
-.gallery a:is(:focus-visible, .pointing, :active, .pressed) small {
+.gallery a:is(.pressed, :active) small {
   color: #e3dadd;
 }
 .gallery a:is(.pressed, :active)::before {
@@ -2381,7 +2390,6 @@ header .cta {
   gap: 2vw;
 }
 .services div {
-  border-top: 1px solid;
   padding: 16px 0;
 }
 .services dt {
@@ -2601,7 +2609,6 @@ header .cta {
     margin: 0 auto 0 0;
     max-width: none;
   }
-  .positioning a,
   .positioning strong {
     flex: none;
   }
@@ -2813,6 +2820,8 @@ header .cta {
   line-height: 1;
 }
 #contact h2 svg {
+  height: auto;
+  aspect-ratio: 5.38;
   display: block;
   width: 100%;
   fill: currentColor;
@@ -2854,7 +2863,7 @@ header .cta {
 }
 
 /* A single moving light on primary actions. */
-:is(#contact .direct a, header .cta, .brief-submit) {
+:is(#contact .direct a, header .cta, .brief-submit, #work .filters button) {
   position: relative;
   isolation: isolate;
   transition:
@@ -2862,7 +2871,7 @@ header .cta {
     color 0.28s,
     scale 0.18s;
 }
-:is(#contact .direct a, header .cta, .brief-submit)::before {
+:is(#contact .direct a, header .cta, .brief-submit, #work .filters button)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -2883,7 +2892,7 @@ header .cta {
   opacity: 0;
   transition: opacity 0.32s var(--ease);
 }
-:is(#contact .direct a, header .cta, .brief-submit):is(
+:is(#contact .direct a, header .cta, .brief-submit, #work .filters button):is(
     .pointing,
     :focus-visible,
     :active,
@@ -2894,7 +2903,7 @@ header .cta {
   background: transparent;
   opacity: 1;
 }
-:is(#contact .direct a, header .cta, .brief-submit):is(
+:is(#contact .direct a, header .cta, .brief-submit, #work .filters button):is(
     .pointing,
     :focus-visible,
     :active,
@@ -2902,7 +2911,10 @@ header .cta {
   ):not(:disabled)::before {
   opacity: 1;
 }
-:is(#contact .direct a, header .cta, .brief-submit):is(:active, .pressed):not(:disabled)::before {
+:is(#contact .direct a, header .cta, .brief-submit, #work .filters button):is(
+    :active,
+    .pressed
+  ):not(:disabled)::before {
   opacity: 0.82;
   transition-duration: 0.06s;
 }
@@ -2912,22 +2924,19 @@ header .cta {
     transition: none !important;
   }
 }
-:is(nav a, #locale, .lead a, footer a, .source, .next, .positioning a) {
+:is(nav a, #locale, .lead a, footer a, .source, .next) {
   transition:
     color 0.24s,
     opacity 0.2s,
     text-decoration-color 0.24s;
 }
-.positioning a:is(:hover, :focus-visible) {
-  color: var(--rose);
-}
-:is(nav a, #locale, .lead a, footer a, .source, .next, .positioning a):active {
+:is(nav a, #locale, .lead a, footer a, .source, .next):active {
   opacity: 0.74;
 }
 #work .filters button[aria-pressed='true']:is(.pointing, :focus-visible) {
   color: white;
   border-color: var(--rose);
-  background: #39232a;
+  background: #ffffff14;
 }
 .choice button[aria-expanded='true'] {
   border-color: var(--accent);
@@ -3059,25 +3068,6 @@ button:disabled,
   }
 }
 
-.screen-label {
-  position: absolute;
-  pointer-events: none;
-  transform: translate(-50%, -25%);
-  color: white;
-  background: #080809e8;
-  padding: 0.35em 0.6em;
-  font-size: clamp(14px, 1.15vw, 24px);
-  white-space: nowrap;
-  opacity: 0;
-  transition:
-    opacity 0.2s,
-    transform 0.25s;
-}
-.aim .screen-label {
-  opacity: 1;
-  transform: translate(-50%, -50%);
-}
-
 @media (max-width: 850px) {
   .screens {
     grid-template-rows: 2fr 1fr 1.6fr 1fr;
@@ -3135,10 +3125,6 @@ button:disabled,
 }
 #about p strong {
   font-weight: 600;
-}
-.station .positioning:focus-within {
-  opacity: 1 !important;
-  pointer-events: auto !important;
 }
 @media (min-width: 851px) {
   .screens {
@@ -3221,13 +3207,11 @@ nav .kinetic {
     margin-inline: var(--gap);
   }
   @media (hover: hover) {
-    :is(nav a, .gallery h3).kinetic:hover .type-line,
-    a:hover .kinetic .type-line {
+    nav a.kinetic:hover .type-line {
       font-weight: var(--target);
       letter-spacing: var(--spacing);
     }
-    :is(nav a, .gallery h3).kinetic:hover .type-line em,
-    a:hover .kinetic em {
+    nav a.kinetic:hover .type-line em {
       transform: scaleX(var(--stretch));
       margin-inline: var(--gap);
     }
@@ -3312,4 +3296,111 @@ button:not(:disabled):is(.pressed, :active) {
   .wave-word > em {
     display: none;
   }
+}
+
+#work .filters button[aria-pressed='true'] {
+  border-color: white;
+  color: white;
+  background-color: #ffffff17;
+}
+#work .filters button[aria-pressed='true'].pointing {
+  border-color: white;
+}
+#work .filters button:is(.pressed, :active):enabled::before {
+  opacity: 0.5;
+}
+#work .filters button:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+}
+
+#contact .brief-fields :is(input, textarea, select, .choice button) {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--field-radius);
+  padding: 11px 16px;
+  background: #080809;
+  font-size: max(16px, var(--control));
+  line-height: 1.35;
+  color: white;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+#contact .brief-fields .choice button {
+  display: flex;
+  margin: 0;
+  padding-block: 7px;
+}
+#contact .brief-fields textarea {
+  min-height: 118px;
+  resize: vertical;
+}
+#contact .brief-fields :is(input, textarea, select, .choice button):hover:not(:disabled) {
+  border-color: #ddd;
+  background-color: #111114;
+}
+#contact
+  .brief-fields
+  :is(input, textarea, select, .choice button):is(:focus, [aria-expanded='true']) {
+  outline: 2px solid transparent;
+  border-color: var(--field-focus);
+  box-shadow:
+    0 0 0 2px #030303,
+    0 0 0 4px var(--field-focus);
+}
+#contact .brief-fields :is(input, textarea, select, .choice button)[aria-invalid='true'] {
+  --field-focus: var(--field-error);
+  border-color: var(--field-error);
+}
+.brief-error {
+  color: var(--field-error);
+  font-weight: 400;
+}
+#contact .brief-fields .choice button:is(.pressed, :active) {
+  background: #49232c;
+}
+#contact .brief-fields :is(input, textarea, select):disabled {
+  opacity: 0.48;
+}
+.station h1 .mark {
+  position: relative;
+  font-family: InterMotion, Inter, sans-serif;
+}
+.mark > b {
+  font: inherit;
+  opacity: 0;
+}
+.mark svg {
+  pointer-events: none;
+  overflow: visible;
+}
+.mark svg text {
+  font:
+    700 1000px InterMotion,
+    Inter,
+    sans-serif;
+  letter-spacing: 0;
+  fill: currentColor;
+  text-rendering: geometricPrecision;
+  transform-origin: 0 0;
+}
+.station .mark svg {
+  position: absolute;
+  inset: 8% 0 auto;
+  width: 100%;
+  height: 86%;
+}
+#contact h2.mark {
+  width: 100%;
+  min-width: 0;
+}
+
+.work-title .wave-word > em {
+  text-rendering: geometricPrecision;
+  transition: font-weight 0.36s cubic-bezier(0.25, 0.55, 0.3, 1);
 }
