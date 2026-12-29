@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <title>Женская безопасность · Айдентика и интерфейсы — SEKRET DESIGN</title>
+    <title>Женская безопасность · UX/UI — SEKRET DESIGN</title>
     <style>
       @view-transition {
         navigation: auto;
@@ -15,36 +15,24 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
     <meta
-      content="Концепция сервиса с картой районов, чатами и быстрым доступом к SOS. Я руководил командой из четырёх человек, объяснил выбор визуальной концепции и работал над интерфейсом."
+      content="Как мы спроектировали карту районов, выбор маршрута и вызов помощи для мобильного и веб-прототипов."
       name="description"
     />
-    <meta
-      content="Женская безопасность · Айдентика и интерфейсы — SEKRET DESIGN"
-      property="og:title"
-    />
+    <meta content="Женская безопасность · UX/UI — SEKRET DESIGN" property="og:title" />
     <meta content="website" property="og:type" />
     <meta
-      content="Концепция сервиса с картой районов, чатами и быстрым доступом к SOS. Я руководил командой из четырёх человек, объяснил выбор визуальной концепции и работал над интерфейсом."
+      content="Как мы спроектировали карту районов, выбор маршрута и вызов помощи для мобильного и веб-прототипов."
       property="og:description"
     />
     <meta
       content="https://sekretportfolioforms.vercel.app/assets/work/share-safety.jpg"
       property="og:image"
     />
-    <meta
-      content="https://sekretportfolioforms.vercel.app/project-safety.html"
-      property="og:url"
-    />
+    <meta content="https://sekretportfolioforms.vercel.app/project-safety.html" property="og:url" />
     <meta content="ru_RU" property="og:locale" />
-    <meta
-      content="Женская безопасность · Айдентика и интерфейсы — SEKRET DESIGN"
-      property="og:image:alt"
-    />
+    <meta content="Женская безопасность · UX/UI — SEKRET DESIGN" property="og:image:alt" />
     <meta content="summary_large_image" name="twitter:card" />
-    <link
-      href="https://sekretportfolioforms.vercel.app/project-safety.html"
-      rel="canonical"
-    />
+    <link href="https://sekretportfolioforms.vercel.app/project-safety.html" rel="canonical" />
     <link
       href="https://sekretportfolioforms.vercel.app/project-safety.html"
       hreflang="ru"
@@ -55,6 +43,8 @@
       hreflang="en"
       rel="alternate"
     />
+    <link href="styles/safety.css" rel="stylesheet" />
+    <script defer src="scripts/safety.js"></script>
   </head>
   <body class="case" data-case="safety" id="top">
     <a class="skip" href="#main">К содержанию</a>
@@ -75,86 +65,258 @@
           <div aria-hidden="true" class="slice"></div>
           <h1>Женская безопасность</h1>
           <p>
-            Концепция сервиса с картой районов, чатами и быстрым доступом к SOS. Я руководил командой из четырёх человек, объяснил выбор визуальной концепции и работал над
-            интерфейсом.
+            Как выбрать дорогу домой вечером и быстро сообщить близким, где ты. Концепция для
+            телефона и компьютера.
           </p>
+          <a class="action" href="project-safety-research.html"
+            >Исследование <span aria-hidden="true">↗</span></a
+          >
         </div>
       </section>
-
-      <div class="overview">
-        <div class="images board row0">
-          <a class="zoom" href="assets/work/ws-board.webp" style="--ratio: 0.69996"
+      <div class="story">
+        <section class="chapter" id="project">
+          <div class="spread">
+            <h2>О проекте</h2>
+            <div>
+              <p>
+                После поздней смены короткая дорога домой может вести через незнакомый двор. Мы
+                хотели дать возможность сравнить улицы по освещённости и заранее решить, кому
+                отправить маршрут.
+              </p>
+              <p>
+                Я руководил командой из четырёх человек, обосновал выбор визуальной концепции и
+                работал над интерфейсом. Вместе мы описали роли, составили карты экранов и собрали
+                прототипы в Figma.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="chapter" id="research">
+          <div class="spread">
+            <h2>Исследование</h2>
+            <div>
+              <p>
+                Мы разобрали один вечерний путь с двух сторон. Пользовательнице важно быстро
+                отправить сигнал, оператору — получить координаты. Отдельно описали работу автора,
+                который готовит материалы для сообщества.
+              </p>
+              <a class="action" href="project-safety-research.html"
+                >Исследование <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
+          <div class="duo">
+            <a class="plate" href="assets/safety/help.png"
+              ><img
+                width="1920"
+                height="1080"
+                loading="lazy"
+                src="assets/safety/help.png"
+                alt="Путь от кнопки SOS до отправки сигнала" /></a
+            ><a class="plate" href="assets/safety/route.png"
+              ><img
+                width="1920"
+                height="1080"
+                loading="lazy"
+                src="assets/safety/route.png"
+                alt="Карта экранов выбора маршрута"
+            /></a>
+          </div>
+        </section>
+        <section class="chapter" id="interface">
+          <div class="spread">
+            <h2>От задачи к экрану</h2>
+            <div>
+              <p>
+                Как сравнить два пути до дома? На карте можно включить слой освещённости и
+                посмотреть рейтинг района. В настройках маршрута мы предусмотрели выбор людных улиц
+                и обход тёмных участков.
+              </p>
+            </div>
+          </div>
+          <a class="plate feature" href="assets/work/ws-map.webp"
             ><img
-              alt="Итоговый лист команды с экранами и составом авторов"
-              height="5486"
+              width="1440"
+              height="1028"
               loading="lazy"
-              src="assets/work/ws-board.webp"
-              width="3840"
+              src="assets/work/ws-map.webp"
+              alt="Карта районов и переключатели слоёв"
           /></a>
-        </div>
-        <div class="detail">
-          <a class="zoom" href="assets/work/ws-steps.webp" style="--ratio: 2.07194"
+          <div class="spread">
+            <h2>Три секунды</h2>
+            <div>
+              <p>
+                В момент тревоги не хочется искать контакт или набирать адрес. В прототипе
+                достаточно удерживать SOS три секунды. По сценарию координаты уходят вместе с
+                сигналом, а вибрация подтверждает отправку. Предусмотрена отмена.
+              </p>
+            </div>
+          </div>
+          <div class="duo">
+            <a class="plate" href="assets/work/ws-alarm.webp"
+              ><img
+                width="1440"
+                height="1028"
+                loading="lazy"
+                src="assets/work/ws-alarm.webp"
+                alt="Светлая тема SOS" /></a
+            ><a class="plate" href="assets/work/ws-night.webp"
+              ><img
+                width="1440"
+                height="1028"
+                loading="lazy"
+                src="assets/work/ws-night.webp"
+                alt="Тёмная тема SOS"
+            /></a>
+          </div>
+        </section>
+        <section class="chapter" id="visual">
+          <div class="spread">
+            <h2>Персонаж и UI-kit</h2>
+            <div>
+              <p>
+                При знакомстве с сервисом розовый круг улыбается и машет рукой. На экране SOS от
+                персонажа остаётся только форма. В центре внимания — действие и время удержания.
+              </p>
+              <p>
+                В основе развёрнутого UI-кита — атомарный дизайн. Например, иконка и подпись
+                образуют пункт меню, а пункты складываются в боковую панель. На карте и экране SOS
+                панель остаётся на месте.
+              </p>
+            </div>
+          </div>
+          <div class="duo">
+            <a class="plate" href="assets/work/ws-mascot.webp"
+              ><img
+                width="1385"
+                height="982"
+                loading="lazy"
+                src="assets/work/ws-mascot.webp"
+                alt="Приветствие персонажа" /></a
+            ><video
+              class="loop orb-safety"
+              muted
+              loop
+              playsinline
+              preload="none"
+              data-src="assets/work/orb-safety.mp4"
+              poster="assets/work/orb-safety.webp"
+              aria-hidden="true"
+            ></video>
+          </div>
+        </section>
+        <section class="chapter" id="screens">
+          <div class="spread">
+            <h2>На телефоне</h2>
+            <div>
+              <p>
+                При первом запуске персонаж знакомит с картой, маршрутом и общением. Вечером в
+                тёмной теме можно перейти от карты к SOS, открыть ленту сообщества или изменить
+                настройки профиля.
+              </p>
+            </div>
+          </div>
+          <a class="plate" href="assets/work/ws-steps.webp"
             ><img
-              alt="Мобильная серия из четырёх экранов"
+              width="1440"
               height="695"
               loading="lazy"
               src="assets/work/ws-steps.webp"
-              width="1440" /></a
-          ><a class="zoom" href="assets/work/ws-night.webp" style="--ratio: 1.40078"
+              alt="Знакомство с приложением" /></a
+          ><a class="plate" href="assets/work/ws-themes.webp"
             ><img
-              alt="Тёмная тема экрана SOS"
-              height="1028"
+              width="1440"
+              height="733"
               loading="lazy"
-              src="assets/work/ws-night.webp"
-              width="1440" /></a
-          ><video
-            aria-hidden="true"
-            autoplay=""
-            class="loop orb-safety"
-            data-src="assets/work/orb-safety.mp4"
-            height="480"
-            loop=""
-            muted=""
-            playsinline=""
-            poster="assets/work/orb-safety.webp"
-            preload="none"
-            width="480"
-          ></video>
-        </div>
+              src="assets/work/ws-themes.webp"
+              alt="Карта, SOS, сообщество и профиль в тёмной теме"
+          /></a>
+        </section>
+        <section class="chapter" id="promo">
+          <div class="spread">
+            <h2>Промо и моушен</h2>
+            <div>
+              <p>
+                В рекламной серии каждый макет посвящён одной функции. Линия пути выходит за границы
+                карты, а в ролике с телефоном крупным планом показана кнопка SOS.
+              </p>
+            </div>
+          </div>
+          <div class="campaign">
+            <a class="plate" href="assets/safety/laptop.jpg"
+              ><img
+                width="1920"
+                height="1202"
+                loading="lazy"
+                src="assets/safety/laptop.jpg"
+                alt="Безопасный маршрут" /></a
+            ><video
+              class="loop depth"
+              aria-label="Анимация макета iPhone"
+              muted
+              playsinline
+              loop
+              controls
+              preload="none"
+              width="1080"
+              height="1920"
+              poster="assets/safety/iphone.jpg"
+              data-src="assets/safety/iphone.mp4"
+            ></video>
+          </div>
+          <div class="duo">
+            <a class="plate" href="assets/safety/layers.jpg"
+              ><img
+                width="1920"
+                height="1202"
+                loading="lazy"
+                src="assets/safety/layers.jpg"
+                alt="Промо карты районов" /></a
+            ><a class="plate" href="assets/safety/feed.jpg"
+              ><img
+                width="1920"
+                height="1202"
+                loading="lazy"
+                src="assets/safety/feed.jpg"
+                alt="Лента сообщества"
+            /></a>
+          </div>
+          <div class="spread">
+            <h2>Промосайт</h2>
+            <div>
+              <p>
+                Промосайт я спроектировал и разработал сам. На сетке из двенадцати колонок три
+                интерактивных блока объединяют покадровую анимацию персонажа, 3D-модель телефона и
+                векторную графику. При горизонтальной прокрутке линия «Безопасного маршрута»
+                связывает функции сервиса.
+              </p>
+              <a class="action" href="https://ilyasfaroudy.github.io/Faroudy_landing_3_MD_4/"
+                >Открыть промосайт <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
+          <a class="plate" href="assets/work/promo.webp"
+            ><img
+              width="2100"
+              height="924"
+              loading="lazy"
+              src="assets/work/promo.webp"
+              alt="Промосайт на ноутбуке и телефонах"
+          /></a>
+        </section>
+        <section class="chapter" id="result">
+          <div class="spread">
+            <h2>Результат</h2>
+            <div>
+              <p>
+                Мы собрали прототипы для телефона и компьютера, UI-кит и промоматериалы. В
+                прототипах можно проследить путь от выбора улицы до отправки сигнала. Вызов
+                экстренных служб остаётся проектным сценарием. Прототип не вызывает помощь.
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="caption">
-        <h2>От персонажа к SOS</h2>
-        <p>
-          На экранах знакомства розовый персонаж объясняет функции сервиса. В экстренном сценарии
-          остаётся только круг с надписью SOS. В прототипе для вызова помощи кнопку нужно удерживать
-          три секунды.
-        </p>
-      </div>
-      <section class="promo">
-        <div class="caption">
-          <h2>Промосайт</h2>
-          <p>
-            Промосайт я спроектировал и разработал сам. На сетке из двенадцати
-            колонок три интерактивных блока объединяют покадровую анимацию персонажа, 3D-модель
-            телефона и векторную графику. При горизонтальной прокрутке линия «Безопасного маршрута»
-            связывает функции сервиса.<br /><a
-              class="promo-link"
-              href="https://ilyasfaroudy.github.io/Faroudy_landing_3_MD_4/"
-              rel="noopener noreferrer"
-              target="_blank"
-              >Открыть промосайт ↗</a
-            >
-          </p>
-        </div>
-        <a class="zoom" href="assets/work/promo.webp"
-          ><img
-            alt="Лендинг на ноутбуке и телефонах"
-            height="924"
-            loading="lazy"
-            src="assets/work/promo.webp"
-            width="2100"
-        /></a>
-      </section>
       <div class="closing">
         <a class="next" href="project-sollar.html"><span>Следующий проект</span> SOLLAR</a>
         <div class="invitation">

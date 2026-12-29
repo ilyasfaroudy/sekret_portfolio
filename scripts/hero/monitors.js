@@ -119,17 +119,17 @@ function rounded(w, h, d, r, material) {
 }
 export function peripherals() {
   const group = new T.Group();
-  const shell = new T.MeshStandardMaterial({ color: 0x111318, metalness: 0.72, roughness: 0.26 });
+  const shell = new T.MeshStandardMaterial({ color: 0x0d0e11, metalness: 0.48, roughness: 0.51 });
   const keyMaterial = new T.MeshStandardMaterial({
-    color: 0x15171b,
-    metalness: 0.22,
-    roughness: 0.4,
+    color: 0x101115,
+    metalness: 0.11,
+    roughness: 0.64,
   });
-  const white = new T.MeshBasicMaterial({ color: 0xe0e9f6 });
+  const white = new T.MeshBasicMaterial({ color: 0x8892a6 });
   const keyboard = new T.Group();
   keyboard.position.set(-0.63, -2.71, 2.12);
   keyboard.rotation.set(0.22, 0, -0.035);
-  const base = rounded(4.6, 1.65, 0.13, 0.12, shell);
+  const base = rounded(4.6, 1.65, 0.17, 0.12, shell);
   base.rotation.x = -Math.PI / 2;
   keyboard.add(base);
   const deck = rounded(
@@ -140,83 +140,99 @@ export function peripherals() {
     new T.MeshStandardMaterial({ color: 0x050608, metalness: 0.45, roughness: 0.3 }),
   );
   deck.rotation.x = -Math.PI / 2;
-  deck.position.y = 0.09;
+  deck.position.y = 0.111;
   keyboard.add(deck);
   // Staggered compact layout, sculpted caps and individually lit legends.
-  const rows = ['1234567890-=', 'QWERTYUIOP[]', 'ASDFGHJKL;', 'ZXCVBNM,./'];
+  // Fourteen units per row, including the staggered modifier keys.
+  const rows = [
+    [...'1234567890-=', ['←', 2]],
+    [['⇥', 1.5], ...'QWERTYUIOP[]', ['', 0.5]],
+    [['', 1.75], ...'ASDFGHJKL;', ['↵', 2.25]],
+    [['↑', 2.25], ...'ZXCVBNM,./', ['↑', 1.75]],
+    [
+      ['', 1.25],
+      ['', 1.25],
+      ['', 1.25],
+      ['', 6],
+      ['', 1.25],
+      ['', 1],
+      ['', 1],
+      ['', 1],
+    ],
+  ];
   const legend = document.createElement('canvas');
   legend.width = 512;
   legend.height = 256;
   const ctx = legend.getContext('2d');
-  ctx.fillStyle = '#c3d2e8';
-  ctx.font = '20px monospace';
-  // One shared keycap and one indexed sheet of glyphs.
-  const key = rounded(0.278, 0.255, 0.085, 0.027, keyMaterial);
+  ctx.fillStyle = '#9da7b7';
+  ctx.font = 'bold 24px monospace';
+  const key = rounded(0.25, 0.241, 0.098, 0.03, keyMaterial);
+  const corners = key.geometry.attributes.position;
+  for (let i = 0; i < corners.count; i++) {
+    const taper = 1 - (corners.getZ(i) + 0.067) * 1.05;
+    corners.setXY(i, corners.getX(i) * taper, corners.getY(i) * taper);
+  }
+  key.geometry.computeVertexNormals();
   key.rotation.x = -Math.PI / 2;
-  const keys = new T.InstancedMesh(key.geometry, keyMaterial, rows.join('').length);
+  const keys = new T.InstancedMesh(key.geometry, keyMaterial, rows.flat().length);
   keyboard.add(keys);
   const positions = [],
     uvs = [],
     indices = [];
   let index = 0;
   rows.forEach((row, r) => {
-    [...row].forEach((letter, c) => {
-      const x = -1.96 + c * 0.315 + r * 0.045,
-        z = -0.56 + r * 0.3;
-      key.position.set(x, 0.165, z);
+    let edge = -2.135;
+    for (const token of row) {
+      const [letter, units] = Array.isArray(token) ? token : [token, 1];
+      const width = units * 0.305;
+      const x = edge + width / 2,
+        z = (r - 2) * 0.287;
+      edge += width;
+      key.scale.x = (width - 0.02) / 0.285;
+      key.position.set(x, 0.203, z);
       key.updateMatrix();
       keys.setMatrixAt(index, key.matrix);
       const u = (index % 16) / 16,
-        v = 1 - (Math.floor(index / 16) * 48) / 256,
-        n = index * 4;
-      for (const [a, b] of [
-        [0, 0],
-        [1, 0],
-        [0, 1],
-        [1, 1],
-      ]) {
-        positions.push(x + (a - 0.5) * 0.14, 0.229, z + (b - 0.5) * 0.15);
-        uvs.push(u + a / 16, v - (b * 48) / 256);
+        v = 1 - (Math.floor(index / 16) * 48) / 256;
+      if (letter) {
+        const n = positions.length / 3;
+        for (const [a, b] of [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+          [1, 1],
+        ]) {
+          positions.push(x + (a - 0.5) * 0.165, 0.272, z + (b - 0.5) * 0.187);
+          uvs.push(u + a / 16, v - (b * 48) / 256);
+        }
+        indices.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
+        ctx.fillText(letter, (index % 16) * 32 + 8, Math.floor(index / 16) * 48 + 32);
       }
-      indices.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
-      ctx.fillText(letter, (index % 16) * 32 + 9, Math.floor(index / 16) * 48 + 26);
       index++;
-    });
+    }
   });
   const tex = new T.CanvasTexture(legend);
   tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
   const glyphs = new T.BufferGeometry();
   glyphs.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   glyphs.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
   glyphs.setIndex(indices);
   keyboard.add(
     new T.Mesh(glyphs, new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })),
+    box(0.145, 0.013, 0.012, white, 1.86, 0.017, 0.844),
   );
-  for (const [x, w] of [
-    [-1.95, 0.4],
-    [-1.43, 0.4],
-    [-0.25, 1.75],
-    [1, 0.4],
-    [1.52, 0.4],
-    [1.98, 0.32],
-  ]) {
-    const cap = rounded(w, 0.24, 0.085, 0.025, keyMaterial);
-    cap.rotation.x = -Math.PI / 2;
-    cap.position.set(x, 0.165, 0.64);
-    keyboard.add(cap);
-  }
-  for (const x of [-2.22, 2.22]) keyboard.add(box(0.009, 0.012, 1.25, white, x, 0.1, 0));
-  const spill = new T.PointLight(0xc3d2e8, 2.4, 3, 2);
-  spill.position.set(0, 0.5, 0);
+  const spill = new T.PointLight(0xc3d2e8, 0.38, 2.9, 2);
+  spill.position.set(-0.35, 1.05, -0.17);
   keyboard.add(spill);
   group.add(keyboard);
   const mouse = new T.Group();
   mouse.position.set(2.81, -2.84, 2.08);
   mouse.rotation.set(0.18, 0.62, 0);
   const satin = new T.MeshStandardMaterial({
-    color: 0x393e47,
-    metalness: 0.27,
-    roughness: 0.46,
+    color: 0x17181c,
+    metalness: 0.14,
+    roughness: 0.58,
   });
   // A narrower waist near the switches and a higher palm rest at the rear.
   const shape = new T.SphereGeometry(1, 40, 24);
@@ -251,18 +267,34 @@ export function peripherals() {
     );
   }
   contour(seam, 0.013, gasket);
-  contour(edge, 0.007, led);
+  contour(edge, 0.006, white);
   const split = [];
   for (let j = 0; j <= 32; j++) {
     const a = (Math.PI * j) / 32;
     split.push(new T.Vector3(0.409 * Math.cos(a), 0.285 * Math.sin(a), 0));
   }
   contour(split, 0.009, gasket);
-  const wheel = new T.Mesh(new T.CylinderGeometry(0.093, 0.093, 0.115, 24), back);
+  const wheel = new T.Mesh(new T.CylinderGeometry(0.098, 0.098, 0.107, 32), gasket);
   wheel.rotation.z = Math.PI / 2;
-  wheel.position.set(0, 0.217, -0.255);
+  wheel.position.set(0, 0.224, -0.255);
+  const grip = new T.InstancedMesh(new T.BoxGeometry(0.012, 0.103, 0.015), back, 24);
+  for (let n = 0; n < 24; n++) {
+    const angle = (n * Math.PI) / 12;
+    grip.setMatrixAt(
+      n,
+      new T.Matrix4()
+        .makeRotationY(angle)
+        .setPosition(0.098 * Math.cos(angle), 0, -0.098 * Math.sin(angle)),
+    );
+  }
+  wheel.add(grip);
+  for (const side of [-1, 1]) {
+    const lip = new T.Mesh(new T.CylinderGeometry(0.096, 0.096, 0.008, 32), metal);
+    lip.position.y = side * 0.058;
+    wheel.add(lip);
+  }
   mouse.add(wheel);
-  const keyLight = new T.PointLight(0xdce6ff, 1.35, 2.1, 2);
+  const keyLight = new T.PointLight(0xdce6ff, 0.76, 2.1, 2);
   keyLight.position.set(-0.66, 0.82, -0.26);
   mouse.add(keyLight);
   group.add(mouse);
@@ -283,7 +315,8 @@ export function peripherals() {
       }
       void main(){
         vec3 ray=reflect(normalize(world-cameraPosition),vec3(0.,1.,0.));
-        float v=.23*reflection(vec3(-.65,-2.2,2.1),ray,32.)
+        float v=.12*reflection(vec3(-.63,-2.49,2.12),ray,58.)
+               +.075*reflection(vec3(2.81,-2.72,2.08),ray,96.)
                +.13*reflection(vec3(5.25,-.6,-.2),ray,90.)
                +.08*reflection(vec3(-5.,-.6,4.),ray,76.);
         gl_FragColor=vec4(vec3(.011)+v*vec3(.87,.91,1.),1.);

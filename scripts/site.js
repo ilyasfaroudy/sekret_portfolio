@@ -1097,16 +1097,34 @@ async function animateMarks() {
     }
     groups.set(container, { animations, visible: false });
   }
-  build(hero, 7800);
+  const period = 7200;
+  build(hero, period);
   build(footer, 12000);
+
+  // The same timeline carries both the opening and the sustained wave.
+  // Change only its speed, keeping the phase of every glyph continuous.
+  const title = groups.get(hero);
+  let frame = 0;
+  function pace() {
+    const elapsed = title.animations[0].currentTime || 0;
+    const t = Math.max(0, Math.min(1, (elapsed - 2 * period) / 1800));
+    const fast = period / (compact.matches ? 1850 : 1700);
+    const slow = compact.matches ? 0.92 : 1;
+    const rate = fast + (slow - fast) * t * t * (3 - 2 * t);
+    for (const animation of title.animations) {
+      if (animation.playbackRate !== rate) animation.playbackRate = rate;
+    }
+    frame = t < 1 ? requestAnimationFrame(pace) : 0;
+  }
   function sync() {
+    cancelAnimationFrame(frame);
+    if (title.visible && !reduceMotion.matches && !document.hidden) pace();
     for (const { animations, visible } of groups.values()) {
       for (const animation of animations) {
         if (reduceMotion.matches) {
           animation.cancel();
         } else if (visible && !document.hidden) {
-          animation.playbackRate = compact.matches ? 0.92 : 1;
-          animation.play();
+          if (animation.playState !== 'running') animation.play();
         } else if (animation.playState !== 'idle') animation.pause();
       }
     }

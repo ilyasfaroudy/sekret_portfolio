@@ -18,7 +18,7 @@
       ? 'COPY BRIEF'
       : 'СКОПИРОВАТЬ БРИФ'
     : english
-      ? 'Send brief'
+      ? 'Send inquiry'
       : 'Отправить бриф';
   button.textContent = submitText;
   if (pages) {
@@ -28,6 +28,19 @@
       ? 'Copy the brief and send it in Telegram. This site cannot send it automatically.'
       : 'Скопируйте бриф и отправьте его в Telegram. На этой версии сайта нет автоматической отправки.';
     button.before(note);
+  }
+  // Allow grouped amounts and either decimal separator. Keep the submitted
+  // amount as a decimal string so the original precision survives delivery.
+  function amountFor(value) {
+    if (!value) return '';
+    const parts = /^(\d+|[1-9]\d{0,2}([ ,.])\d{3}(?:\2\d{3})*)(?:([,.])(\d{1,2}))?$/.exec(value);
+    if (!parts) return null;
+    const [, whole, grouping, separator, fraction] = parts;
+    if (grouping && grouping === separator) return null;
+    const digits = whole.replace(/[ ,.]/g, '').replace(/^0+(?=\d)/, '');
+    const amount = digits + (fraction ? '.' + fraction : '');
+    if (digits.length > 12 || !/[1-9]/.test(amount)) return null;
+    return amount;
   }
   function errorFor(control) {
     const value = control.value.trim();
@@ -51,8 +64,14 @@
       return english
         ? 'Describe your project in at least 20 characters.'
         : 'Расскажите о проекте чуть подробнее. Нужно хотя бы 20 символов.';
-    if (control.name === 'budget' && value && !budgets.includes(value))
-      return english ? 'Choose a budget from the list.' : 'Выберите бюджет из списка.';
+    if (control.name === 'budget' && value) {
+      if (!english) return budgets.includes(value) ? '' : 'Выберите бюджет из списка.';
+      const amount = amountFor(value);
+      if (!amount) return 'Enter a positive amount, for example 2500 or 2500.50.';
+      if (form.elements.currency.value === 'JPY' && amount.includes('.'))
+        return 'Enter a whole amount in yen.';
+    }
+    if (control.name === 'currency' && !value) return 'Choose a currency.';
     return '';
   }
   function showError(control, error) {
@@ -74,6 +93,7 @@
     });
     const update = () => {
       if (control.name === 'telegram' && touched.has('email')) validate(form.elements.email);
+      if (control.name === 'currency' && touched.has('budget')) validate(form.elements.budget);
       if (touched.has(control.name)) validate(control);
       updateCount();
       if (!sending) {
@@ -101,6 +121,10 @@
     const payload = Object.fromEntries(
       controls.map((control) => [control.name, control.value.trim()]),
     );
+    if (english) {
+      payload.budget = amountFor(payload.budget);
+      if (!payload.budget) delete payload.currency;
+    }
     if (pages) {
       sending = true;
       button.disabled = true;
@@ -167,14 +191,14 @@
       touched.clear();
       controls.forEach((control) => showError(control, ''));
       updateCount();
-      button.textContent = english ? 'Brief sent' : 'Бриф отправлен';
+      button.textContent = english ? 'Inquiry sent' : 'Бриф отправлен';
       status.textContent = english
-        ? 'Thanks! I’ve received your brief.'
+        ? 'Thanks! I’ve received your inquiry.'
         : 'Спасибо! Я получил ваш бриф.';
     } catch (_) {
       button.textContent = submitText;
       status.textContent = english
-        ? 'Your brief didn’t go through. Please try again or message me on Telegram.'
+        ? 'Your inquiry didn’t go through. Please try again or message me on Telegram.'
         : 'Не удалось отправить бриф. Попробуйте ещё раз или напишите мне в Telegram.';
     } finally {
       clearTimeout(timeout);

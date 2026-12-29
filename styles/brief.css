@@ -1,0 +1,19 @@
+#contact .brief-submit {
+  min-height: 56px;
+  min-width: min(100%, 12em);
+  padding: 14px 28px;
+  font-size: clamp(18px, 1.35vw, 24px);
+  font-weight: 500;
+  border-color: #fff;
+  background-color: #ffffff14;
+}
+
+#contact .brief-field {
+  min-width: 0;
+}
+
+@media (max-width: 540px) {
+  #contact .brief-submit {
+    width: 100%;
+  }
+}

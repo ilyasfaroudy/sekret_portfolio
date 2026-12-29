@@ -751,16 +751,13 @@ header nav {
   min-height: 530px;
   isolation: isolate;
 }
-/* The grid is a flat print behind the glass, independent of camera movement. */
+/* Broken spans follow the display edges; keep a single physical stroke. */
 #scene {
-  --cell: calc((100vw - 2 * var(--pad)) / 12);
-  background:
-    linear-gradient(90deg, #c5cbda18 1px, transparent 1px) center / var(--cell) 100%,
-    linear-gradient(#c5cbda18 1px, transparent 1px) center / 100% var(--cell);
+  background: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 500' preserveAspectRatio='none'%3E%3Cpath d='M34 0V320M145 0V500M264 65V460M422 0V190M475 190V500M578 0V320M641 86V450M707 0V390M850 0V500M953 125V500M0 65H264M422 86H1000M0 151H422M264 190H707M707 211H1000M145 254H475M850 276H1000M0 320H641M641 390H1000M34 418H264M475 450H850' stroke='%23b3baca' opacity='.125' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
 }
 @media (max-width: 850px) {
   #scene {
-    --cell: calc((100vw - 2 * var(--pad)) / 6);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 900' preserveAspectRatio='none'%3E%3Cpath d='M44 0V368M125 0V900M250 145V900M375 0V760M457 260V900M0 145H250M125 286H500M0 354H250M250 408H500M0 477H375M250 580H500M0 657H250M125 706H500M0 809H457' stroke='%23b3baca' opacity='.125' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
   }
 }
 .station h1,
@@ -3403,4 +3400,12 @@ button:not(:disabled):is(.pressed, :active) {
 .work-title .wave-word > em {
   text-rendering: geometricPrecision;
   transition: font-weight 0.36s cubic-bezier(0.25, 0.55, 0.3, 1);
+}
+#about .word {
+  mask-image: linear-gradient(90deg, black 28%, #0005 53%);
+}
+@media (max-width: 850px) {
+  #about .word {
+    mask-image: linear-gradient(black, #0005 45%);
+  }
 }
