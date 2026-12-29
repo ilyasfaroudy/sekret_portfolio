@@ -13,16 +13,27 @@
   const labels = ru
     ? ['Уменьшить', 'Увеличить', 'Вписать', 'Закрыть']
     : ['Zoom out', 'Zoom in', 'Fit', 'Close'];
-  [minus, plus, fit, close].forEach((el, i) => el.setAttribute('aria-label', labels[i]));
+  [minus, plus, fit, close].forEach((el, i) => {
+    el.className = 'brief-submit';
+    el.setAttribute('aria-label', labels[i]);
+  });
   fit.textContent = labels[2];
   let scale, source;
   function zoom(next) {
+    if (next === 1) image.style.width = '1px';
     const { clientWidth: w, clientHeight: h } = box;
     const x = (box.scrollLeft + w / 2) / box.scrollWidth,
       y = (box.scrollTop + h / 2) / box.scrollHeight;
     scale = Math.max(1, Math.min(next, 16));
-    image.style.width = Math.min(w, (h * source.width) / source.height) * scale + 'px';
+    image.style.width =
+      Math.min(
+        w - 1,
+        ((h - 1) * Number(source.getAttribute('width'))) / Number(source.getAttribute('height')),
+      ) *
+        scale +
+      'px';
     box.scrollTo(box.scrollWidth * x - w / 2, box.scrollHeight * y - h / 2);
+    if ((scale === 1 && document.activeElement === minus) || (scale === 16 && document.activeElement === plus)) fit.focus();
     minus.disabled = scale === 1;
     plus.disabled = scale === 16;
   }
@@ -50,9 +61,11 @@
     viewer.querySelector('span').textContent = image.alt = source.alt;
     image.src = el.href;
     image.style.aspectRatio = source.getAttribute('width') + '/' + source.getAttribute('height');
+    minus.disabled = true;
+    plus.disabled = false;
     viewer.showModal();
     zoom(1);
-    if (!reduced.matches && el.classList.contains('plane')) {
+    if (!reduced.matches && el.closest('.rail')) {
       const a = source.getBoundingClientRect(),
         b = image.getBoundingClientRect();
       const dx = a.x + a.width / 2 - b.x - b.width / 2,
@@ -65,7 +78,7 @@
               dx +
               'px,' +
               dy +
-              'px) matrix(.96,-.3,.65,.52,0,0) scale(' +
+              'px) skewY(19deg) scale(' +
               source.width / b.width +
               ',' +
               source.height / b.height +
@@ -85,126 +98,105 @@
         open(el);
       }),
   );
-  const atlas = document.querySelector('.atlas');
-  if (!atlas) return;
-  const tabs = [...atlas.querySelectorAll('.switch button')],
-    groups = [...atlas.querySelectorAll('.journey')];
-  let active = 0,
-    left = 0,
-    right = 0,
-    waist = 0,
-    frame;
-  function paint() {
-    const w = tabs[0].getBoundingClientRect().width,
-      r = 26;
-    const a = left * w + r,
-      b = (right + 1) * w - r,
-      m = (a + b) / 2,
-      k = waist * 17,
-      c = Math.min(40, (b - a) / 4);
-    atlas
-      .querySelector('path')
-      .setAttribute(
-        'd',
-        [
-          'M',
-          a,
-          0,
-          'C',
-          m,
-          0,
-          m - c,
-          k,
-          m,
-          k,
-          'S',
-          m,
-          0,
-          b,
-          0,
-          'a26 26 0 0 1 0 52',
-          'C',
-          m,
-          52,
-          m + c,
-          52 - k,
-          m,
-          52 - k,
-          'S',
-          m,
-          52,
-          a,
-          52,
-          'a26 26 0 0 1 0 -52',
-        ].join(' '),
-      );
-  }
-  new ResizeObserver(paint).observe(tabs[0]);
-  function select(index) {
-    cancelAnimationFrame(frame);
-    const start = performance.now(),
-      l = left,
-      r = right,
-      k = waist;
-    active = index;
-    groups.forEach((g, i) => {
-      g.hidden = i !== index;
-      tabs[i].setAttribute('aria-pressed', String(i === index));
+  const rail = document.querySelector('.rail');
+  if (!rail) return;
+  const sheets = [...rail.children],
+    count = sheets.length;
+  const [prev, next, read] = document.querySelectorAll('.controls button');
+  const legend = document.querySelector('.legend');
+  const narrow = matchMedia('(max-width:660px)');
+  let current = 5;
+  const cycle = (n) => ((n % count) + count) % count;
+  function layout(offset = 0) {
+    const small = narrow.matches;
+    // One unit is the width of the selected sheet. Recycle the far end of the row.
+    sheets.forEach((sheet, i) => {
+      const d = cycle(i - current + count / 2) - count / 2;
+      const moving = d + offset;
+      const dist = Math.abs(moving),
+        side = Math.sign(moving);
+      const lift = Math.max(0, 1 - dist);
+      const x =
+        side *
+        ((small ? 0.595 : 0.8) * Math.min(1, dist) +
+          (small ? 0.048 : 0.112) * Math.max(0, dist - 1));
+      const y =
+        -side *
+          ((small ? 0.27 : 0.205) * Math.min(1, dist) +
+            (small ? 0.048 : 0.064) * Math.max(0, dist - 1)) +
+        0.045 * lift;
+      const base = small ? 0.43 : 0.57;
+      const wrapped = Math.abs(Number(sheet.dataset.pos) - d) > count / 2;
+      if (wrapped) sheet.classList.add('wrap');
+      sheet.dataset.pos = d;
+      sheet.style.setProperty('--x', 100 * x + '%');
+      sheet.style.setProperty('--y', (100 * y) / 0.5625 + '%');
+      sheet.style.setProperty('--size', base + (1 - base) * lift);
+      sheet.style.setProperty('--tone', Math.max(0.63, 1 - dist * 0.06));
+      sheet.style.zIndex = String(20 - Math.round(2 * moving) + (dist < 0.5 ? 30 : 0));
+      sheet.setAttribute('aria-current', String(i === current));
+      if (wrapped)
+        requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.remove('wrap')));
     });
-    function tick(now) {
-      const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 445));
-      const u = t * t * (3 - 2 * t),
-        lead = 1 - (1 - u) ** 2,
-        trail = u * u;
-      left = l + (index - l) * (index < l ? lead : trail);
-      right = r + (index - r) * (index > r ? lead : trail);
-      waist = k * (1 - u) + Math.sin(Math.PI * u) * Math.min(1, Math.abs(index - (l + r) / 2));
-      paint();
-      if (t < 1) frame = requestAnimationFrame(tick);
-    }
-    tick(start);
   }
-  function arrows(buttons) {
-    buttons.forEach(
-      (el, i) =>
-        (el.onkeydown = (e) => {
-          if (!['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
-          e.preventDefault();
-          const next =
-            buttons[(i + (/Right|Down/.test(e.key) ? 1 : buttons.length - 1)) % buttons.length];
-          next.focus();
-          next.click();
-        }),
-    );
+  function select(n) {
+    current = cycle(n);
+    const s = sheets[current];
+    legend.querySelector('small').textContent = s.dataset.kind;
+    legend.querySelector('h3').textContent = s.firstElementChild.alt;
+    legend.querySelector('p').textContent = s.dataset.copy;
+    layout();
   }
-  tabs.forEach((tab, i) => (tab.onclick = () => select(i)));
-  arrows(tabs);
-  groups.forEach((g) => {
-    const planes = [...g.querySelectorAll('.plane')],
-      rows = [...g.querySelectorAll('button[aria-pressed]')];
-    let selected = 0;
-    function choose(i) {
-      selected = i;
-      planes.forEach((el, j) => {
-        el.classList.toggle('current', i === j);
-        rows[j].setAttribute('aria-pressed', String(i === j));
-      });
-    }
-    rows.forEach((el, i) => (el.onclick = () => choose(i)));
-    arrows(rows);
-    planes.forEach((el, i) => el.addEventListener('click', () => choose(i), true));
-    g.querySelector('.action').onclick = () => open(planes[selected]);
-    choose(0);
-  });
-  let origin;
-  atlas.ontouchstart = (e) => {
-    origin = e.touches.length === 1 ? e.touches[0] : null;
+  select(current);
+  narrow.addEventListener('change', () => layout());
+  prev.onclick = () => select(current - 1);
+  next.onclick = () => select(current + 1);
+  read.onclick = () => open(sheets[current]);
+  rail.onkeydown = (e) => {
+    if (e.key === 'ArrowRight') select(current + 1);
+    else if (e.key === 'ArrowLeft') select(current - 1);
+    else if (e.key === 'Home') select(0);
+    else if (e.key === 'End') select(count - 1);
+    else if (e.key === 'Enter' || e.key === ' ') read.click();
+    else return;
+    e.preventDefault();
   };
-  atlas.ontouchend = (e) => {
-    if (!origin) return;
-    const end = e.changedTouches[0],
-      dx = end.clientX - origin.clientX;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(end.clientY - origin.clientY) * 1.5)
-      select((active + (dx < 0 ? 1 : 2)) % 3);
+  let start,
+    dragged = false;
+  rail.ondragstart = (e) => e.preventDefault();
+  rail.onpointerdown = (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    dragged = false;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId };
   };
+  function delta(e) {
+    return e.clientX - start.x - 0.46 * (e.clientY - start.y);
+  }
+  rail.onpointermove = (e) => {
+    if (!start || start.id !== e.pointerId) return;
+    const dx = delta(e);
+    if (!dragged && Math.abs(dx) < 8) return;
+    dragged = true;
+    rail.setPointerCapture(e.pointerId);
+    rail.classList.add('dragging');
+    layout(Math.max(-1, Math.min(1, dx / (rail.clientWidth * 0.22))));
+  };
+  rail.onpointerup = rail.onpointercancel = (e) => {
+    if (!start || start.id !== e.pointerId) return;
+    const dx = delta(e);
+    rail.classList.remove('dragging');
+    if (dragged)
+      select(current + (e.type === 'pointerup' && Math.abs(dx) > 24 ? -Math.sign(dx) : 0));
+    start = null;
+  };
+  sheets.forEach(
+    (sheet, i) =>
+      (sheet.onclick = (e) => {
+        e.preventDefault();
+        if (dragged && e.detail) return;
+        rail.focus({ preventScroll: true });
+        select(i);
+        open(sheet);
+      }),
+  );
 })();
