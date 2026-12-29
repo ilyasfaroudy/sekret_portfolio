@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <title>Women Safety · Identity and interfaces — SEKRET DESIGN</title>
+    <title>Women’s Safety · UX/UI — SEKRET DESIGN</title>
     <style>
       @view-transition {
         navigation: auto;
@@ -15,13 +15,13 @@
     <link href="styles/site.css" rel="stylesheet" />
     <script defer="" src="scripts/site.js"></script>
     <meta
-      content="A concept for a safety app with neighbourhood maps, group chats and an SOS button. I led a team of four, explained the thinking behind the visual concept and helped design the interface."
+      content="How we designed a neighbourhood map, route planner and SOS interaction for mobile and web prototypes."
       name="description"
     />
-    <meta content="Women Safety · Identity and interfaces — SEKRET DESIGN" property="og:title" />
+    <meta content="Women’s Safety · UX/UI — SEKRET DESIGN" property="og:title" />
     <meta content="website" property="og:type" />
     <meta
-      content="A concept for a safety app with neighbourhood maps, group chats and an SOS button. I led a team of four, explained the thinking behind the visual concept and helped design the interface."
+      content="How we designed a neighbourhood map, route planner and SOS interaction for mobile and web prototypes."
       property="og:description"
     />
     <meta
@@ -33,15 +33,9 @@
       property="og:url"
     />
     <meta content="en_US" property="og:locale" />
-    <meta
-      content="Women Safety · Identity and interfaces — SEKRET DESIGN"
-      property="og:image:alt"
-    />
+    <meta content="Women’s Safety · UX/UI — SEKRET DESIGN" property="og:image:alt" />
     <meta content="summary_large_image" name="twitter:card" />
-    <link
-      href="https://sekretportfolioforms.vercel.app/en-project-safety.html"
-      rel="canonical"
-    />
+    <link href="https://sekretportfolioforms.vercel.app/en-project-safety.html" rel="canonical" />
     <link
       href="https://sekretportfolioforms.vercel.app/project-safety.html"
       hreflang="ru"
@@ -52,6 +46,8 @@
       hreflang="en"
       rel="alternate"
     />
+    <link href="styles/safety.css" rel="stylesheet" />
+    <script defer src="scripts/safety.js"></script>
   </head>
   <body class="case" data-case="safety" id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -63,99 +59,269 @@
         ><a href="en-index.html#contact">Contact</a>
       </nav>
       <a href="project-safety.html" hreflang="ru" id="locale">RU</a>
-      <a class="cta" href="en-index.html#contact">Start a brief</a>
+      <a class="cta" href="en-index.html#contact">Start a project</a>
     </header>
     <main id="main">
       <section class="lead cover" style="--photo: url(../assets/work/promo.webp); --title: 10vw">
         <div>
           <a href="en-index.html#work">← Back</a>
           <div aria-hidden="true" class="slice"></div>
-          <h1>Women Safety</h1>
+          <h1>Women’s Safety</h1>
           <p>
-            A concept for a safety app with neighbourhood maps, group chats and an SOS button. I led a team
-            of four, explained the thinking behind the visual concept and helped design the
-            interface.
+            A mobile and web concept for planning a walk home after dark and sharing your location
+            with someone you trust.
           </p>
+          <a class="action" href="en-project-safety-research.html"
+            >Explore the research <span aria-hidden="true">↗</span></a
+          >
         </div>
       </section>
-
-      <div class="overview">
-        <div class="images board row0">
-          <a class="zoom" href="assets/work/ws-board.webp" style="--ratio: 0.69996"
+      <div class="story">
+        <section class="chapter" id="project">
+          <div class="spread">
+            <h2>The project</h2>
+            <div>
+              <p>
+                After a late shift, the shortest walk home might cut through an unfamiliar
+                courtyard. We wanted people to compare street lighting and decide in advance who to
+                share their route with.
+              </p>
+              <p>
+                I led a team of four, presented the rationale for our visual direction and worked on
+                the interface. Together we defined the roles, mapped the screens and built
+                prototypes in Figma.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="chapter" id="research">
+          <div class="spread">
+            <h2>Research</h2>
+            <div>
+              <p>
+                We looked at the same walk from two perspectives. The person walking needs to send
+                an alert quickly. The operator needs a location. We also mapped how a contributor
+                prepares posts for the community.
+              </p>
+              <a class="action" href="en-project-safety-research.html"
+                >Explore the research <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
+          <div class="duo">
+            <a class="plate" href="assets/safety/help.png"
+              ><img
+                width="1920"
+                height="1080"
+                loading="lazy"
+                src="assets/safety/help.png"
+                alt="From the SOS button to the alert" /></a
+            ><a class="plate" href="assets/safety/route.png"
+              ><img
+                width="1920"
+                height="1080"
+                loading="lazy"
+                src="assets/safety/route.png"
+                alt="Route planning screen map"
+            /></a>
+          </div>
+        </section>
+        <section class="chapter" id="interface">
+          <div class="spread">
+            <h2>From need to screen</h2>
+            <div>
+              <p>
+                How do you compare two ways home? The map shows street lighting and neighbourhood
+                ratings. Route preferences let you favour busier streets and avoid poorly lit areas.
+              </p>
+            </div>
+          </div>
+          <a class="plate feature" href="assets/work/ws-map.webp"
             ><img
-              alt="Team presentation with interfaces and credits"
-              height="5486"
+              width="1440"
+              height="1028"
               loading="lazy"
-              src="assets/work/ws-board.webp"
-              width="3840"
+              src="assets/work/ws-map.webp"
+              alt="Neighbourhood map and layer controls"
           /></a>
-        </div>
-        <div class="detail">
-          <a class="zoom" href="assets/work/ws-steps.webp" style="--ratio: 2.07194"
+          <div class="spread">
+            <h2>Three seconds</h2>
+            <div>
+              <p>
+                During an emergency, looking up a contact or typing an address takes time. In the
+                prototype, you hold SOS for three seconds. The flow pairs the alert with your
+                location, uses vibration to confirm it and includes a way to cancel.
+              </p>
+            </div>
+          </div>
+          <div class="duo">
+            <a class="plate" href="assets/work/ws-alarm.webp"
+              ><img
+                width="1440"
+                height="1028"
+                loading="lazy"
+                src="assets/work/ws-alarm.webp"
+                alt="SOS in light mode" /></a
+            ><a class="plate" href="assets/work/ws-night.webp"
+              ><img
+                width="1440"
+                height="1028"
+                loading="lazy"
+                src="assets/work/ws-night.webp"
+                alt="SOS in dark mode"
+            /></a>
+          </div>
+        </section>
+        <section class="chapter" id="visual">
+          <div class="spread">
+            <h2>Character and UI kit</h2>
+            <div>
+              <p>
+                A pink circle smiles and waves during onboarding. On the SOS screen only the shape
+                remains, drawing attention to the action and how long to hold it.
+              </p>
+              <p>
+                We used atomic design to build an extensive UI kit. An icon and a label form a menu
+                item. The items make up a sidebar that stays in place as you switch between the map
+                and SOS.
+              </p>
+            </div>
+          </div>
+          <div class="duo">
+            <a class="plate" href="assets/work/ws-mascot.webp"
+              ><img
+                width="1385"
+                height="982"
+                loading="lazy"
+                src="assets/work/ws-mascot.webp"
+                alt="The welcome screen" /></a
+            ><video
+              class="loop orb-safety"
+              muted
+              loop
+              playsinline
+              preload="none"
+              data-src="assets/work/orb-safety.mp4"
+              poster="assets/work/orb-safety.webp"
+              aria-hidden="true"
+            ></video>
+          </div>
+        </section>
+        <section class="chapter" id="screens">
+          <div class="spread">
+            <h2>On mobile</h2>
+            <div>
+              <p>
+                The first few screens introduce the map, routes and conversations. The dark theme
+                carries through from the map to SOS, the community feed and profile settings.
+              </p>
+            </div>
+          </div>
+          <a class="plate" href="assets/work/ws-steps.webp"
             ><img
-              alt="Four mobile onboarding screens"
+              width="1440"
               height="695"
               loading="lazy"
               src="assets/work/ws-steps.webp"
-              width="1440" /></a
-          ><a class="zoom" href="assets/work/ws-night.webp" style="--ratio: 1.40078"
+              alt="Mobile onboarding" /></a
+          ><a class="plate" href="assets/work/ws-themes.webp"
             ><img
-              alt="Dark mode SOS screen"
-              height="1028"
+              width="1440"
+              height="733"
               loading="lazy"
-              src="assets/work/ws-night.webp"
-              width="1440" /></a
-          ><video
-            aria-hidden="true"
-            autoplay=""
-            class="loop orb-safety"
-            data-src="assets/work/orb-safety.mp4"
-            height="480"
-            loop=""
-            muted=""
-            playsinline=""
-            poster="assets/work/orb-safety.webp"
-            preload="none"
-            width="480"
-          ></video>
-        </div>
+              src="assets/work/ws-themes.webp"
+              alt="Map, SOS, community and profile in dark mode"
+          /></a>
+        </section>
+        <section class="chapter" id="promo">
+          <div class="spread">
+            <h2>Campaign and motion</h2>
+            <div>
+              <p>
+                Each campaign image focuses on one feature. The route extends beyond the map, while
+                the phone animation brings the SOS button into focus.
+              </p>
+            </div>
+          </div>
+          <div class="campaign">
+            <a class="plate" href="assets/safety/laptop.jpg"
+              ><img
+                width="1920"
+                height="1202"
+                loading="lazy"
+                src="assets/safety/laptop.jpg"
+                alt="Planning a route" /></a
+            ><video
+              class="loop depth"
+              aria-label="Animated iPhone mockup"
+              muted
+              playsinline
+              loop
+              controls
+              preload="none"
+              width="1080"
+              height="1920"
+              poster="assets/safety/iphone.jpg"
+              data-src="assets/safety/iphone.mp4"
+            ></video>
+          </div>
+          <div class="duo">
+            <a class="plate" href="assets/safety/layers.jpg"
+              ><img
+                width="1920"
+                height="1202"
+                loading="lazy"
+                src="assets/safety/layers.jpg"
+                alt="Neighbourhood map campaign" /></a
+            ><a class="plate" href="assets/safety/feed.jpg"
+              ><img
+                width="1920"
+                height="1202"
+                loading="lazy"
+                src="assets/safety/feed.jpg"
+                alt="Community feed"
+            /></a>
+          </div>
+          <div class="spread">
+            <h2>The landing page</h2>
+            <div>
+              <p>
+                I designed and built the landing page. Three interactive sections on a twelve-column
+                grid combine frame-by-frame character animation, a 3D phone and vector graphics. As
+                you scroll horizontally, a route line connects the features.
+              </p>
+              <a class="action" href="https://ilyasfaroudy.github.io/Faroudy_landing_3_MD_4/"
+                >Visit the landing page <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
+          <a class="plate" href="assets/work/promo.webp"
+            ><img
+              width="2100"
+              height="924"
+              loading="lazy"
+              src="assets/work/promo.webp"
+              alt="Landing page on laptop and phones"
+          /></a>
+        </section>
+        <section class="chapter" id="result">
+          <div class="spread">
+            <h2>Outcome</h2>
+            <div>
+              <p>
+                We produced mobile and desktop prototypes, a UI kit and campaign materials. The
+                prototypes illustrate the journey from choosing a street to sending an alert. The
+                SOS interaction is a simulation and cannot summon help.
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="caption">
-        <h2>From character to SOS</h2>
-        <p>
-          A pink character introduces the service. In the emergency flow, only the circle and SOS
-          label remain. The prototype asks the user to hold the button for three seconds.
-        </p>
-      </div>
-      <section class="promo">
-        <div class="caption">
-          <h2>Promo site</h2>
-          <p>
-            I designed and built the promo site. Three interactive panels on a
-            twelve-column grid combine frame-by-frame character animation, a 3D phone and vector
-            graphics. A horizontal scroll traces the Safe Route between features.<br /><a
-              class="promo-link"
-              href="https://ilyasfaroudy.github.io/Faroudy_landing_3_MD_4/"
-              rel="noopener noreferrer"
-              target="_blank"
-              >View promo site ↗</a
-            >
-          </p>
-        </div>
-        <a class="zoom" href="assets/work/promo.webp"
-          ><img
-            alt="Landing page on laptop and phones"
-            height="924"
-            loading="lazy"
-            src="assets/work/promo.webp"
-            width="2100"
-        /></a>
-      </section>
       <div class="closing">
         <a class="next" href="en-project-sollar.html"><span>Next project</span> SOLLAR</a>
         <div class="invitation">
           <p>Discuss your project</p>
-          <a class="request" href="en-index.html#contact">Start a brief</a>
+          <a class="request" href="en-index.html#contact">Start a project</a>
         </div>
       </div>
     </main>
