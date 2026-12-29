@@ -13,7 +13,7 @@
     <link href="assets/sekret_main_logo_half.svg" rel="icon" />
     <link rel="expect" href="#main" blocking="render" />
     <link href="styles/site.css" rel="stylesheet" />
-    <script defer="" src="scripts/site.js"></script>
+
     <meta
       content="Three role models, an app map and user flows for SOS, route planning and subscriptions in Women’s Safety."
       name="description"
@@ -51,6 +51,7 @@
     />
     <link href="styles/safety.css" rel="stylesheet" />
     <script defer src="scripts/safety.js"></script>
+    <script defer src="scripts/site.js"></script>
   </head>
   <body class="case" data-case="safety" id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -65,271 +66,287 @@
       <a class="cta" href="en-index.html#contact">Start a project</a>
     </header>
     <main id="main">
-      <div class="story study">
-        <div class="studyhead">
-          <a href="en-project-safety.html">← Women’s Safety</a>
+      <div class="folio study">
+        <a href="en-project-safety.html">← Back</a>
+        <div class="mast">
           <h1>Research</h1>
-          <div class="toc" role="navigation">
-            <a href="#scope">Scope</a><a href="#people">Roles</a><a href="#structure">App map</a
-            ><a href="#flows">Flows</a><a href="#findings">Findings</a>
-          </div>
+          <a class="request brief-submit" href="#flows">User flow &amp; Task flow</a>
         </div>
-        <section class="chapter" id="scope">
-          <div class="spread">
-            <h2>Walking home</h2>
-            <div>
-              <p>
-                Imagine walking through an unfamiliar area after class. How would you find a better
-                lit street, share your route with a friend and send your location if you felt
-                unsafe?
-              </p>
-              <p>
-                We built three personas, empathy maps and needs matrices. We then broke tasks into
-                steps and mapped them to screens. These assumptions still need to be tested through
-                interviews and prototype sessions.
-              </p>
-            </div>
-          </div>
-        </section>
-        <section class="chapter" id="people">
-          <div class="spread">
-            <h2>Three roles</h2>
-            <div>
-              <p>
-                We designed for women aged 18 to 26 in large Russian cities, particularly students
-                and people starting their careers. We also considered the people who would respond
-                to alerts and contribute to the community.
-              </p>
-            </div>
-          </div>
-          <div class="role">
-            <h3>Walker</h3>
+        <section id="people">
+          <div class="notes">
+            <h2>User personas</h2>
             <p>
-              She finishes a late shift. The shortcut crosses several courtyards and a friend is
-              waiting to hear from her. She needs a choice of routes and a way to share the one she
-              picks.
+              We designed for women aged 18–26 in large Russian cities, especially students and
+              early-career professionals. We also considered two supporting roles, the support
+              operator and the community contributor.
             </p>
-            <a class="plate" href="assets/safety/walker.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/walker.png"
-                alt="Needs matrix · Walker"
-            /></a>
-          </div>
-          <div class="role">
-            <h3>Support operator</h3>
             <p>
-              The operator needs to locate the person who sent the alert. To avoid relying on a
-              typed address, the SOS flow includes location data automatically.
+              Each empathy map captures our assumptions about how a persona might behave. We used
+              these hypotheses to decide which actions each role would need.
             </p>
-            <a class="plate" href="assets/safety/operator.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/operator.png"
-                alt="Needs matrix · Support operator"
-            /></a>
           </div>
-          <div class="role">
-            <h3>Contributor</h3>
-            <p>
-              A contributor prepares articles and podcasts and follows audience reactions. The
-              community section supports drafts, publishing and discussion.
-            </p>
-            <a class="plate" href="assets/safety/author.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/author.png"
-                alt="Needs matrix · Contributor"
-            /></a>
+          <div class="personas">
+            <article>
+              <h3>Primary user</h3>
+              <p>
+                She walks home alone after work and wants to find a well-lit street and share her
+                route with a friend.
+              </p>
+              <dl>
+                <dt>Says</dt>
+                <dd>Wants to tell her friends about the app.</dd>
+                <dt>Thinks</dt>
+                <dd>Weighs the free features against a subscription.</dd>
+                <dt>Does</dt>
+                <dd>Tries sharing a live route.</dd>
+                <dt>Feels</dt>
+                <dd>Feels less worried about her friend.</dd>
+              </dl>
+              <a class="plate" href="assets/safety/walker.png"
+                ><img
+                  draggable="false"
+                  alt="Needs matrix · Primary user"
+                  src="assets/safety/walker.png"
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+              /></a>
+            </article>
+            <article>
+              <h3>Support operator</h3>
+              <p>
+                When an alert comes in, the operator needs the sender’s coordinates to locate them.
+              </p>
+              <dl>
+                <dt>Says</dt>
+                <dd>Values being able to help others.</dd>
+                <dt>Thinks</dt>
+                <dd>Wonders whether the servers will hold up.</dd>
+                <dt>Does</dt>
+                <dd>Responds to requests for help.</dd>
+                <dt>Feels</dt>
+                <dd>Takes pride in helping others.</dd>
+              </dl>
+              <a class="plate" href="assets/safety/operator.png"
+                ><img
+                  draggable="false"
+                  alt="Needs matrix · Support operator"
+                  src="assets/safety/operator.png"
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+              /></a>
+            </article>
+            <article>
+              <h3>Contributor</h3>
+              <p>
+                Creates articles and podcasts and needs to revisit drafts before publishing and
+                follow reader feedback.
+              </p>
+              <dl>
+                <dt>Says</dt>
+                <dd>Wants to help others.</dd>
+                <dt>Thinks</dt>
+                <dd>Considers how an article might help readers.</dd>
+                <dt>Does</dt>
+                <dd>Reads comments and other contributors’ work.</dd>
+                <dt>Feels</dt>
+                <dd>Enjoys helping readers.</dd>
+              </dl>
+              <a class="plate" href="assets/safety/author.png"
+                ><img
+                  draggable="false"
+                  alt="Needs matrix · Contributor"
+                  src="assets/safety/author.png"
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+              /></a>
+            </article>
           </div>
         </section>
-        <section class="chapter" id="structure">
-          <div class="spread">
-            <h2>App map</h2>
-            <div>
-              <p>
-                Five sections serve different needs. The map helps you explore an area, the route
-                planner helps you choose a path and SOS lets you signal for help. Discussions live
-                in Community, while contacts and privacy controls live in Profile. The original
-                diagrams are in Russian.
-              </p>
-            </div>
-          </div>
-          <div class="duo">
-            <a class="plate" href="assets/safety/architecture.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/architecture.png"
-                alt="App architecture" /></a
-            ><a class="plate" href="assets/safety/sections.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/sections.png"
-                alt="How sections connect"
-            /></a>
-          </div>
-        </section>
-        <section class="chapter" id="flows">
-          <div class="spread">
-            <h2>User journeys</h2>
-            <div>
-              <p>
-                A task flow traces one path to a goal. A user flow includes decisions and setbacks
-                such as a declined payment. Screen maps show the controls and states at each step.
-              </p>
-            </div>
-          </div>
-          <div class="atlas">
-            <div class="switch">
-              <svg aria-hidden="true"><path /></svg><button aria-pressed="true">SOS</button
-              ><button aria-pressed="false">Route</button
-              ><button aria-pressed="false">Premium</button>
-            </div>
-            <div class="journey">
-              <div class="planes">
-                <a class="plate plane" href="assets/safety/help.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/help.png"
-                    alt="Sending an SOS" /></a
-                ><a class="plate plane" href="assets/safety/alarm.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/alarm.png"
-                    alt="Hold and cancel" /></a
-                ><a class="plate plane" href="assets/safety/contacts.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/contacts.png"
-                    alt="History and contacts"
-                /></a>
-              </div>
-              <div class="choices">
-                <p>
-                  Follow a single path from holding the button to sending the alert. The screen map
-                  also covers cancellation and retrying.
-                </p>
-                <button aria-pressed="true">Sending an SOS</button
-                ><button aria-pressed="false">Hold and cancel</button
-                ><button aria-pressed="false">History and contacts</button
-                ><button class="action">Open diagram ↗</button>
-              </div>
-            </div>
-            <div class="journey" hidden>
-              <div class="planes">
-                <a class="plate plane" href="assets/safety/walk.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/walk.png"
-                    alt="Planning a route" /></a
-                ><a class="plate plane" href="assets/safety/route.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/route.png"
-                    alt="Route preferences" /></a
-                ><a class="plate plane" href="assets/safety/district.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/district.png"
-                    alt="Map markers"
-                /></a>
-              </div>
-              <div class="choices">
-                <p>
-                  Set a destination, choose which streets to avoid and decide who can follow the
-                  route.
-                </p>
-                <button aria-pressed="true">Planning a route</button
-                ><button aria-pressed="false">Route preferences</button
-                ><button aria-pressed="false">Map markers</button
-                ><button class="action">Open diagram ↗</button>
-              </div>
-            </div>
-            <div class="journey" hidden>
-              <div class="planes">
-                <a class="plate plane" href="assets/safety/premium.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/premium.png"
-                    alt="Choosing Premium" /></a
-                ><a class="plate plane" href="assets/safety/payment.png"
-                  ><img
-                    width="1810"
-                    height="2342"
-                    loading="lazy"
-                    src="assets/safety/payment.png"
-                    alt="Sign-in and payment" /></a
-                ><a class="plate plane" href="assets/safety/profile.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/profile.png"
-                    alt="Profile settings"
-                /></a>
-              </div>
-              <div class="choices">
-                <p>
-                  The short task flow assumes payment succeeds. The full user flow shows when to
-                  sign in and how to switch methods after a failed payment.
-                </p>
-                <button aria-pressed="true">Choosing Premium</button
-                ><button aria-pressed="false">Sign-in and payment</button
-                ><button aria-pressed="false">Profile settings</button
-                ><button class="action">Open diagram ↗</button>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section class="chapter" id="findings">
-          <div class="spread">
-            <h2>Design decisions</h2>
-            <div>
-              <p>
-                Planning involves comparison, so lighting and rating filters sit on the map. During
-                an emergency, the design centres on one action, holding SOS. Publishing calls for an
-                extra step so contributors can save drafts and return later.
-              </p>
-              <a class="action" href="en-project-safety.html#interface"
-                >See the designs <span aria-hidden="true">↗</span></a
-              >
-            </div>
-          </div>
-          <a class="plate feature" href="assets/safety/community.png"
-            ><img
-              width="1920"
-              height="1080"
-              loading="lazy"
-              src="assets/safety/community.png"
-              alt="From a draft to a community discussion" /></a
-          ><a class="action" href="en-project-safety.html#interface"
-            >See the designs <span aria-hidden="true">↗</span></a
+        <section id="flows">
+          <h2>User flow &amp; Task flow</h2>
+          <div
+            class="rail"
+            role="group"
+            tabindex="0"
+            aria-label="Diagrams. Use arrow keys to browse and Enter to open."
           >
+            <a
+              class="plate"
+              href="assets/safety/architecture.png"
+              data-kind="Information architecture"
+              data-copy="The home screen leads to the map, route planner, emergency assistance, community and profile."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Service sections"
+                src="assets/safety/architecture.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/sections.png"
+              data-kind="Information architecture"
+              data-copy="How features are grouped under the map, emergency assistance, community and profile."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Section hierarchy"
+                src="assets/safety/sections.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/district.png"
+              data-kind="Screen map"
+              data-copy="Date, event type and confirmations give each marker context."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Map markers"
+                src="assets/safety/district.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/walk.png"
+              data-kind="Task flow"
+              data-copy="From choosing a destination to setting preferences and starting the walk."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Planning a route"
+                src="assets/safety/walk.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/route.png"
+              data-kind="Screen map"
+              data-copy="Favour busy streets, avoid dark areas and share the route with a contact."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Route preferences"
+                src="assets/safety/route.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/help.png"
+              data-kind="Task flow"
+              data-copy="Holding the button sends an alert with the user’s location."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Sending an SOS"
+                src="assets/safety/help.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/work/ws-alarm.webp"
+              data-kind="Screen map"
+              data-copy="How the interface confirms an alert and lets the user cancel or retry."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="SOS states"
+                src="assets/work/ws-alarm.webp"
+                width="1440"
+                height="1028"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/contacts.png"
+              data-kind="Screen map"
+              data-copy="Choosing who receives alerts and reviewing previous calls for help."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Emergency contacts"
+                src="assets/safety/contacts.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/community.png"
+              data-kind="Screen map"
+              data-copy="Saving a draft, publishing a post and discussing it with readers."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Publishing an article"
+                src="assets/safety/community.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/profile.png"
+              data-kind="Screen map"
+              data-copy="Where to adjust privacy settings and manage a subscription."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Profile"
+                src="assets/safety/profile.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/premium.png"
+              data-kind="Task flow"
+              data-copy="The path from opening a profile to confirming payment."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Subscribing to Premium"
+                src="assets/safety/premium.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/payment.png"
+              data-kind="User flow"
+              data-copy="Sign-in decisions, password recovery and retrying a failed payment."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Sign-in and payment"
+                src="assets/safety/payment.png"
+                width="1810"
+                height="2342"
+                loading="lazy"
+            /></a>
+          </div>
+          <div class="legend">
+            <div aria-live="polite">
+              <small></small>
+              <h3></h3>
+              <p></p>
+            </div>
+            <div class="controls">
+              <button class="brief-submit">Previous</button
+              ><button class="brief-submit">Next</button
+              ><button class="brief-submit">Open diagram</button>
+            </div>
+          </div>
         </section>
+        <div class="return">
+          <a class="request brief-submit" href="en-project-safety.html#interface">View the designs</a>
+        </div>
       </div>
     </main>
     <footer>

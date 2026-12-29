@@ -13,7 +13,7 @@
     <link href="assets/sekret_main_logo_half.svg" rel="icon" />
     <link rel="expect" href="#main" blocking="render" />
     <link href="styles/site.css" rel="stylesheet" />
-    <script defer="" src="scripts/site.js"></script>
+
     <meta
       content="Модели трёх ролей, карта приложения и сценарии SOS, маршрута и подписки в проекте «Женская безопасность»."
       name="description"
@@ -51,6 +51,7 @@
     />
     <link href="styles/safety.css" rel="stylesheet" />
     <script defer src="scripts/safety.js"></script>
+    <script defer src="scripts/site.js"></script>
   </head>
   <body class="case" data-case="safety" id="top">
     <a class="skip" href="#main">К содержанию</a>
@@ -65,269 +66,287 @@
       <a class="cta" href="index.html#contact">Заполнить бриф</a>
     </header>
     <main id="main">
-      <div class="story study">
-        <div class="studyhead">
-          <a href="project-safety.html">← Женская безопасность</a>
+      <div class="folio study">
+        <a href="project-safety.html">← Вернуться</a>
+        <div class="mast">
           <h1>Исследование</h1>
-          <div class="toc" role="navigation">
-            <a href="#scope">Задача</a><a href="#people">Роли</a><a href="#structure">Структура</a
-            ><a href="#flows">Сценарии</a><a href="#findings">Выводы</a>
-          </div>
+          <a class="request brief-submit" href="#flows">User flow &amp; Task flow</a>
         </div>
-        <section class="chapter" id="scope">
-          <div class="spread">
-            <h2>По дороге домой</h2>
-            <div>
-              <p>
-                Представим, что после учёбы нужно пройти через незнакомый район. Как понять, где
-                светлее, предупредить подругу о пути и передать координаты, если станет тревожно?
-              </p>
-              <p>
-                Мы составили модели трёх ролей, карты эмпатии и матрицы потребностей. Затем
-                разложили задачи на шаги и связали их с экранами. Это проектные гипотезы. Для их
-                проверки понадобятся интервью и тесты прототипа.
-              </p>
-            </div>
-          </div>
-        </section>
-        <section class="chapter" id="people">
-          <div class="spread">
-            <h2>Три роли</h2>
-            <div>
-              <p>
-                Мы проектировали сервис для женщин 18–26 лет из крупных городов России, прежде всего
-                студенток и начинающих специалистов. Помимо вечерних поездок и прогулок, рассмотрели
-                две роли по другую сторону экрана.
-              </p>
-            </div>
-          </div>
-          <div class="role">
-            <h3>Пользовательница</h3>
+        <section id="people">
+          <div class="notes">
+            <h2>Персона-модели</h2>
             <p>
-              Возвращается со смены. Короткий путь ведёт через дворы, а подруга ждёт сообщения.
-              Нужны настройки пути и возможность поделиться маршрутом.
+              Основная аудитория — женщины 18–26 лет из крупных городов России, прежде всего
+              студентки и начинающие специалисты. Две другие роли — оператор поддержки и автор
+              сообщества.
             </p>
-            <a class="plate" href="assets/safety/walker.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/walker.png"
-                alt="Матрица потребностей · Пользовательница"
-            /></a>
-          </div>
-          <div class="role">
-            <h3>Оператор поддержки</h3>
             <p>
-              Принимает сигнал и проверяет местоположение. Без точного адреса трудно понять, куда
-              направить помощь. Поэтому в сценарий SOS заложили автоматическую передачу координат.
+              Карты эмпатии описывают гипотезы команды о поведении каждой персоны. Мы использовали
+              их, чтобы определить, какие действия нужны каждой роли.
             </p>
-            <a class="plate" href="assets/safety/operator.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/operator.png"
-                alt="Матрица потребностей · Оператор поддержки"
-            /></a>
           </div>
-          <div class="role">
-            <h3>Автор материалов</h3>
-            <p>
-              Готовит статьи и подкасты, следит за реакцией читателей. В сообществе для этого
-              предусмотрены черновики, публикация и обсуждения.
-            </p>
-            <a class="plate" href="assets/safety/author.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/author.png"
-                alt="Матрица потребностей · Автор материалов"
-            /></a>
+          <div class="personas">
+            <article>
+              <h3>Пользовательница</h3>
+              <p>
+                После смены идёт домой одна. Хочет выбрать освещённую улицу и дать подруге
+                возможность следить за маршрутом.
+              </p>
+              <dl>
+                <dt>Говорит</dt>
+                <dd>Хочет рассказать подругам о сервисе.</dd>
+                <dt>Думает</dt>
+                <dd>Сравнивает бесплатные функции с подпиской.</dd>
+                <dt>Делает</dt>
+                <dd>Пробует режим сопровождения.</dd>
+                <dt>Чувствует</dt>
+                <dd>Меньше тревожится за подругу.</dd>
+              </dl>
+              <a class="plate" href="assets/safety/walker.png"
+                ><img
+                  draggable="false"
+                  alt="Матрица потребностей · Пользовательница"
+                  src="assets/safety/walker.png"
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+              /></a>
+            </article>
+            <article>
+              <h3>Оператор поддержки</h3>
+              <p>
+                Принимает сигнал SOS. Чтобы понять, где нужна помощь, проверяет координаты
+                отправителя.
+              </p>
+              <dl>
+                <dt>Говорит</dt>
+                <dd>Ценит возможность помогать людям.</dd>
+                <dt>Думает</dt>
+                <dd>Беспокоится о стабильности серверов.</dd>
+                <dt>Делает</dt>
+                <dd>Отвечает на обращения.</dd>
+                <dt>Чувствует</dt>
+                <dd>Радуется, когда удаётся помочь.</dd>
+              </dl>
+              <a class="plate" href="assets/safety/operator.png"
+                ><img
+                  draggable="false"
+                  alt="Матрица потребностей · Оператор поддержки"
+                  src="assets/safety/operator.png"
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+              /></a>
+            </article>
+            <article>
+              <h3>Автор сообщества</h3>
+              <p>
+                Готовит статьи и подкасты. Хочет вернуться к черновику перед публикацией и увидеть
+                отклик читателей.
+              </p>
+              <dl>
+                <dt>Говорит</dt>
+                <dd>Хочет помочь другим.</dd>
+                <dt>Думает</dt>
+                <dd>Оценивает пользу будущей статьи.</dd>
+                <dt>Делает</dt>
+                <dd>Читает комментарии и статьи коллег.</dd>
+                <dt>Чувствует</dt>
+                <dd>Радуется возможности помочь читателям.</dd>
+              </dl>
+              <a class="plate" href="assets/safety/author.png"
+                ><img
+                  draggable="false"
+                  alt="Матрица потребностей · Автор сообщества"
+                  src="assets/safety/author.png"
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+              /></a>
+            </article>
           </div>
         </section>
-        <section class="chapter" id="structure">
-          <div class="spread">
-            <h2>Карта приложения</h2>
-            <div>
-              <p>
-                Пять разделов соответствуют разным задачам. Карта помогает изучить район, маршрут —
-                выбрать путь, экстренная помощь — передать сигнал. Обсуждения собраны в сообществе,
-                контакты и приватность — в профиле.
-              </p>
-            </div>
-          </div>
-          <div class="duo">
-            <a class="plate" href="assets/safety/architecture.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/architecture.png"
-                alt="Архитектура приложения" /></a
-            ><a class="plate" href="assets/safety/sections.png"
-              ><img
-                width="1920"
-                height="1080"
-                loading="lazy"
-                src="assets/safety/sections.png"
-                alt="Связи разделов"
-            /></a>
-          </div>
-        </section>
-        <section class="chapter" id="flows">
-          <div class="spread">
-            <h2>Сценарии</h2>
-            <div>
-              <p>
-                Task flow показывает один путь к цели. User flow добавляет развилки, например ошибку
-                оплаты. На картах экранов видны конкретные действия и состояния интерфейса.
-              </p>
-            </div>
-          </div>
-          <div class="atlas">
-            <div class="switch">
-              <svg aria-hidden="true"><path /></svg><button aria-pressed="true">SOS</button
-              ><button aria-pressed="false">Маршрут</button
-              ><button aria-pressed="false">Подписка</button>
-            </div>
-            <div class="journey">
-              <div class="planes">
-                <a class="plate plane" href="assets/safety/help.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/help.png"
-                    alt="Отправка SOS" /></a
-                ><a class="plate plane" href="assets/safety/alarm.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/alarm.png"
-                    alt="Удержание и отмена" /></a
-                ><a class="plate plane" href="assets/safety/contacts.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/contacts.png"
-                    alt="История и контакты"
-                /></a>
-              </div>
-              <div class="choices">
-                <p>
-                  Один путь от удержания кнопки до сигнала. На карте экранов видны и другие
-                  состояния — отмена и повторная отправка.
-                </p>
-                <button aria-pressed="true">Отправка SOS</button
-                ><button aria-pressed="false">Удержание и отмена</button
-                ><button aria-pressed="false">История и контакты</button
-                ><button class="action">Открыть схему ↗</button>
-              </div>
-            </div>
-            <div class="journey" hidden>
-              <div class="planes">
-                <a class="plate plane" href="assets/safety/walk.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/walk.png"
-                    alt="Построение маршрута" /></a
-                ><a class="plate plane" href="assets/safety/route.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/route.png"
-                    alt="Настройки пути" /></a
-                ><a class="plate plane" href="assets/safety/district.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/district.png"
-                    alt="Метки на карте"
-                /></a>
-              </div>
-              <div class="choices">
-                <p>
-                  Сначала задаём точку назначения. Затем уточняем, какие улицы обходить и с кем
-                  поделиться маршрутом.
-                </p>
-                <button aria-pressed="true">Построение маршрута</button
-                ><button aria-pressed="false">Настройки пути</button
-                ><button aria-pressed="false">Метки на карте</button
-                ><button class="action">Открыть схему ↗</button>
-              </div>
-            </div>
-            <div class="journey" hidden>
-              <div class="planes">
-                <a class="plate plane" href="assets/safety/premium.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/premium.png"
-                    alt="Подключение Premium" /></a
-                ><a class="plate plane" href="assets/safety/payment.png"
-                  ><img
-                    width="1810"
-                    height="2342"
-                    loading="lazy"
-                    src="assets/safety/payment.png"
-                    alt="Вход и оплата" /></a
-                ><a class="plate plane" href="assets/safety/profile.png"
-                  ><img
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                    src="assets/safety/profile.png"
-                    alt="Настройки профиля"
-                /></a>
-              </div>
-              <div class="choices">
-                <p>
-                  В коротком сценарии оплата проходит сразу. Полная схема показывает, когда нужен
-                  вход и как после ошибки вернуться к выбору способа оплаты.
-                </p>
-                <button aria-pressed="true">Подключение Premium</button
-                ><button aria-pressed="false">Вход и оплата</button
-                ><button aria-pressed="false">Настройки профиля</button
-                ><button class="action">Открыть схему ↗</button>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section class="chapter" id="findings">
-          <div class="spread">
-            <h2>К интерфейсам</h2>
-            <div>
-              <p>
-                Планирование требует сравнения, поэтому фильтры освещения и рейтинга доступны прямо
-                на карте. При тревоге важнее одно понятное действие — удержать SOS. Для публикации
-                материала, напротив, нужен промежуточный шаг, чтобы сохранить черновик и вернуться к
-                нему позже.
-              </p>
-              <a class="action" href="project-safety.html#interface"
-                >К интерфейсам <span aria-hidden="true">↗</span></a
-              >
-            </div>
-          </div>
-          <a class="plate feature" href="assets/safety/community.png"
-            ><img
-              width="1920"
-              height="1080"
-              loading="lazy"
-              src="assets/safety/community.png"
-              alt="От черновика к обсуждению в сообществе" /></a
-          ><a class="action" href="project-safety.html#interface"
-            >К интерфейсам <span aria-hidden="true">↗</span></a
+        <section id="flows">
+          <h2>User flow &amp; Task flow</h2>
+          <div
+            class="rail"
+            role="group"
+            tabindex="0"
+            aria-label="Схемы. Листайте стрелками, Enter открывает схему."
           >
+            <a
+              class="plate"
+              href="assets/safety/architecture.png"
+              data-kind="Information architecture"
+              data-copy="От главной страницы к карте, маршруту, экстренной помощи, сообществу и профилю."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Разделы сервиса"
+                src="assets/safety/architecture.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/sections.png"
+              data-kind="Information architecture"
+              data-copy="Как функции распределены между картой, экстренной помощью, сообществом и профилем."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Структура разделов"
+                src="assets/safety/sections.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/district.png"
+              data-kind="Screen map"
+              data-copy="Дата, тип события и подтверждения помогают оценить метку."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Метки на карте"
+                src="assets/safety/district.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/walk.png"
+              data-kind="Task flow"
+              data-copy="От выбора точки назначения до старта с заданными параметрами пути."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Построение маршрута"
+                src="assets/safety/walk.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/route.png"
+              data-kind="Screen map"
+              data-copy="Выбор людных улиц, обход тёмных участков и отправка маршрута контакту."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Настройки маршрута"
+                src="assets/safety/route.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/help.png"
+              data-kind="Task flow"
+              data-copy="Удержание кнопки запускает передачу сигнала и координат."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Отправка SOS"
+                src="assets/safety/help.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/work/ws-alarm.webp"
+              data-kind="Screen map"
+              data-copy="Как интерфейс подтверждает отправку и позволяет отменить или повторить сигнал."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Состояния SOS"
+                src="assets/work/ws-alarm.webp"
+                width="1440"
+                height="1028"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/contacts.png"
+              data-kind="Screen map"
+              data-copy="Настройка получателей и просмотр истории сигналов."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Экстренные контакты"
+                src="assets/safety/contacts.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/community.png"
+              data-kind="Screen map"
+              data-copy="Работа с черновиком, публикация и обсуждение в сообществе."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Публикация статьи"
+                src="assets/safety/community.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/profile.png"
+              data-kind="Screen map"
+              data-copy="Где изменить настройки приватности и управлять подпиской."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Профиль"
+                src="assets/safety/profile.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/premium.png"
+              data-kind="Task flow"
+              data-copy="Прямой путь от профиля до подтверждения оплаты."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Подписка Premium"
+                src="assets/safety/premium.png"
+                width="1920"
+                height="1080"
+                loading="lazy" /></a
+            ><a
+              class="plate"
+              href="assets/safety/payment.png"
+              data-kind="User flow"
+              data-copy="Развилки при входе и восстановлении пароля, повторная оплата после ошибки."
+              tabindex="-1"
+              ><img
+                draggable="false"
+                alt="Вход и оплата"
+                src="assets/safety/payment.png"
+                width="1810"
+                height="2342"
+                loading="lazy"
+            /></a>
+          </div>
+          <div class="legend">
+            <div aria-live="polite">
+              <small></small>
+              <h3></h3>
+              <p></p>
+            </div>
+            <div class="controls">
+              <button class="brief-submit">Назад</button><button class="brief-submit">Далее</button
+              ><button class="brief-submit">Открыть схему</button>
+            </div>
+          </div>
         </section>
+        <div class="return">
+          <a class="request brief-submit" href="project-safety.html#interface">К интерфейсам</a>
+        </div>
       </div>
     </main>
     <footer>
