@@ -367,3 +367,48 @@ html:has(.viewer[open]) {
     margin-left: auto;
   }
 }
+.showcase > .plate {
+  outline: 1px solid #292929;
+  outline-offset: -1px;
+}
+.demo-note {
+  font-size: 0.87em;
+  margin-top: 1em;
+  max-width: 34ch;
+}
+#flows {
+  background: white;
+  box-shadow: none;
+  padding-inline: 0;
+  clip-path: none;
+  overflow: visible;
+}
+.rail {
+  aspect-ratio: 1.77;
+  overflow: hidden;
+  margin: var(--gap) calc(-1 * (100vw - 100%) / 2);
+  background: center / 100% 100% no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1500 790' preserveAspectRatio='none'%3E%3Cpath d='M0 1H1500M0 789H1500M0 180H438V1M258 0V790M0 580H755V790M494 580V790M75 180V580M258 342H880V0M690 0V342M880 125H1500M1150 0V625H1500M1305 125V412M1022 412H1500M1022 342V789M1150 702H1500M1370 625V790M494 697H258' fill='none' stroke='%23101010' stroke-opacity='.14' stroke-width='1'/%3E%3C/svg%3E");
+}
+.rail .plate {
+  width: min(43%, 810px);
+  box-shadow: inset 0 0 0 1px #999;
+}
+.rail .plate::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  box-shadow: inset 0 0 0 1px #aaa;
+  pointer-events: none;
+}
+.rail .plate[aria-current='true']::after {
+  box-shadow: inset 0 0 0 1px #4b4b4b;
+}
+@media (max-width: 660px) {
+  .rail {
+    aspect-ratio: 1.16;
+  }
+  .rail .plate {
+    width: 63%;
+  }
+}

@@ -1,4 +1,5 @@
 'use strict';
+const { limited, projects } = require('../server/storage');
 const services = ["Брендинг","Веб-дизайн","Графический дизайн","3D / Motion","Другое"];
 const budgets = ["Не определён","до 30 000 ₽","30 000–60 000 ₽","60 000 ₽+"];
 const currencies = new Set([
@@ -20,6 +21,12 @@ module.exports = async function handler(req, res) {
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).json({ok:false});
   if (Buffer.byteLength(JSON.stringify(body)) > 8192) return res.status(413).json({ok:false});
+  if (body.website) return res.status(200).json({ok:true});
+  const source=typeof body.source==='string' && Object.hasOwn(projects,body.source) ? projects[body.source] : 'Портфолио';
+  if(await limited(req)){
+    res.setHeader('Retry-After','600');
+    return res.status(429).json({ok:false});
+  }
   const limits = {name:100,email:254,telegram:64,service:40,message:800,budget:40,currency:3,deadline:120};
   const data = {}, errors = {};
   for (const [key,max] of Object.entries(limits)) {
@@ -47,7 +54,7 @@ module.exports = async function handler(req, res) {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return res.status(503).json({ok:false});
   const budget = data.currency ? data.budget + ' ' + data.currency : data.budget || 'Не определён';
-  const text = ['NEW PROJECT / SEKRET®','','Имя: '+data.name,'Email: '+data.email,'Telegram: '+(data.telegram || '—'),'','Направление: '+data.service,'Бюджет: '+budget,'Сроки: '+(data.deadline || '—'),'','Проект:',data.message].join('\n');
+  const text = ['NEW PROJECT / SEKRET®','Источник: '+source,'','Имя: '+data.name,'Email: '+data.email,'Telegram: '+(data.telegram || '—'),'','Направление: '+data.service,'Бюджет: '+budget,'Сроки: '+(data.deadline || '—'),'','Проект:',data.message].join('\n');
   try {
     const response = await fetch('https://api.telegram.org/bot'+token+'/sendMessage', {
       method:'POST',headers:{'Content-Type':'application/json'},

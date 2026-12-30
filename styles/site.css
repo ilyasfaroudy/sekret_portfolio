@@ -753,7 +753,8 @@ header nav {
 }
 /* Broken spans follow the display edges; keep a single physical stroke. */
 #scene {
-  background: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 500' preserveAspectRatio='none'%3E%3Cpath d='M34 0V320M145 0V500M264 65V460M422 0V190M475 190V500M578 0V320M641 86V450M707 0V390M850 0V500M953 125V500M0 65H264M422 86H1000M0 151H422M264 190H707M707 211H1000M145 254H475M850 276H1000M0 320H641M641 390H1000M34 418H264M475 450H850' stroke='%23b3baca' opacity='.125' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+  background: center / 100% 100% no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 500' preserveAspectRatio='none'%3E%3Cpath d='M34 0V320M145 0V500M264 65V460M422 0V190M475 190V500M578 0V320M641 86V450M707 0V390M850 0V500M953 125V500M0 65H264M422 86H1000M0 151H422M264 190H707M707 211H1000M145 254H475M850 276H1000M0 320H641M641 390H1000M34 418H264M475 450H850' stroke='%23b3baca' opacity='.125' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
 }
 @media (max-width: 850px) {
   #scene {
@@ -2360,16 +2361,6 @@ header .cta {
 .gallery a.pointing::after {
   opacity: 1;
 }
-.gallery a:is(.pressed, :active) h3 {
-  color: white;
-}
-.gallery a:is(.pressed, :active) small {
-  color: #e3dadd;
-}
-.gallery a:is(.pressed, :active)::before {
-  background-color: #491c28;
-  transition-duration: 65ms;
-}
 .gallery a:focus-visible {
   outline: 2px solid var(--wine);
   outline-offset: -2px;
@@ -3031,7 +3022,7 @@ button:disabled,
   margin-top: 12px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .case .lead {
+  .case .lead .slice {
     view-transition-name: art;
   }
 }
@@ -3408,4 +3399,220 @@ button:not(:disabled):is(.pressed, :active) {
   #about .word {
     mask-image: linear-gradient(black, #0005 45%);
   }
+}
+/* Work preview, feedback and keyboard navigation */
+#work .work-title {
+  padding: 1.35vw 0;
+}
+#work .work-title h2 {
+  font-size: 12vw;
+}
+@media (max-width: 850px) {
+  #work .work-title h2 {
+    font-size: 14.5vw;
+  }
+}
+.oz-preview {
+  display: block;
+  position: relative;
+  grid-area: 1/1;
+  aspect-ratio: 620/1076;
+}
+.gallery .preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.gallery .preview:not(.playing) {
+  visibility: hidden;
+}
+.gallery a::before {
+  pointer-events: none;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse 42% 140% at var(--px, 50%) var(--py, 50%),
+    #751b2d42,
+    #41182218 59%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.32s;
+}
+.gallery a:is(.pressed, :active)::before {
+  opacity: 1;
+}
+.services > div {
+  position: relative;
+}
+.services dt a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.services dt a:is(:hover, :focus-visible) {
+  color: #741522;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+.services dt a:focus-visible::after {
+  outline: 2px solid #741522;
+}
+#contact .direct p {
+  max-width: 29ch;
+  font-size: clamp(20px, 1.9vw, 36px);
+  line-height: 1.14;
+  margin-top: 1.5em;
+  letter-spacing: -0.04em;
+}
+#contact .notice {
+  font-size: 14px;
+  max-width: 56ch;
+  line-height: 1.35;
+  margin-top: 16px;
+  color: #c5c5c5;
+}
+#load:not([hidden]) {
+  background: #121212;
+  color: #fff;
+  border: 1px solid #fff;
+}
+#load:not([hidden]):is(:hover, :focus-visible) {
+  background: white;
+  color: #111;
+}
+.case .lead > div:only-child .pdf-link {
+  margin-top: 20px;
+  text-decoration: none;
+}
+@media (min-width: 851px) {
+  .station .screens {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-content: center;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0.6vw;
+  }
+  .station .screens a {
+    border: 0;
+    background: transparent;
+    align-self: stretch;
+  }
+  .station .screens a:nth-child(1) {
+    grid-column: span 4;
+  }
+  .station .screens a:nth-child(2) {
+    grid-column: span 4;
+  }
+  .station .screens a:nth-child(3) {
+    grid-column: span 4;
+  }
+  .station .screens a:nth-child(4),
+  .station .screens a:nth-child(5) {
+    grid-column: span 2;
+  }
+  .station .screens a:nth-child(6),
+  .station .screens a:nth-child(7) {
+    grid-column: span 4;
+  }
+  .station .screens a:hover img {
+    filter: brightness(1.14);
+  }
+}
+::view-transition-old(root) {
+  animation: out-page 0.12s both;
+}
+::view-transition-new(root) {
+  animation: in-page 0.16s 0.12s both;
+}
+@keyframes out-page {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes in-page {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+/* Ozon Art & Technic */
+.oz-intro {
+  background: black;
+  color: white;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: center;
+  padding: 2vw var(--pad) 3vw;
+  gap: 3vw;
+}
+.oz-intro h1 {
+  font-size: min(10.1vw, 18vh);
+  font-weight: 620;
+  letter-spacing: -0.075em;
+  line-height: 0.96;
+  margin: 4vw 0 2vw;
+}
+.oz-intro p {
+  font-size: clamp(18px, 1.6vw, 32px);
+  max-width: 36ch;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+.oz-intro a {
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+.case .oz-intro video.loop.depth {
+  margin: auto;
+  max-height: 78svh;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  aspect-ratio: 620/1076;
+}
+.oz-rooms {
+  display: grid;
+  width: var(--area);
+  margin: auto;
+  gap: 1vw;
+  grid-template-columns: 1fr 1fr;
+}
+.oz-rooms a:first-child {
+  grid-column: 1/-1;
+}
+.oz-rooms a {
+  cursor: zoom-in;
+}
+@media (max-width: 680px) {
+  .oz-intro {
+    grid-template-columns: 100%;
+    padding-block: 26px;
+  }
+  .oz-intro h1 {
+    font-size: 17vw;
+    margin-block: 30px;
+  }
+  .case .oz-intro video.loop.depth {
+    max-height: 54svh;
+  }
+  .oz-rooms {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+.case[data-case='ozon'] .player video {
+  aspect-ratio: 16/9;
+  object-fit: contain;
+}
+.case[data-case='runway'] video.depth {
+  aspect-ratio: 1920/1044;
+  height: auto;
+  object-fit: contain;
 }

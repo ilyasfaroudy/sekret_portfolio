@@ -1,7 +1,10 @@
+const originCase = new URLSearchParams(location.search).get('from');
 const en = document.documentElement.lang === 'en';
 const locale = document.querySelector('#locale');
 function localize() {
   locale.hash = location.hash;
+  if (originCase && document.querySelector('#contactForm'))
+    locale.search = '?from=' + encodeURIComponent(originCase);
 }
 localize();
 addEventListener('hashchange', localize);
@@ -15,19 +18,54 @@ if (scene) {
   const gallery = document.querySelector('.gallery');
 
   const items = [...gallery.children];
+  const preview = gallery.querySelector('.preview');
+  preview.addEventListener('playing', () => preview.classList.add('playing'));
+  preview.addEventListener('emptied', () => preview.classList.remove('playing'));
+  document.querySelectorAll('.services [data-filter]').forEach((link) => {
+    link.onclick = () => {
+      const i = Number(link.dataset.filter);
+      if (i !== 6) return filters[i].click();
+      selected = 1;
+      combined = true;
+      filters.forEach((b, j) => b.setAttribute('aria-pressed', String(j === 1 || j === 4)));
+      arrange();
+    };
+  });
+  gallery.addEventListener('pointerdown', (e) => {
+    const a = e.target.closest('a');
+    if (!a || e.button !== 0) return;
+    const rect = a.getBoundingClientRect();
+    const top = a.querySelector('h3').getBoundingClientRect().top;
+    const x = e.clientX - rect.left,
+      y = Math.max(0, e.clientY - top);
+    a.style.setProperty('--px', x + 'px');
+    a.style.setProperty('--py', y + 'px');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      a.animate(
+        [
+          { clipPath: 'circle(0px at ' + x + 'px ' + y + 'px)' },
+          { clipPath: 'circle(' + rect.width + 'px at ' + x + 'px ' + y + 'px)' },
+        ],
+        { pseudoElement: '::before', duration: 340, easing: 'ease-out' },
+      );
+  });
   const mobile = matchMedia('(max-width:680px)');
   const ratio = (a) => {
     const im = a.querySelector('img');
     return +im.getAttribute('width') / +im.getAttribute('height');
   };
-  let selected = 0;
+  let selected = 0,
+    combined = false;
   function arrange() {
     const nodes = items.filter(
-      (a) => !selected || a.dataset.type.includes(filters[selected].textContent),
+      (a) =>
+        !selected ||
+        (selected === 1 ? /3D|Motion/.test(a.dataset.type) && combined : false) ||
+        a.dataset.type.includes(filters[selected].textContent),
     );
     const rows = [];
     if (!selected && !mobile.matches) {
-      const lengths = [3, 2, 4, 3];
+      const lengths = [2, 3, 2, 3, 3];
       for (const count of lengths) rows.push(nodes.splice(0, count));
     } else {
       // Minimize deviation from a common target row height without cropping.
@@ -65,6 +103,7 @@ if (scene) {
   filters.forEach(
     (button, i) =>
       (button.onclick = () => {
+        combined = false;
         selected = i;
         filters.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
         arrange();
@@ -276,6 +315,15 @@ for (const select of document.querySelectorAll('.brief-field select')) {
     list.append(item);
     return item;
   });
+  if (select.id === 'brief-service') {
+    const services = new Map([
+      ['3D / Motion', ['runway', 'ozon', 'delorean', 'noda', '4']],
+      ['Графический дизайн', ['sollar', 'adl', 'tee', 'book', '1', 'blue']],
+      ['Брендинг', ['identity']],
+      ['Веб-дизайн', ['safety']],
+    ]);
+    for (const [service, cases] of services) if (cases.includes(originCase)) select.value = service;
+  }
   let active = select.selectedIndex;
   function sync() {
     button.textContent = select.selectedOptions[0].text;
@@ -621,6 +669,91 @@ for (const btn of document.querySelectorAll('[data-door]')) {
   shorten();
   narrow.addEventListener('change', shorten);
 }
+// Only catalogue IDs and predefined attribution codes may leave this page.
+const caseKeys = [
+  'runway',
+  'safety',
+  'sollar',
+  'ozon',
+  'delorean',
+  'noda',
+  'identity',
+  'adl',
+  'tee',
+  '1',
+  'book',
+  '4',
+  'blue',
+];
+const dimensions = {
+  source: ['telegram', 'vk', 'instagram', 'behance', 'google', 'yandex', 'direct'],
+  medium: ['social', 'referral', 'organic', 'cpc', 'email', 'qr'],
+  campaign: ['portfolio', 'winter', 'launch', 'ozon', 'safety'],
+};
+const params = new URLSearchParams(location.search);
+const attribution = {};
+try {
+  const saved = JSON.parse(sessionStorage.getItem('sekret:ref') || '{}');
+  for (const [key, allowed] of Object.entries(dimensions)) {
+    let value = params.has('utm_source') ? null : saved[key];
+    if (params.has('utm_' + key)) value = params.get('utm_' + key);
+    if (!value && key === 'source')
+      value =
+        { 't.me': 'telegram', 'vk.com': 'vk', 'www.google.com': 'google', 'yandex.ru': 'yandex' }[
+          document.referrer ? new URL(document.referrer).hostname : ''
+        ] || 'direct';
+    if (allowed.includes(value)) attribution[key] = value;
+  }
+  sessionStorage.setItem('sekret:ref', JSON.stringify(attribution));
+} catch {}
+if (
+  navigator.doNotTrack !== '1' &&
+  !navigator.globalPrivacyControl &&
+  location.protocol === 'https:' &&
+  !location.hostname.endsWith('.github.io')
+) {
+  window.addEventListener('sekret:analytics', ({ detail }) => {
+    const project = document.body.dataset.case || originCase;
+    if (
+      ![
+        'page_view',
+        'case_view',
+        'telegram_click',
+        'vk_click',
+        'brief_open',
+        'brief_sent',
+      ].includes(detail?.event)
+    )
+      return;
+    fetch('/api/metrics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      referrerPolicy: 'no-referrer',
+      credentials: 'omit',
+      body: JSON.stringify({
+        event: detail.event,
+        project: caseKeys.includes(project) ? project : 'home',
+        language: en ? 'en' : 'ru',
+        ...attribution,
+      }),
+    }).catch(() => {});
+  });
+}
+const brief = document.querySelector('#contactForm');
+if (brief) {
+  let opened = false;
+  const track = () => {
+    if (!opened) {
+      opened = true;
+      report('brief_open');
+    }
+  };
+  brief.addEventListener('focusin', track);
+  brief.addEventListener('briefvisit', track);
+  if (location.hash === '#contact') track();
+}
+
 function report(event) {
   window.dispatchEvent(
     new CustomEvent('sekret:analytics', {
@@ -637,8 +770,10 @@ if (document.body.dataset.case) report('case_view');
 document.addEventListener('briefsent', () => report('brief_sent'));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a');
+  if (a?.hostname === 'vk.com') report('vk_click');
   if (a?.hostname === 't.me') report('telegram_click');
-  if (a?.hash === '#contact' || a?.hash === '#brief-name') report('brief_open');
+  if (brief && (a?.hash === '#contact' || a?.hash === '#brief-name'))
+    brief.dispatchEvent(new Event('briefvisit'));
 });
 
 // Name only the selected cover. Other links keep ordinary cross-document navigation.
@@ -696,6 +831,7 @@ function kineticType() {
   for (const title of document.querySelectorAll('nav a,.gallery h3')) {
     if (title.children.length) continue;
     const text = title.textContent.trim();
+    title.setAttribute('aria-label', text);
     title.classList.add('kinetic');
     title.replaceChildren(
       ...text.split(/(\s+)/).map((word) => {
@@ -703,6 +839,7 @@ function kineticType() {
         const box = document.createElement('i'),
           line = document.createElement('b');
         box.className = 'type-word';
+        box.setAttribute('aria-hidden', 'true');
         box.dataset.word = word;
         line.className = 'type-line';
         if (word.length >= 4) {
@@ -798,6 +935,7 @@ function weightWaves() {
         if (!word.trim()) return word;
         const box = document.createElement('i');
         box.className = 'wave-word';
+        box.setAttribute('aria-hidden', 'true');
         const source = document.createElement('b');
         source.textContent = word;
         const letters = [...word].map((char) => {
@@ -1037,6 +1175,7 @@ async function animateMarks() {
   const compact = matchMedia('(max-width:850px)');
   function build(container, duration) {
     const wide = container === footer;
+    if (!wide) container.setAttribute('aria-label', 'SEKRET DESIGN');
     const words = wide ? [footer] : [...hero.children];
     let index = 0;
     const animations = [];
