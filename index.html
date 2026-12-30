@@ -13,7 +13,7 @@
     <link href="assets/sekret_main_logo_half.svg" rel="icon" />
     <link href="styles/site.css" rel="stylesheet" />
     <link href="styles/brief.css" rel="stylesheet" />
-    <script defer="" blocking="render" src="scripts/site.js"></script>
+    <script defer="" src="scripts/site.js"></script>
     <meta
       content="Ильяс, дизайнер из Санкт-Петербурга. Айдентика, графический дизайн, цифровые продукты, 3D и motion."
       name="description"
@@ -70,8 +70,8 @@
             ><img
               alt="Адмиралтейская игла"
               height="720"
-              loading="lazy"
-              src="assets/work/show.webp"
+              loading="eager" fetchpriority="high"
+              srcset="assets/work/thumb-show.webp 480w, assets/work/show.webp 1280w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/show.webp"
               width="1280"
           /></a>
           <a aria-label="DeLorean" href="project-delorean.html"
@@ -79,7 +79,7 @@
               alt="DeLorean"
               height="518"
               loading="lazy"
-              src="assets/work/monitor1.webp"
+              srcset="assets/work/thumb-monitor1.webp 480w, assets/work/monitor1.webp 920w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/monitor1.webp"
               width="920"
           /></a>
           <a aria-label="Женская безопасность" href="project-safety.html"
@@ -87,7 +87,7 @@
               alt="Женская безопасность"
               height="924"
               loading="lazy"
-              src="assets/work/promo.webp"
+              srcset="assets/work/thumb-promo.webp 480w, assets/work/promo.webp 2100w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/promo.webp"
               width="2100"
           /></a>
           <a aria-label="Sekret Posters" href="project-1.html"
@@ -95,18 +95,18 @@
               alt="Sekret Posters"
               height="790"
               loading="lazy"
-              src="assets/work/poster-lyfe.webp"
+              srcset="assets/work/thumb-poster-lyfe.webp 480w, assets/work/poster-lyfe.webp 620w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/poster-lyfe.webp"
               width="620"
           /></a>
           <a aria-label="ADL" href="project-adl.html"
-            ><img alt="ADL" height="1101" loading="lazy" src="assets/work/adl5.webp" width="930"
+            ><img alt="ADL" height="1101" loading="lazy" srcset="assets/work/thumb-adl5.webp 480w, assets/work/adl5.webp 930w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/adl5.webp" width="930"
           /></a>
           <a aria-label="NODA" href="project-noda.html"
             ><img
               alt="NODA"
               height="518"
               loading="lazy"
-              src="assets/work/monitor2.webp"
+              srcset="assets/work/thumb-monitor2.webp 480w, assets/work/monitor2.webp 920w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/monitor2.webp"
               width="920"
           /></a>
           <a aria-label="Module 25" href="project-4.html"
@@ -114,7 +114,7 @@
               alt="Module 25"
               height="414"
               loading="lazy"
-              src="assets/work/module-detail.webp"
+              srcset="assets/work/thumb-module-detail.webp 480w, assets/work/module-detail.webp 936w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/module-detail.webp"
               width="936"
           /></a>
         </div>
@@ -139,7 +139,7 @@
                 alt="Адмиралтейская игла — Сценическая анимация"
                 height="720"
                 loading="lazy"
-                src="assets/work/show.webp"
+                srcset="assets/work/thumb-show.webp 480w, assets/work/show.webp 1280w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/show.webp"
                 width="1280"
               />
               <h3>Адмиралтейская игла</h3>
@@ -152,7 +152,7 @@
                 alt="Женская безопасность — Айдентика и интерфейсы"
                 height="924"
                 loading="lazy"
-                src="assets/work/promo.webp"
+                srcset="assets/work/thumb-promo.webp 480w, assets/work/promo.webp 2100w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/promo.webp"
                 width="2100"
               />
               <h3>Женская безопасность</h3>
@@ -160,25 +160,25 @@
             >
           </article>
           <article data-type="Графика">
-            <a aria-label="SOLLAR — Оформление постов" href="project-sollar.html"
+            <a aria-label="SOLLAR — Графика для зимнего дропа" href="project-sollar.html"
               ><img
-                alt="SOLLAR — Оформление постов"
+                alt="SOLLAR — Графика для зимнего дропа"
                 height="1500"
                 loading="lazy"
-                src="assets/work/sollar-9.webp"
+                srcset="assets/work/thumb-sollar-9.webp 480w, assets/work/sollar-9.webp 1500w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/sollar-9.webp"
                 width="1500"
               />
               <h3>SOLLAR</h3>
-              <small>Оформление постов</small></a
+              <small>Графика для зимнего дропа</small></a
             >
-          </article>
+          </article><article data-type="3D Motion"><a href="project-ozon.html" aria-label="Ozon Art &amp; Technic — Концепция 3D-выставки"><span class="oz-preview"><img width="620" height="1076" alt="Ozon Art &amp; Technic" loading="lazy" src="assets/work/oz-cover.webp"><video aria-hidden="true" muted loop playsinline preload="none" class="loop preview" data-src="assets/work/oz-loop.mp4"></video></span><h3>OZON</h3><small>Концепция 3D-выставки</small></a></article>
           <article data-type="3D Web">
             <a aria-label="DeLorean — Интерактивная 3D-модель" href="project-delorean.html"
               ><img
                 alt="DeLorean — Интерактивная 3D-модель"
                 height="1080"
                 loading="lazy"
-                src="assets/work/carcompose10.webp"
+                srcset="assets/work/thumb-carcompose10.webp 480w, assets/work/carcompose10.webp 1920w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/carcompose10.webp"
                 width="1920"
               />
               <h3>DeLorean</h3>
@@ -217,7 +217,7 @@
                 alt="ADL — 3D и плакат"
                 height="1101"
                 loading="lazy"
-                src="assets/work/adl5.webp"
+                srcset="assets/work/thumb-adl5.webp 480w, assets/work/adl5.webp 930w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/adl5.webp"
                 width="930"
               />
               <h3>ADL</h3>
@@ -243,7 +243,7 @@
                 alt="Sekret Posters — Музыкальные постеры"
                 height="790"
                 loading="lazy"
-                src="assets/work/poster-lyfe.webp"
+                srcset="assets/work/thumb-poster-lyfe.webp 480w, assets/work/poster-lyfe.webp 620w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/poster-lyfe.webp"
                 width="620"
               />
               <h3>Sekret Posters</h3>
@@ -254,10 +254,10 @@
             <a aria-label="Фотокнига — Дизайн издания" href="project-book.html"
               ><img
                 alt="Фотокнига — Дизайн издания"
-                height="800"
+                height="1472"
                 loading="lazy"
-                src="assets/work/book-4.jpg"
-                width="600"
+                src="assets/work/graffiti.webp"
+                width="1049"
               />
               <h3>Фотокнига</h3>
               <small>Дизайн издания</small></a
@@ -269,7 +269,7 @@
                 alt="Module 25 — Предметная визуализация"
                 height="414"
                 loading="lazy"
-                src="assets/work/module-detail.webp"
+                srcset="assets/work/thumb-module-detail.webp 480w, assets/work/module-detail.webp 936w" sizes="(max-width:680px) 96vw, 40vw" src="assets/work/module-detail.webp"
                 width="936"
               />
               <h3>Module 25</h3>
@@ -330,22 +330,10 @@
         </div>
       </section>
       <dl class="services">
-        <div>
-          <dt>Брендинг</dt>
-          <dd>Логотипы, айдентика, брендбуки и носители</dd>
-        </div>
-        <div>
-          <dt>Графический дизайн</dt>
-          <dd>Плакаты, обложки, реклама, соцсети и принты</dd>
-        </div>
-        <div>
-          <dt>Веб и цифровые продукты</dt>
-          <dd>Интерфейсы, лендинги и разработка интерактивных сайтов</dd>
-        </div>
-        <div>
-          <dt>3D и motion</dt>
-          <dd>Модели, визуализация, анимация и графика для событий</dd>
-        </div>
+        <div><dt><a href="#work" data-filter="3">Брендинг</a></dt><dd>Логотипы, айдентика, брендбуки и носители</dd></div>
+        <div><dt><a href="#work" data-filter="5">Графический дизайн</a></dt><dd>Плакаты, обложки, реклама, соцсети и принты</dd></div>
+        <div><dt><a href="#work" data-filter="2">Веб и цифровые продукты</a></dt><dd>Интерфейсы, лендинги и разработка интерактивных сайтов</dd></div>
+        <div><dt><a href="#work" data-filter="6">3D и motion</a></dt><dd>Модели, визуализация, анимация и графика для событий</dd></div>
       </dl>
       <section id="contact">
         <h2 aria-label="Контакты SEKRET">
@@ -361,7 +349,7 @@
           <a href="https://vk.com/sekretikvk" rel="noopener" target="_blank"
             >VK <span>@sekretikvk</span></a
           >
-        </div>
+        <p>Расскажи о задаче. Обсудим сроки, стоимость и формат работы.</p></div>
         <form
           action="/api/contact"
           aria-labelledby="brief-title"
@@ -370,7 +358,7 @@
           method="post"
         >
           <h3 class="brief-title" id="brief-title">Бриф</h3>
-          <fieldset class="brief-fields">
+          <input name="website" type="text" class="brief-sr" aria-hidden="true" tabindex="-1" autocomplete="off"><fieldset class="brief-fields">
             <legend class="brief-sr">О проекте</legend>
             <div class="brief-field">
               <label for="brief-name">Имя *</label
@@ -464,7 +452,7 @@
             <p class="brief-required">* Обязательные поля</p>
             <button class="brief-submit" disabled="" type="submit">Отправить бриф</button>
           </div>
-          <p aria-live="polite" class="brief-status" id="brief-status" role="status"></p>
+          <p class="notice">Данные из формы придут мне в Telegram. Я использую их, чтобы ответить и обсудить проект.</p><p aria-live="polite" class="brief-status" id="brief-status" role="status"></p>
           <noscript
             ><p>Для отправки формы включите JavaScript или напишите в Telegram.</p></noscript
           >

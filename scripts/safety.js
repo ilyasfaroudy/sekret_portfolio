@@ -33,7 +33,11 @@
         scale +
       'px';
     box.scrollTo(box.scrollWidth * x - w / 2, box.scrollHeight * y - h / 2);
-    if ((scale === 1 && document.activeElement === minus) || (scale === 16 && document.activeElement === plus)) fit.focus();
+    if (
+      (scale === 1 && document.activeElement === minus) ||
+      (scale === 16 && document.activeElement === plus)
+    )
+      fit.focus();
     minus.disabled = scale === 1;
     plus.disabled = scale === 16;
   }
@@ -118,14 +122,14 @@
       const lift = Math.max(0, 1 - dist);
       const x =
         side *
-        ((small ? 0.595 : 0.8) * Math.min(1, dist) +
+        ((small ? 0.68 : 0.77) * Math.min(1, dist) +
           (small ? 0.048 : 0.112) * Math.max(0, dist - 1));
       const y =
         -side *
-          ((small ? 0.27 : 0.205) * Math.min(1, dist) +
-            (small ? 0.048 : 0.064) * Math.max(0, dist - 1)) +
+          ((small ? 0.22 : 0.175) * Math.min(1, dist) +
+            (small ? 0.04 : 0.048) * Math.max(0, dist - 1)) +
         0.045 * lift;
-      const base = small ? 0.43 : 0.57;
+      const base = small ? 0.5 : 0.57;
       const wrapped = Math.abs(Number(sheet.dataset.pos) - d) > count / 2;
       if (wrapped) sheet.classList.add('wrap');
       sheet.dataset.pos = d;

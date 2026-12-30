@@ -47,7 +47,9 @@
     if (control.maxLength > 0 && control.value.length > control.maxLength)
       return english ? 'Please shorten this entry.' : 'Сократите текст в этом поле.';
     if (control.name === 'name' && value.length < 2)
-      return english ? 'Enter at least two characters.' : 'В имени должно быть хотя бы два символа.';
+      return english
+        ? 'Enter at least two characters.'
+        : 'В имени должно быть хотя бы два символа.';
     if (control.name === 'email' && !value && !form.elements.telegram.value.trim())
       return english ? 'Enter an email or Telegram handle.' : 'Укажите email или Telegram.';
     if (
@@ -121,6 +123,9 @@
     const payload = Object.fromEntries(
       controls.map((control) => [control.name, control.value.trim()]),
     );
+    payload.website = form.elements.website.value;
+    const from = new URLSearchParams(location.search).get('from');
+    if (from && /^[a-z0-9]{1,14}$/.test(from)) payload.source = from;
     if (english) {
       payload.budget = amountFor(payload.budget);
       if (!payload.budget) delete payload.currency;
